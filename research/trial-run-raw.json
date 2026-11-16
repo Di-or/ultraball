@@ -1,0 +1,6202 @@
+{
+ "check": {
+  "stamp": [
+   "v5",
+   "v9"
+  ],
+  "printings": [
+   {
+    "printing_id": "me01-003",
+    "name": "Mega Venusaur ex",
+    "dedupe_key": "mega venusaur ex ability: solar transfer - as often as you like during your turn, you may use this ability. move a basic grass energy from 1 of your pokémon to another of your pokémon. attack: jungle dump [grass/grass/grass/grass] 240 - heal 30 damage from this pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "energy-movement",
+     "healing"
+    ],
+    "tags": [
+     "energy-movement",
+     "healing"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability usable any number of times per turn: move a Basic Grass Energy from one of your Pokémon to another of your Pokémon. Attack deals damage and heals damage from the attacking Pokémon.",
+    "rationale": "Solar Transfer moves Energy between your own Pokémon, which meets energy-movement (it does not attach extra Energy from hand or discard, so not acceleration). Jungle Dump heals damage from itself, which meets healing.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me03-059",
+    "name": "Klefki",
+    "dedupe_key": "klefki attack: memory lock [metal] 30 - choose 1 of your opponent's active pokémon's attacks. during your opponent's next turn, that pokémon can't use that attack.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Deals damage, then chooses one of the opponent's Active Pokémon's attacks; during the opponent's next turn, that Pokémon cannot use that attack.",
+    "rationale": "The attack blocks one chosen attack of the Defending Pokémon for a turn, which partly restricts the opponent but does not stop all attacking, so it is not a full stall; it is not an Ability lock, movement lock, or special condition either. No existing tag fits precisely, so no tags apply.",
+    "suggested_new_tag": "attack-lock",
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv05-021",
+    "name": "Brambleghast",
+    "dedupe_key": "brambleghast ability: resilient soul - this pokémon gets +50 hp for each prize card your opponent has taken. attack: powerful needles [grass/colorless/colorless] 80× - flip a coin for each energy attached to this pokémon. this attack does 80 damage for each heads.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: this Pokémon gets extra HP for each Prize card the opponent has taken. Attack: flip a coin for each Energy attached to this Pokémon, and the attack does damage for each heads.",
+    "rationale": "Resilient Soul only raises this Pokémon's own HP, which is not healing, damage reduction, or prevention, so no tag fits. Powerful Needles scales damage with coin flips per attached Energy; the coin flips are random rather than a game-state count, so damage-scaling does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv01-026",
+    "name": "Toedscruel",
+    "dedupe_key": "toedscruel attack: eerie tentacles [grass] 30 - you may move an energy from your opponent's active pokémon to 1 of their benched pokémon. attack: triple smash [grass/colorless/colorless] 80× - flip 3 coins. this attack does 80 damage for each heads.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "energy-movement",
+     "energy-removal"
+    ],
+    "tags": [
+     "energy-movement",
+     "energy-removal"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that deals damage and optionally moves an Energy from the opponent's Active Pokémon to one of their Benched Pokémon. Another attack flips several coins and deals damage for each heads.",
+    "rationale": "Eerie Tentacles moves an Energy from the opponent's Active Pokémon to their Bench, which meets energy-movement and, since it is moved off one opposing Pokémon to another, also energy-removal. Triple Smash scales with coin flips, which is not a game-state count, so damage-scaling does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-113",
+    "name": "Mega Lucario ex",
+    "dedupe_key": "mega lucario ex attack: aura jab [fighting] 130 - attach up to 3 basic fighting energy cards from your discard pile to your benched pokémon in any way you like. attack: mega brave [fighting/fighting] 270 - during your next turn, this pokémon can't use mega brave.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "recovery"
+    ],
+    "tags": [
+     "acceleration",
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack deals damage and attaches several Basic Fighting Energy cards from your discard pile to your Benched Pokémon, divided as you choose. A second attack deals heavy damage, but this Pokémon cannot use that same attack during your next turn.",
+    "rationale": "Aura Jab attaches Basic Fighting Energy from the discard pile to Benched Pokémon beyond the normal attachment, which meets acceleration and recovery (Energy attached from discard pile). Mega Brave only restricts its own reuse, which is not recoil, stall, or movement-lock, so no tag applies for it.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-166",
+    "name": "Air Balloon",
+    "dedupe_key": "air balloon the retreat cost of the pokémon this card is attached to is colorless colorless less.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "retreat-reduction"
+    ],
+    "tags": [
+     "retreat-reduction"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Pokémon Tool that reduces the Retreat Cost of the Pokémon it is attached to by two Colorless Energy.",
+    "rationale": "The Tool lowers the attached Pokémon's Retreat Cost, which meets the retreat-reduction definition; it has no other effects.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "mep-023",
+    "name": "Mega Charizard X ex",
+    "dedupe_key": "mega charizard x ex attack: inferno x [fire/fire] 90× - discard any amount of fire energy from among your pokémon, and this attack does 90 damage for each card you discarded in this way.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-scaling"
+    ],
+    "tags": [
+     "damage-scaling"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Discard any amount of a specific Energy type from among your own Pokémon, and the attack does damage for each card discarded this way.",
+    "rationale": "The attack's damage grows with the number of Fire Energy cards discarded, which is a game-state count, so it meets damage-scaling. The discard only pays the attack's cost and is not damage to your own Pokémon, so recoil does not apply. It does not remove the opponent's Energy, so energy-removal does not apply either.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08.5-037",
+    "name": "Dusknoir",
+    "dedupe_key": "dusknoir ability: cursed blast - once during your turn, you may put 13 damage counters on 1 of your opponent's pokémon. if you use this ability, this pokémon is knocked out. attack: shadow bind [psychic/psychic/colorless] 150 - during your opponent's next turn, the defending pokémon can't retreat.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-placement",
+     "movement-lock",
+     "recoil"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-placement",
+     "movement-lock",
+     "recoil"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Once during your turn, an Ability lets you put a large number of damage counters on one of the opponent's Pokémon, and this Pokémon is then Knocked Out. Attack deals damage, and during the opponent's next turn the Defending Pokémon can't retreat.",
+    "rationale": "Cursed Blast places damage counters directly on an opponent's Pokémon (counter-placement) and Knocks Out the user's own Pokémon (recoil). It targets one Pokémon of the opponent's choosing, which could be a Benched one, so it meets bench-reach but not multi-target. Shadow Bind stops the Defending Pokémon from retreating (movement-lock).",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-261",
+    "name": "Jamming Tower",
+    "dedupe_key": "jamming tower pokémon tools attached to each pokémon (both yours and your opponent's) have no effect.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Stadium that makes Pokémon Tools attached to every Pokémon, on both sides, have no effect.",
+    "rationale": "The Stadium negates all attached Pokémon Tools for both players. None of the tag definitions cover Tool negation: item-lock only stops the opponent playing Item cards, and ability-lock only turns off Abilities. A new tag fits better.",
+    "suggested_new_tag": "tool-lock",
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "30th-090",
+    "name": "Gengar ex",
+    "dedupe_key": "gengar ex ability: fainting spell - if this pokémon is knocked out by damage from an attack from your opponent's pokémon, flip a coin. if heads, the attacking pokémon is knocked out. attack: chaotic pain [darkness/darkness] - place 13 damage counters on 1 of your opponent's pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-damage",
+     "counter-placement"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-damage",
+     "counter-placement"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: when this Pokémon is Knocked Out by damage from an opposing Pokémon's attack, flip a coin; if heads, the Attacking Pokémon is Knocked Out. Attack: place damage counters on one of the opponent's Pokémon, any of them including Benched.",
+    "rationale": "Fainting Spell punishes the Attacking Pokémon with a Knock Out when this Pokémon is KO'd, which meets counter-damage. Chaotic Pain places damage counters directly on any one opposing Pokémon, meeting counter-placement and, since a Benched target can be chosen, bench-reach; it hits only one Pokémon, so not multi-target.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-160",
+    "name": "Dragapult ex",
+    "dedupe_key": "dragapult ex attack: jet headbutt [colorless] 70 - attack: phantom dive [fire/psychic] 200 - put 6 damage counters on your opponent's benched pokémon in any way you like.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-placement",
+     "multi-target"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-placement",
+     "multi-target"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "An attack that deals damage to the Defending Pokémon and also puts damage counters on the opponent's Benched Pokémon, divided in any way the player likes. Also has a basic attack that only deals damage.",
+    "rationale": "Phantom Dive places damage counters directly on the opponent's Benched Pokémon, which meets counter-placement and bench-reach. The counters can be split among several Benched Pokémon in any way, so multi-target applies. Jet Headbutt is vanilla damage with no extra effect.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02-068",
+    "name": "Toxtricity",
+    "dedupe_key": "toxtricity ability: sinister surge - once during your turn, you may use this ability. search your deck for a basic darkness energy card and attach it to 1 of your benched darkness pokémon. then, shuffle your deck. if you attached energy to a pokémon in this way, place 2 damage counters on that pokémon. attack: gentle slap [darkness/darkness/colorless] 100 -",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "recoil",
+     "search"
+    ],
+    "tags": [
+     "acceleration",
+     "recoil",
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Once during your turn, search your deck for a basic Darkness Energy card, attach it to one of your Benched Darkness Pokémon, then shuffle your deck. If Energy was attached this way, put damage counters on that Pokémon. Also has a plain attack that deals damage.",
+    "rationale": "The Ability fetches a Basic Darkness Energy from the deck (search) and attaches it beyond the normal manual attachment (acceleration). It places damage counters on your own Benched Pokémon, which is self-damage (recoil). The attack is a vanilla damage attack with no extra effect.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me05-035",
+    "name": "Spiritomb",
+    "dedupe_key": "spiritomb attack: spiritual end [psychic] - if you have 13 or more pokémon that have the hide 'n' sneak ability in your discard pile, choose 2 of your opponent's pokémon and quadruple the number of damage counters on each of them.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-placement",
+     "multi-target"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-placement",
+     "multi-target"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that works only if you have a large number of Pokémon with a specific Ability in your discard pile. If so, choose two of the opponent's Pokémon and multiply the number of damage counters on each of them.",
+    "rationale": "The attack picks 2 of the opponent's Pokémon (Active or Benched) and multiplies their damage counters, which hits more than one Pokémon (multi-target) and can reach Benched ones (bench-reach). It adds damage counters directly rather than dealing attack damage, so it is counter-placement. The damage-scaling tag does not apply because the attack's damage is not scaled by a count; it sets the target's counters.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-221",
+    "name": "Pidgeot ex",
+    "dedupe_key": "pidgeot ex ability: quick search - once during your turn, you may search your deck for a card and put it into your hand. then, shuffle your deck. you can't use more than 1 quick search ability each turn. attack: blustery wind [colorless/colorless] 120 - you may discard a stadium in play.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "search"
+    ],
+    "tags": [
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: once during your turn, search your deck for any card and put it into your hand, then shuffle your deck; only one use of this Ability per turn. Attack: deals damage and may discard a Stadium in play.",
+    "rationale": "Quick Search fetches any card from the deck to hand, which meets the search definition (a specific card of the player's choice). Blustery Wind only does damage and optionally discards a Stadium, which matches no tag; it does not draw, as the Ability fetches a single chosen card rather than drawing from the top of the deck.",
+    "suggested_new_tag": "stadium-removal",
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08.5-166",
+    "name": "Raging Bolt ex",
+    "dedupe_key": "raging bolt ex attack: burst roar [colorless] - discard your hand and draw 6 cards. attack: bellowing thunder [lightning/fighting] 70× - you may discard any amount of basic energy from your pokémon. this attack does 70 damage for each card you discarded in this way.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-scaling",
+     "draw"
+    ],
+    "tags": [
+     "damage-scaling",
+     "draw"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "First attack: discard your own hand and draw a fresh set of cards. Second attack: optionally discard any number of Basic Energy from your own Pokémon, and the attack deals damage for each card discarded this way.",
+    "rationale": "Burst Roar discards your hand and draws new cards, which meets the draw definition (it does not affect the opponent's hand, so no hand-disruption). Bellowing Thunder's damage grows with the number of Energy cards discarded, which is damage-scaling; discarding your own Energy is not energy-removal, which only covers the opponent's Pokémon, and it is not recoil since no damage is dealt to your own Pokémon.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv06-150",
+    "name": "Handheld Fan",
+    "dedupe_key": "handheld fan if the pokémon this card is attached to is in the active spot and is damaged by an attack from your opponent's pokémon (even if this pokémon is knocked out), move an energy from the attacking pokémon to 1 of your opponent's benched pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "counter-damage",
+     "energy-movement",
+     "energy-removal"
+    ],
+    "tags": [
+     "counter-damage",
+     "energy-movement",
+     "energy-removal"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Pokémon Tool. If the Active Pokémon holding it is damaged by an opponent's attack, even if it is Knocked Out, move an Energy from the Attacking Pokémon to one of the opponent's Benched Pokémon.",
+    "rationale": "When the holder is hit, it punishes the attacker, which meets counter-damage. The Energy is moved from the opponent's Attacking Pokémon to another of their Pokémon, which meets the energy-movement + energy-removal pairing. It moves Energy rather than dealing damage to the Bench, so bench-reach does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-076",
+    "name": "Lillie's Clefairy ex",
+    "dedupe_key": "lillie's clefairy ex ability: fairy zone - the weakness of each of your opponent's dragon pokémon in play is now psychic. (apply weakness as ×2.) attack: full moon rondo [psychic/colorless] 20+ - this attack does 20 more damage for each benched pokémon (both yours and your opponent's).",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-scaling"
+    ],
+    "tags": [
+     "damage-boost",
+     "damage-scaling"
+    ],
+    "gained": [
+     "damage-boost"
+    ],
+    "lost": [],
+    "normalized_description": "Ability changes the Weakness of each of the opponent's Dragon Pokémon in play to Psychic, applied as double damage. Attack does more damage for each Benched Pokémon on both players' sides.",
+    "rationale": "Fairy Zone alters opponent's Dragon Weakness, which is a conditional damage increase but not a fixed per-attack boost from a Tool/Ability bonus as defined; it is closest to damage-boost since it makes attacks do more damage to Dragons. Full Moon Rondo scales with the count of Benched Pokémon, matching damage-scaling.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-179",
+    "name": "Terapagos ex",
+    "dedupe_key": "terapagos ex attack: unified beatdown [colorless/colorless] 30× - if you go second, you can't use this attack during your first turn. this attack does 30 damage for each of your benched pokémon. attack: crown opal [grass/water/lightning] 180 - during your opponent's next turn, prevent all damage done to this pokémon by attacks from basic non-colorless pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-prevention",
+     "damage-scaling"
+    ],
+    "tags": [
+     "damage-prevention",
+     "damage-scaling"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack with a usage restriction when going second on the first turn; damage grows for each of your Benched Pokémon. Another attack deals damage and, during the opponent's next turn, prevents all damage done to this Pokémon by attacks from Basic Pokémon that are not Colorless.",
+    "rationale": "Unified Beatdown scales damage with the count of your Benched Pokémon, which meets damage-scaling. Crown Opal prevents damage from a subset of attackers during the opponent's next turn, which meets damage-prevention; it prevents only damage, not effects, so effect-prevention does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-085",
+    "name": "Crawdaunt",
+    "dedupe_key": "crawdaunt attack: vise grip [colorless] 30 - attack: cutting riposte [darkness/darkness/colorless] 130 - if this pokémon has any damage counters on it, this attack can be used for darkness.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "A basic attack that deals damage. A second attack deals damage and has an alternate cost: if this Pokémon has any damage counters on it, the attack can be used for a reduced Energy requirement.",
+    "rationale": "Vise Grip is plain damage. Cutting Riposte is a plain damage attack whose Energy cost is reduced while this Pokémon is damaged; that is not damage-scaling, boost, or any other defined tag.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-099",
+    "name": "Munkidori",
+    "dedupe_key": "munkidori ability: adrena-brain - once during your turn, if this pokémon has any darkness energy attached, you may move up to 3 damage counters from 1 of your pokémon to 1 of your opponent's pokémon. attack: mind bend [psychic/colorless] 60 - your opponent's active pokémon is now confused.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-placement",
+     "healing",
+     "special-condition"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-placement",
+     "healing",
+     "special-condition"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability, once per turn if this Pokémon has a Darkness Energy attached: move some damage counters from one of your own Pokémon to any one of the opponent's Pokémon. Attack deals damage and makes the opponent's Active Pokémon Confused.",
+    "rationale": "Adrena-Brain removes damage counters from your own Pokémon (healing) and places them directly on an opponent's Pokémon of your choice (counter-placement, which can target a Benched Pokémon so bench-reach). It targets only one Pokémon per use, so not multi-target. Mind Bend inflicts Confusion (special-condition).",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me05-107",
+    "name": "Energy Switch",
+    "dedupe_key": "energy switch move a basic energy from 1 of your pokémon to another of your pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "energy-movement"
+    ],
+    "tags": [
+     "energy-movement"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Move a Basic Energy from one of your Pokémon to another of your Pokémon.",
+    "rationale": "The card moves an Energy between your own Pokémon, which meets energy-movement. It does not remove the opponent's Energy, so energy-removal does not apply, and it attaches no extra Energy from outside play, so acceleration does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-076",
+    "name": "Artazon",
+    "dedupe_key": "artazon once during each player's turn, that player may search their deck for a basic pokémon that doesn't have a rule box and put it onto their bench. then, that player shuffles their deck. (pokémon ex, pokémon v, etc. have rule boxes.)",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "search"
+    ],
+    "tags": [
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Stadium that lets each player, once during their own turn, search their deck for a Basic Pokémon without a Rule Box, put it onto their Bench, then shuffle their deck.",
+    "rationale": "Searches the deck for a specific type of card (Basic Pokémon without a Rule Box) and puts it onto the Bench, which meets the search definition. It does not draw cards, recover from the discard pile, or have any other tagged effect.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "mep-069",
+    "name": "Chikorita",
+    "dedupe_key": "chikorita attack: razor leaf [grass] 20 -",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "A basic attack that deals damage to the opponent's Active Pokémon with no additional effect.",
+    "rationale": "Razor Leaf only deals plain damage to the Defending Pokémon, with no conditions, scaling, bonus, or side effect, so no functional tag's definition is met.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-184",
+    "name": "Buddy-Buddy Poffin",
+    "dedupe_key": "buddy-buddy poffin search your deck for up to 2 basic pokémon with 70 hp or less and put them onto your bench. then, shuffle your deck.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "search"
+    ],
+    "tags": [
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Search your deck for up to two Basic Pokémon under a certain HP threshold and put them onto your Bench, then shuffle your deck.",
+    "rationale": "Fetches specific cards (Basic Pokémon with low HP) from the deck and puts them onto the Bench, which meets the search definition. It does not draw, recover from discard, or have any other listed effect.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-016",
+    "name": "Budew",
+    "dedupe_key": "budew attack: itchy pollen [] 10 - during your opponent's next turn, they can't play any item cards from their hand.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "item-lock"
+    ],
+    "tags": [
+     "item-lock"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that deals damage and prevents the opponent from playing Item cards from their hand during their next turn.",
+    "rationale": "Itchy Pollen stops the opponent from playing Item cards during their next turn, which meets the item-lock definition. The damage is a flat amount with no scaling or other effect.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv02-001",
+    "name": "Hoppip",
+    "dedupe_key": "hoppip attack: splashing dodge [grass] 10 - flip a coin. if heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this pokémon.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-prevention",
+     "effect-prevention"
+    ],
+    "tags": [
+     "damage-prevention",
+     "effect-prevention"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Deals damage, then flips a coin. If heads, during the opponent's next turn, all damage from and effects of attacks done to this Pokémon are prevented.",
+    "rationale": "On heads the attack prevents all damage and all effects of the opponent's attacks against this Pokémon next turn, which meets the combined rule: damage-prevention plus effect-prevention. It does not stop the opponent from attacking, so no stall.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08.5-119",
+    "name": "Prime Catcher",
+    "dedupe_key": "prime catcher switch in 1 of your opponent's benched pokémon to the active spot. if you do, switch your active pokémon with 1 of your benched pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "gust",
+     "switch"
+    ],
+    "tags": [
+     "gust",
+     "switch"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Switch one of the opponent's Benched Pokémon into the Active Spot, and if you do, switch your own Active Pokémon with one of your Benched Pokémon.",
+    "rationale": "The card drags an opponent's Benched Pokémon to the Active Spot, which meets gust, and then switches your own Active Pokémon with a Benched one, which meets switch. Both players switch, so gust and switch both apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv02-045",
+    "name": "Azumarill",
+    "dedupe_key": "azumarill attack: bubble drain [water/colorless] 50 - heal 30 damage from this pokémon. attack: slam [water/colorless/colorless] 100× - flip 2 coins. this attack does 100 damage for each heads.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "healing"
+    ],
+    "tags": [
+     "healing"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "One attack deals damage and then removes some damage from the user. Another attack flips two coins and deals damage for each heads.",
+    "rationale": "Bubble Drain heals damage from this Pokémon, which meets healing. Slam's damage depends on coin flips, and coin flips are not a game-state count, so damage-scaling does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv01-169",
+    "name": "Defiance Band",
+    "dedupe_key": "defiance band if you have more prize cards remaining than your opponent, the attacks of the pokémon this card is attached to do 30 more damage to your opponent's active pokémon (before applying weakness and resistance).",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-boost"
+    ],
+    "tags": [
+     "damage-boost"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Pokémon Tool. If you have more Prize cards remaining than the opponent, the attacks of the attached Pokémon do a fixed amount more damage to the opponent's Active Pokémon, before applying Weakness and Resistance.",
+    "rationale": "The Tool adds a fixed amount of extra damage to the attached Pokémon's attacks when you are behind on Prizes, which meets the damage-boost definition (fixed bonus from a Tool). The bonus is not a per-count scaling, and it does not change how Prizes are taken, so damage-scaling and prize-manipulation do not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-034",
+    "name": "Kyogre",
+    "dedupe_key": "kyogre attack: riptide [water] 20× - this attack does 20 damage for each basic water energy card in your discard pile. then, shuffle those cards into your deck. attack: swirling waves [water/water/colorless] 130 - discard 2 energy from this pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-scaling",
+     "recovery"
+    ],
+    "tags": [
+     "damage-scaling",
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that deals damage for each Basic Water Energy card in your discard pile, then shuffles those Energy cards into your deck. Another attack deals damage and discards Energy attached to the user.",
+    "rationale": "Riptide scales damage with the count of Basic Water Energy in the discard pile (damage-scaling) and shuffles those cards back into the deck (recovery, since cards return from discard to deck). Swirling Waves discards Energy from the user, which is a self-cost and not damage to your own Pokémon, so no recoil, and it is not opponent energy-removal.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "30th-127",
+    "name": "Switch",
+    "dedupe_key": "switch switch your active pokémon with 1 of your benched pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "switch"
+    ],
+    "tags": [
+     "switch"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Switch your Active Pokémon with one of your Benched Pokémon.",
+    "rationale": "The card swaps your own Active Pokémon with a Benched Pokémon without retreating, which meets the switch definition. It has no other effects.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv06-165",
+    "name": "Unfair Stamp",
+    "dedupe_key": "unfair stamp you can use this card only if any of your pokémon were knocked out during your opponent's last turn. each player shuffles their hand into their deck. then, you draw 5 cards, and your opponent draws 2 cards.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "draw",
+     "hand-disruption"
+    ],
+    "tags": [
+     "draw",
+     "hand-disruption"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Playable only if one of your Pokémon was Knocked Out during the opponent's last turn. Each player shuffles their hand into their deck, then you draw several cards and the opponent draws a smaller number of cards.",
+    "rationale": "Both players shuffle their hands into their decks and then draw new cards, which is a hand reset for both sides, so it earns draw (you draw a new hand) and hand-disruption (opponent's hand shuffled away and shrunk to fewer cards). No search, recovery, or other effects apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-142",
+    "name": "Fezandipiti ex",
+    "dedupe_key": "fezandipiti ex ability: flip the script - once during your turn, if any of your pokémon were knocked out during your opponent's last turn, you may draw 3 cards. you can't use more than 1 flip the script ability each turn. attack: cruel arrow [colorless/colorless/colorless] - this attack does 100 damage to 1 of your opponent's pokémon. (don't apply weakness and resistance for benched pokémon.)",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "draw"
+    ],
+    "tags": [
+     "bench-reach",
+     "draw"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: once per turn, if any of your Pokémon were Knocked Out during the opponent's last turn, draw cards. Only one Ability of this name can be used each turn. Attack: deals damage to any one of the opponent's Pokémon, whether Active or Benched, without applying Weakness and Resistance for Benched Pokémon.",
+    "rationale": "Flip the Script draws 3 cards under a condition, which meets draw. Cruel Arrow can hit any one of the opponent's Pokémon, including Benched ones, which meets bench-reach; it hits only one target per use, so multi-target does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me05-028",
+    "name": "Miraidon",
+    "dedupe_key": "miraidon ability: photon cord - if this pokémon is in the active spot and is knocked out by damage from an attack from your opponent's pokémon, move up to 2 basic lightning energy cards from this pokémon to 1 of your benched pokémon. attack: thunder [lightning/lightning] 90 - this pokémon also does 30 damage to itself.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "energy-movement",
+     "recoil"
+    ],
+    "tags": [
+     "energy-movement",
+     "recoil"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: when this Pokémon is Active and Knocked Out by damage from an opponent's attack, move some Basic Lightning Energy attached to it to one of your Benched Pokémon. Attack: deals damage, and this Pokémon also does damage to itself.",
+    "rationale": "Photon Cord moves Energy from this Pokémon to a Benched Pokémon of yours, which meets energy-movement (moving Energy between Pokémon). Thunder damages this Pokémon itself, which meets recoil. No other tag definitions apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv05-009",
+    "name": "Roserade",
+    "dedupe_key": "roserade ability: poison point - if this pokémon is in the active spot and is damaged by an attack from your opponent's pokémon (even if this pokémon is knocked out), the attacking pokémon is now poisoned. attack: bind down [colorless/colorless] 70 - during your opponent's next turn, the defending pokémon can't retreat.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "counter-damage",
+     "movement-lock",
+     "special-condition"
+    ],
+    "tags": [
+     "counter-damage",
+     "movement-lock",
+     "special-condition"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: when this Pokémon is in the Active Spot and is damaged by an opponent's Pokémon's attack, even if it is Knocked Out, the Attacking Pokémon becomes Poisoned. Attack: deals damage, and during the opponent's next turn the Defending Pokémon can't retreat.",
+    "rationale": "Poison Point punishes the Attacking Pokémon with Poison when hit, which is counter-damage and also inflicts a Special Condition (special-condition). Bind Down stops the Defending Pokémon from retreating next turn, meeting movement-lock.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-089",
+    "name": "Mega Gardevoir ex",
+    "dedupe_key": "mega gardevoir ex attack: overflowing wishes [psychic] - for each of your benched pokémon, search your deck for a basic psychic energy card and attach it to that pokémon. then, shuffle your deck. attack: mega symphonia [psychic] 50× - this attack does 50 damage for each psychic energy attached to all of your pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "damage-scaling",
+     "search"
+    ],
+    "tags": [
+     "acceleration",
+     "damage-scaling",
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that, for each of your Benched Pokémon, searches your deck for a Basic Psychic Energy card and attaches it to that Pokémon, then shuffles your deck. Another attack deals damage multiplied by the number of Psychic Energy attached to all of your Pokémon.",
+    "rationale": "The first attack fetches Basic Psychic Energy from the deck (search) and attaches it to Benched Pokémon beyond the normal attachment (acceleration). The second attack's damage scales with the count of Psychic Energy attached across your Pokémon (damage-scaling). Attaching comes from the deck, not the discard pile, so no recovery.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-060",
+    "name": "Mega Gardevoir ex",
+    "dedupe_key": "mega gardevoir ex attack: overflowing wishes [psychic] - for each of your benched pokémon, search your deck for a basic psychic energy card and attach it to that pokémon. then, shuffle your deck. attack: mega symphonia [psychic] 50× - this attack does 50 damage for each psychic energy attached to all of your pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "damage-scaling",
+     "search"
+    ],
+    "tags": [
+     "acceleration",
+     "damage-scaling",
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that, for each of your Benched Pokémon, searches your deck for a Basic Psychic Energy card and attaches it to that Pokémon, then shuffles your deck. Another attack deals damage multiplied by the number of Psychic Energy attached to all of your Pokémon.",
+    "rationale": "The first attack fetches Basic Psychic Energy from the deck (search) and attaches it to Benched Pokémon beyond the normal attachment (acceleration). The second attack's damage scales with the count of Psychic Energy attached across your Pokémon (damage-scaling). Attaching comes from the deck, not the discard pile, so no recovery.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": true
+   },
+   {
+    "printing_id": "me01-119",
+    "name": "Lillie's Determination",
+    "dedupe_key": "lillie's determination shuffle your hand into your deck. then, draw 6 cards. if you have exactly 6 prize cards remaining, draw 8 cards instead.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "draw"
+    ],
+    "tags": [
+     "draw"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Shuffle your hand into your deck, then draw a number of cards. If you have a specific number of Prize cards remaining, draw more cards instead.",
+    "rationale": "Shuffles your own hand into the deck and draws a new hand, which meets draw. It only resets your own hand, not the opponent's, so hand-disruption does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04-142",
+    "name": "Porygon",
+    "dedupe_key": "porygon attack: data displacement [colorless] 10 - flip a coin. if heads, move an energy from your opponent's active pokémon to 1 of their benched pokémon.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "energy-movement",
+     "energy-removal"
+    ],
+    "tags": [
+     "energy-movement",
+     "energy-removal"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Flip a coin. If heads, move an Energy from the opponent's Active Pokémon to one of their Benched Pokémon.",
+    "rationale": "On heads, an Energy is moved off the opponent's Active Pokémon onto one of their Benched Pokémon, which meets the two-tag rule of energy-movement + energy-removal. The attack only deals damage to the Active Pokémon, so bench-reach and multi-target do not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02-013",
+    "name": "Mega Charizard X ex",
+    "dedupe_key": "mega charizard x ex attack: inferno x [fire/fire] 90× - discard any amount of fire energy from among your pokémon, and this attack does 90 damage for each card you discarded in this way.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-scaling"
+    ],
+    "tags": [
+     "damage-scaling"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Discard any amount of a specific Energy type from among your own Pokémon, and the attack does damage for each card discarded this way.",
+    "rationale": "The attack's damage grows with the number of Fire Energy cards discarded, which is a game-state count, so it meets damage-scaling. The discard only pays the attack's cost and is not damage to your own Pokémon, so recoil does not apply. It does not remove the opponent's Energy, so energy-removal does not apply either.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": true
+   },
+   {
+    "printing_id": "me02.5-196",
+    "name": "Night Stretcher",
+    "dedupe_key": "night stretcher put a pokémon or a basic energy card from your discard pile into your hand.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "recovery"
+    ],
+    "tags": [
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Return a Pokémon or a basic Energy card from your discard pile to your hand.",
+    "rationale": "The card puts a Pokémon or Basic Energy card from your discard pile into your hand, which meets the recovery definition. It does not search the deck or draw cards.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08.5-163",
+    "name": "Pecharunt ex",
+    "dedupe_key": "pecharunt ex ability: subjugating chains - once during your turn, you may switch 1 of your benched darkness pokémon, except any pecharunt ex, with your active pokémon. if you do, the new active pokémon is now poisoned. you can't use more than 1 subjugating chains ability each turn. attack: irritated outburst [darkness/darkness] 60× - this attack does 60 damage for each prize card your opponent has taken.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-scaling",
+     "switch"
+    ],
+    "tags": [
+     "damage-scaling",
+     "switch"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Once per turn Ability: switch one of your Benched Darkness Pokémon (not the same named Pokémon) with your Active Pokémon, and the new Active Pokémon becomes Poisoned. Attack: deals damage multiplied for each Prize card the opponent has taken.",
+    "rationale": "The Ability switches your own Benched Pokémon with your Active, meeting switch; it poisons your own Pokémon, which is not inflicting a condition on the opponent, so special-condition does not apply. The attack damage scales with the number of Prize cards the opponent has taken, a game-state count, so damage-scaling.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me03-088",
+    "name": "Telepathic Psychic Energy",
+    "dedupe_key": "telepathic psychic energy as long as this card is attached to a pokémon, it provides psychic energy. when you attach this card from your hand to a psychic pokémon, search your deck for up to 2 basic psychic pokémon and put them onto your bench. then, shuffle your deck.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "search"
+    ],
+    "tags": [
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Special Energy that provides Psychic Energy while attached. When attached from hand to a Psychic Pokémon, search the deck for up to two Basic Psychic Pokémon, put them onto the Bench, then shuffle the deck.",
+    "rationale": "The on-attach effect fetches up to 2 Basic Psychic Pokémon from the deck and puts them onto the Bench, which meets the search definition (fetch by type to Bench). It does not attach extra Energy, so no acceleration, and it neither draws nor recovers from the discard pile.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08-130",
+    "name": "Archaludon ex",
+    "dedupe_key": "archaludon ex ability: assemble alloy - when you play this pokémon from your hand to evolve 1 of your pokémon during your turn, you may attach up to 2 basic metal energy cards from your discard pile to your metal pokémon in any way you like. attack: metal defender [metal/metal/metal] 220 - during your opponent's next turn, this pokémon has no weakness.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "recovery"
+    ],
+    "tags": [
+     "acceleration",
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "When evolving this Pokémon from hand during your turn, you may attach up to two Basic Metal Energy cards from your discard pile to your Metal Pokémon in any way you like. Attack deals damage, and during the opponent's next turn this Pokémon has no Weakness.",
+    "rationale": "Assemble Alloy attaches Energy from the discard pile beyond the normal attachment, so it earns acceleration plus recovery. Metal Defender removes this Pokémon's Weakness for the opponent's next turn, which is a minor defensive effect that does not reduce damage by a fixed amount or prevent it, so no damage-reduction or damage-prevention tag applies.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me03-076",
+    "name": "Judge",
+    "dedupe_key": "judge each player shuffles their hand into their deck and draws 4 cards.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "draw",
+     "hand-disruption"
+    ],
+    "tags": [
+     "draw",
+     "hand-disruption"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Each player shuffles their hand into their deck, then draws a new hand of a few cards.",
+    "rationale": "Both players shuffle their hands into their decks and draw new cards, which meets the draw definition (shuffle hand away and draw a new one) and, since it resets the opponent's hand too, hand-disruption; the two-tag rule for every player's hand reset gives draw + hand-disruption.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-074",
+    "name": "Lunatone",
+    "dedupe_key": "lunatone ability: lunar cycle - once during your turn, if you have solrock in play, you may discard a basic fighting energy card from your hand in order to use this ability. draw 3 cards. you can't use more than 1 lunar cycle ability each turn. attack: power gem [fighting/fighting] 50 -",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "draw"
+    ],
+    "tags": [
+     "draw"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Once per turn, if a specific partner Pokémon is in play, discard a Basic Fighting Energy card from your hand to draw several cards; only one copy of this Ability can be used each turn. Also has a plain attack that deals damage.",
+    "rationale": "Lunar Cycle draws 3 cards (discarding an Energy from hand as a cost), which meets the draw definition. Power Gem is a vanilla damage attack with no extra effect, and the discard is a cost rather than recovery or energy-removal of the opponent's Energy.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-029",
+    "name": "Gardevoir ex",
+    "dedupe_key": "gardevoir ex ability: psychic embrace - as often as you like during your turn, you may attach a basic psychic energy card from your discard pile to 1 of your psychic pokémon. if you attached energy to a pokémon in this way, put 2 damage counters on that pokémon. you can't use this ability on a pokémon that would be knocked out. attack: miracle force [psychic/psychic/colorless] 190 - this pokémon recovers from all special conditions.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "condition-heal",
+     "recovery"
+    ],
+    "tags": [
+     "acceleration",
+     "condition-heal",
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability usable any number of times during your turn: attach a basic Psychic Energy from your discard pile to one of your Psychic Pokémon, then put damage counters on that Pokémon; cannot be used on a Pokémon that would be Knocked Out. Attack deals damage and this Pokémon recovers from all Special Conditions.",
+    "rationale": "Psychic Embrace attaches Energy from the discard pile beyond the normal attachment, meeting acceleration + recovery. The damage counters go on your own Pokémon as a cost, which is not an attack or Knock Out dealing damage to yourself, so recoil is not applied. Miracle Force removes Special Conditions from this Pokémon, meeting condition-heal.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv10.5b-085",
+    "name": "Professor's Research",
+    "dedupe_key": "professor's research discard your hand and draw 7 cards.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "draw"
+    ],
+    "tags": [
+     "draw"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Discard your entire hand, then draw a new hand of cards from your deck.",
+    "rationale": "Discarding your own hand and drawing seven cards meets the draw definition. Only your own hand is reset, so it is not hand-disruption, which targets the opponent's hand.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-235",
+    "name": "Arven",
+    "dedupe_key": "arven search your deck for an item card and a pokémon tool card, reveal them, and put them into your hand. then, shuffle your deck.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "search"
+    ],
+    "tags": [
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Search your deck for an Item card and a Pokémon Tool card, reveal them, put them into your hand, then shuffle your deck.",
+    "rationale": "The Supporter fetches a specific Item card and a Pokémon Tool card from the deck to hand, which meets the search definition. It does not draw unspecified cards, and nothing is retrieved from the discard pile, so draw and recovery do not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-075",
+    "name": "Squawkabilly ex",
+    "dedupe_key": "squawkabilly ex ability: squawk and seize - once during your first turn, you may discard your hand and draw 6 cards. you can't use more than 1 squawk and seize ability during your turn. attack: motivate [colorless] 20 - attach up to 2 basic energy cards from your discard pile to 1 of your benched pokémon.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "draw",
+     "recovery"
+    ],
+    "tags": [
+     "acceleration",
+     "draw",
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability usable once during your first turn: discard your hand and draw a set number of cards; only one use of this Ability per turn. Attack deals damage and attaches up to two Basic Energy cards from your discard pile to one of your Benched Pokémon.",
+    "rationale": "The Ability discards your own hand and draws new cards, meeting draw (it only resets your own hand, so no hand-disruption). The attack attaches Basic Energy from the discard pile to a Benched Pokémon, which is acceleration plus recovery.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-025",
+    "name": "Volcanion",
+    "dedupe_key": "volcanion attack: singe [fire] - your opponent's active pokémon is now burned. attack: backfire [fire/fire/colorless] 130 - put 2 fire energy attached to this pokémon into your hand.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "special-condition"
+    ],
+    "tags": [
+     "special-condition"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "One attack inflicts Burned on the opponent's Active Pokémon. Another attack deals damage, then returns some Fire Energy attached to this Pokémon to your hand.",
+    "rationale": "Singe makes the opponent's Active Pokémon Burned, which meets special-condition. Backfire returns Fire Energy from this Pokémon to hand as a drawback; that is not damage to your own Pokémon, so not recoil, and it is not recovery since the Energy comes from play rather than the discard pile.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08.5-011",
+    "name": "Hydrapple ex",
+    "dedupe_key": "hydrapple ex ability: ripening charge - once during your turn, you may attach a basic grass energy card from your hand to 1 of your pokémon. if you attached energy to a pokémon in this way, heal 30 damage from that pokémon. attack: syrup storm [colorless/colorless] 30+ - this attack does 30 more damage for each grass energy attached to all of your pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "damage-scaling",
+     "healing"
+    ],
+    "tags": [
+     "acceleration",
+     "damage-scaling",
+     "healing"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability, once per turn: attach a Basic Grass Energy card from hand to one of your Pokémon, and if you do, heal damage from that Pokémon. Attack: damage grows for each Grass Energy attached to all of your Pokémon.",
+    "rationale": "Ripening Charge attaches an Energy from hand beyond the normal manual attachment, which meets acceleration, and heals damage from the Pokémon, which meets healing. Syrup Storm does more damage for each Grass Energy attached across your Pokémon, which meets damage-scaling. The Energy comes from hand, not the discard pile, so recovery does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv06.5-060",
+    "name": "Neutralization Zone",
+    "dedupe_key": "neutralization zone prevent all damage done to pokémon that don't have a rule box (both yours and your opponent's) by attacks from the opponent's pokémon ex and pokémon v. (pokémon ex, pokémon v, etc. have rule boxes.) this card can't be put into your hand or deck from the discard pile.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-prevention"
+    ],
+    "tags": [
+     "damage-prevention"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Stadium that prevents all damage done to Pokémon without a Rule Box, on both sides of the field, by attacks from the opponent's Pokémon ex and Pokémon V. This card cannot be returned from the discard pile to the hand or deck.",
+    "rationale": "The Stadium prevents all damage from rule-box attackers (ex and V) to non-Rule Box Pokémon under a condition, which meets damage-prevention. It prevents only damage, not attack effects, so effect-prevention does not apply. The restriction on returning it from the discard pile is not a recovery effect.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-217",
+    "name": "Team Rocket's Energy",
+    "dedupe_key": "team rocket's energy this card can only be attached to a team rocket's pokémon. if this card is attached to anything other than a team rocket's pokémon, discard this card. as long as this card is attached to a pokémon, it provides 2 in any combination of psychic energy and darkness energy.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Special Energy that can only be attached to a particular faction's Pokémon and is discarded if attached to any other Pokémon. While attached, it provides two Energy in any combination of Psychic and Darkness.",
+    "rationale": "This is a Special Energy with an attachment restriction that provides two Energy of specific types. It does not attach extra Energy beyond the manual attachment, move or remove Energy, or have any other effect matching a tag definition, so no tags apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-048",
+    "name": "Raikou",
+    "dedupe_key": "raikou attack: electro fall [lightning/lightning] 30+ - if you have at least 4 lightning energy in play, this attack does 90 more damage.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-boost"
+    ],
+    "tags": [
+     "damage-boost"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Attack that deals damage, and does much more damage if you have at least a certain number of Lightning Energy in play.",
+    "rationale": "The attack has a conditional fixed bonus (+damage if 4 or more Lightning Energy in play), which meets damage-boost as a fixed conditional increase rather than a per-count increase, so damage-scaling does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04-266",
+    "name": "Reversal Energy",
+    "dedupe_key": "reversal energy as long as this card is attached to a pokémon, it provides colorless energy. if you have more prize cards remaining than your opponent, and if this card is attached to an evolution pokémon that doesn't have a rule box (pokémon ex, pokémon v, etc. have rule boxes), this card provides every type of energy but provides only 3 energy at a time.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "A Special Energy that provides Colorless Energy while attached. If its controller has more Prize cards remaining than the opponent and it is attached to an Evolution Pokémon without a Rule Box, it instead provides every type of Energy, counting as several Energy at once.",
+    "rationale": "The card is a Special Energy that provides Colorless Energy, or several Energy of every type under a Prize-deficit condition. It does not attach extra Energy beyond the normal attachment, move or remove Energy, or change how Prizes are taken, so no functional tag's definition is met.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv02-188",
+    "name": "Super Rod",
+    "dedupe_key": "super rod shuffle up to 3 in any combination of pokémon and basic energy cards from your discard pile into your deck.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "recovery"
+    ],
+    "tags": [
+     "recovery"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Shuffle a limited number of Pokémon and Basic Energy cards, in any combination, from your discard pile into your deck.",
+    "rationale": "Returns Pokémon and Basic Energy cards from the discard pile into the deck, which meets the recovery definition (get cards back from discard into hand or deck). It does not fetch cards from the deck, so search does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv03-120",
+    "name": "Klawf ex",
+    "dedupe_key": "klawf ex ability: counterattacking pincer - if this pokémon is in the active spot and is damaged by an attack from your opponent's pokémon (even if this pokémon is knocked out), discard an energy from the attacking pokémon. attack: falling press [fighting/colorless/colorless] 100+ - flip a coin. if heads, this attack does 80 more damage.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "counter-damage",
+     "damage-boost",
+     "energy-removal"
+    ],
+    "tags": [
+     "counter-damage",
+     "damage-boost",
+     "energy-removal"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: when this Active Pokémon is damaged by an opponent's attack, even if it is Knocked Out, an Energy is discarded from the Attacking Pokémon. Attack: flip a coin; if heads, the attack does more damage.",
+    "rationale": "Counterattacking Pincer punishes the attacker by discarding its Energy when this Pokémon is hit, which meets counter-damage (the effect carries its own tag, energy-removal, since the opponent's Pokémon loses Energy). Falling Press has a coin-flip conditional bonus of fixed extra damage, which meets damage-boost; it is not damage-scaling because a coin flip is not a game-state count.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv06.5-019",
+    "name": "Dusclops",
+    "dedupe_key": "dusclops ability: cursed blast - once during your turn, you may put 5 damage counters on 1 of your opponent's pokémon. if you use this ability, this pokémon is knocked out. attack: will-o-wisp [psychic/psychic] 50 -",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-placement",
+     "recoil"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-placement",
+     "recoil"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Once during your turn, this Pokémon may put damage counters on one of the opponent's Pokémon, and if it does, this Pokémon is Knocked Out. Also has a basic attack that deals damage.",
+    "rationale": "Cursed Blast puts damage counters directly on one of the opponent's Pokémon (any, including Benched), which meets counter-placement and bench-reach; it targets only one Pokémon, so not multi-target. It Knocks Out this Pokémon, my own, which meets recoil. Will-O-Wisp is vanilla damage.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me05-006",
+    "name": "Sinistcha",
+    "dedupe_key": "sinistcha ability: hide 'n' sneak - prevent all effects of your opponent's pokémon's attacks and abilities done to this pokémon. (damage is not an effect.) attack: matcha spin [colorless] - if you have 6 or more pokémon that have the hide 'n' sneak ability in your discard pile, place 4 damage counters on each of your opponent's pokémon.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "counter-placement",
+     "effect-prevention",
+     "multi-target"
+    ],
+    "tags": [
+     "bench-reach",
+     "counter-placement",
+     "effect-prevention",
+     "multi-target"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability prevents all effects of the opponent's Pokémon's attacks and Abilities on this Pokémon, though damage still applies. Attack: if you have a certain number of Pokémon with this Ability in your discard pile, place damage counters on each of the opponent's Pokémon.",
+    "rationale": "The Ability prevents effects of opponent's attacks and Abilities on this Pokémon, meeting effect-prevention (damage still applies, so not damage-prevention). The attack places damage counters on each of the opponent's Pokémon, including Benched ones, meeting counter-placement, bench-reach and multi-target.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04-160",
+    "name": "Counter Catcher",
+    "dedupe_key": "counter catcher you can use this card only if you have more prize cards remaining than your opponent. switch in 1 of your opponent's benched pokémon to the active spot.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "gust"
+    ],
+    "tags": [
+     "gust"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Playable only when you have more Prize cards remaining than your opponent. Force the opponent to switch one of their Benched Pokémon into the Active Spot.",
+    "rationale": "The card makes the opponent's Benched Pokémon become Active, which meets the gust definition. It does not move your own Pokémon, so switch does not apply, and the Prize condition is only a play restriction, not prize-manipulation.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv08.5-117",
+    "name": "Maximum Belt",
+    "dedupe_key": "maximum belt attacks used by the pokémon this card is attached to do 50 more damage to your opponent's active pokémon ex (before applying weakness and resistance).",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-boost"
+    ],
+    "tags": [
+     "damage-boost"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Pokémon Tool. The attacks of the Pokémon this is attached to do a fixed amount more damage to the opponent's Active Pokémon ex, before applying Weakness and Resistance.",
+    "rationale": "The Tool adds a fixed amount of extra damage to attacks against the opponent's Active Pokémon ex, which meets the damage-boost definition (fixed increase from a Tool). It is not a per-count increase, so damage-scaling does not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv07-175",
+    "name": "Bravery Charm",
+    "dedupe_key": "bravery charm the basic pokémon this card is attached to gets +50 hp.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Pokémon Tool that gives the Basic Pokémon it is attached to extra maximum HP.",
+    "rationale": "The card only increases the HP of the attached Basic Pokémon. None of the tag definitions cover an HP boost: it is not healing (no counters removed), not damage-reduction (incoming damage is not reduced), and not damage-prevention, so no tag applies.",
+    "suggested_new_tag": "hp-boost",
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me01-118",
+    "name": "Iron Defender",
+    "dedupe_key": "iron defender during your opponent's next turn, all of your metal pokémon take 30 less damage from attacks from your opponent's pokémon (after applying weakness and resistance). (this includes new pokémon that come into play.)",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "damage-reduction"
+    ],
+    "tags": [
+     "damage-reduction"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "During the opponent's next turn, all of your Pokémon of a certain type take less damage from the opponent's attacks, after applying Weakness and Resistance, including Pokémon that newly enter play.",
+    "rationale": "The effect reduces damage taken by all of your Metal Pokémon from opponent's attacks by a fixed amount for one turn, which meets damage-reduction. It does not prevent damage entirely or block attack effects, so damage-prevention and effect-prevention do not apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sve-002",
+    "name": "Fire Energy",
+    "dedupe_key": "fire energy",
+    "standard_legal": true,
+    "status": null,
+    "has_vector": false,
+    "stamp": [
+     null,
+     null
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": null,
+    "rationale": null,
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv06.5-047",
+    "name": "Kyurem",
+    "dedupe_key": "kyurem ability: plasma bane - if your opponent has any cards in their discard pile that have \"colress\" in the name, this pokémon can use the trifrost attack for colorless. attack: trifrost [water/water/metal/metal/colorless] - discard all energy from this pokémon. this attack does 110 damage to 3 of your opponent's pokémon. (don't apply weakness and resistance for benched pokémon.)",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "bench-reach",
+     "multi-target",
+     "recoil"
+    ],
+    "tags": [
+     "bench-reach",
+     "multi-target"
+    ],
+    "gained": [],
+    "lost": [
+     "recoil"
+    ],
+    "normalized_description": "Ability: if the opponent has certain named cards in their discard pile, this Pokémon can use its attack for only Colorless Energy. Attack: discard all Energy from this Pokémon, and deal damage to three of the opponent's Pokémon, with Weakness and Resistance not applied to Benched Pokémon.",
+    "rationale": "Trifrost deals damage to 3 of the opponent's Pokémon in one attack, which meets multi-target, and since it can hit Benched Pokémon it also meets bench-reach. Discarding all Energy from its own Pokémon is a cost, not damage to its own Pokémon, so recoil does not apply, and the Ability only reduces the attack cost, which is not acceleration since it attaches no Energy.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me02.5-216",
+    "name": "Prism Energy",
+    "dedupe_key": "prism energy as long as this card is attached to a pokémon, it provides colorless energy. if this card is attached to a basic pokémon, this card provides every type of energy but provides only 1 energy at a time.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [],
+    "tags": [],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "A Special Energy that provides Colorless Energy while attached to any Pokémon. While attached to a Basic Pokémon, it instead provides every type of Energy, but only one Energy at a time.",
+    "rationale": "The card is a Special Energy that supplies Colorless Energy, or every type of Energy on a Basic Pokémon. It does not attach extra Energy, move or remove Energy, or do anything else that matches a tag definition, so no tag applies.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "mep-082",
+    "name": "Miraidon",
+    "dedupe_key": "miraidon ability: photon cord - if this pokémon is in the active spot and is knocked out by damage from an attack from your opponent's pokémon, move up to 2 basic lightning energy cards from this pokémon to 1 of your benched pokémon. attack: thunder [lightning/lightning] 90 - this pokémon does 30 damage to itself.",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "energy-movement",
+     "recoil"
+    ],
+    "tags": [
+     "energy-movement",
+     "recoil"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Ability: when this Active Pokémon is Knocked Out by damage from an opponent's attack, move some Basic Lightning Energy attached to it to one of your Benched Pokémon. Attack: deals damage, and this Pokémon also does damage to itself.",
+    "rationale": "Photon Cord moves Energy from the Knocked Out Pokémon to a Benched Pokémon of your own, which meets energy-movement (moves Energy between Pokémon). Thunder damages this Pokémon itself, which meets recoil. No other tag definitions apply.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-080",
+    "name": "Iono",
+    "dedupe_key": "iono each player shuffles their hand and puts it on the bottom of their deck. if either player put any cards on the bottom of their deck in this way, each player draws a card for each of their remaining prize cards.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "draw",
+     "hand-disruption"
+    ],
+    "tags": [
+     "draw",
+     "hand-disruption"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Each player shuffles their hand and puts it on the bottom of their deck, then each player draws cards equal to the number of their remaining Prize cards.",
+    "rationale": "Both players' hands are put on the bottom of the deck and new cards are drawn, which is a hand reset: draw (drawing a new hand) plus hand-disruption (opponent's hand shuffled away). No search, recovery, or other effects.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "sv04.5-054",
+    "name": "Charizard ex",
+    "dedupe_key": "charizard ex ability: infernal reign - when you play this pokémon from your hand to evolve 1 of your pokémon during your turn, you may search your deck for up to 3 basic fire energy cards and attach them to your pokémon in any way you like. then, shuffle your deck. attack: burning darkness [fire/fire] 180+ - this attack does 30 more damage for each prize card your opponent has taken.",
+    "standard_legal": false,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "acceleration",
+     "damage-scaling",
+     "search"
+    ],
+    "tags": [
+     "acceleration",
+     "damage-scaling",
+     "search"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "When this Pokémon is played from hand to evolve one of your Pokémon, you may search your deck for several basic Fire Energy cards, attach them to your Pokémon in any way you like, then shuffle your deck. Attack does extra damage for each Prize card the opponent has taken.",
+    "rationale": "Infernal Reign searches the deck for Basic Fire Energy (search) and attaches them beyond the normal manual attachment (acceleration); the energy comes from the deck, not the discard pile, so no recovery. Burning Darkness scales damage with the opponent's taken Prize cards, a game-state count (damage-scaling).",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   },
+   {
+    "printing_id": "me03-087",
+    "name": "Rocky Fighting Energy",
+    "dedupe_key": "rocky fighting energy as long as this card is attached to a pokémon, it provides fighting energy. prevent all effects of attacks used by your opponent's pokémon done to the fighting pokémon this card is attached to. (existing effects are not removed. damage is not an effect.)",
+    "standard_legal": true,
+    "status": "completed",
+    "has_vector": true,
+    "stamp": [
+     "v5",
+     "v9"
+    ],
+    "previous_tags": [
+     "effect-prevention"
+    ],
+    "tags": [
+     "effect-prevention"
+    ],
+    "gained": [],
+    "lost": [],
+    "normalized_description": "Special Energy that provides one Fighting Energy while attached. Prevents all effects of the opponent's Pokémon's attacks on the Fighting Pokémon it is attached to, though existing effects stay and damage is not prevented.",
+    "rationale": "The Energy blocks the effects of the opponent's attacks on the Fighting Pokémon it is attached to, which meets effect-prevention. Damage is explicitly not prevented, so damage-prevention does not apply, and it only provides Energy, so there is no acceleration.",
+    "suggested_new_tag": null,
+    "shares_entity_with_earlier_printing": false
+   }
+  ],
+  "card_entities": 69,
+  "missing_printings": [
+   "30th-c-008"
+  ],
+  "untagged": [
+   "sve-002"
+  ],
+  "failures": [],
+  "kyurem_recoil": false,
+  "acceptance_lost": [],
+  "staples_lost": []
+ },
+ "searches": {
+  "standard": [
+   {
+    "query": "energy accel",
+    "expect": "Attach-from-somewhere attackers: Gardevoir ex, Archaludon ex, Mega Lucario ex",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "sv08.5-011",
+      "name": "Hydrapple ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-089",
+      "name": "Mega Gardevoir ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-068",
+      "name": "Toxtricity",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08-130",
+      "name": "Archaludon ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-217",
+      "name": "Team Rocket's Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-216",
+      "name": "Prism Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-088",
+      "name": "Telepathic Psychic Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-048",
+      "name": "Raikou",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-003",
+      "name": "Mega Venusaur ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-021",
+      "name": "Brambleghast",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-105",
+      "name": "Lunatone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "draw cards",
+    "expect": "Draw Supporters and draw abilities: Iono, Professor's Research, Lillie's Determination",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me03-076",
+      "name": "Judge",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-192",
+      "name": "Lillie's Determination",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-105",
+      "name": "Lunatone",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-196",
+      "name": "Night Stretcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-089",
+      "name": "Mega Gardevoir ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-068",
+      "name": "Toxtricity",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-047",
+      "name": "Kyurem",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "get pokemon back from the discard pile",
+    "expect": "Night Stretcher, Super Rod",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me02.5-196",
+      "name": "Night Stretcher",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08-130",
+      "name": "Archaludon ex",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-192",
+      "name": "Lillie's Determination",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-105",
+      "name": "Lunatone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-088",
+      "name": "Telepathic Psychic Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "make my opponent shuffle their hand into their deck",
+    "expect": "Iono, Judge, Unfair Stamp",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me03-076",
+      "name": "Judge",
+      "matched": {
+       "tags": [
+        "hand-disruption"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [
+        "hand-disruption"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-192",
+      "name": "Lillie's Determination",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-196",
+      "name": "Night Stretcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "put damage counters on their bench",
+    "expect": "Dragapult ex, Spiritomb, Munkidori, Dusknoir, Sinistcha",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [
+        "bench-reach"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-047",
+      "name": "Kyurem",
+      "matched": {
+       "tags": [
+        "bench-reach"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "punish them for attacking me",
+    "expect": "Gengar ex, Handheld Fan, Roserade, Klawf ex",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "attackers that hurt themselves",
+    "expect": "Dusknoir, Dusclops, Miraidon; not Kyurem",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Pokemon"
+    },
+    "total": 32,
+    "results": [
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-068",
+      "name": "Toxtricity",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-008",
+      "name": "Chikorita",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "move energy to another pokemon",
+    "expect": "Energy Switch, Mega Venusaur ex",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-003",
+      "name": "Mega Venusaur ex",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-217",
+      "name": "Team Rocket's Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-088",
+      "name": "Telepathic Psychic Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-089",
+      "name": "Mega Gardevoir ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-216",
+      "name": "Prism Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-011",
+      "name": "Hydrapple ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "bring up their bench",
+    "expect": "Prime Catcher, Counter Catcher",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [
+        "gust"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "tools that add damage",
+    "expect": "Maximum Belt, Defiance Band",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Trainer",
+     "trainer_type": "Tool"
+    },
+    "total": 3,
+    "results": [
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [
+        "damage-boost"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-181",
+      "name": "Air Balloon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "stop them from playing items",
+    "expect": "Budew",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [
+        "item-lock"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-261",
+      "name": "Jamming Tower",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-060",
+      "name": "Neutralization Zone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-047",
+      "name": "Kyurem",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "take less damage from attacks",
+    "expect": "Iron Defender",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [
+        "damage-reduction"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-181",
+      "name": "Air Balloon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-060",
+      "name": "Neutralization Zone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-003",
+      "name": "Mega Venusaur ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "attacker that does more damage for each energy attached",
+    "expect": "Damage-scaling attackers; no coin-flip attackers",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Pokemon"
+    },
+    "total": 32,
+    "results": [
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-089",
+      "name": "Mega Gardevoir ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-011",
+      "name": "Hydrapple ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-048",
+      "name": "Raikou",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-021",
+      "name": "Brambleghast",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "attackers that do more damage the more heads they flip",
+    "expect": "Coin-flip attackers by meaning: Toedscruel, Azumarill, Brambleghast",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Pokemon"
+    },
+    "total": 32,
+    "results": [
+     {
+      "printing_id": "sv05-021",
+      "name": "Brambleghast",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-048",
+      "name": "Raikou",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-025",
+      "name": "Volcanion",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "stop pokemon tools from working",
+    "expect": "No tag: Jamming Tower by meaning",
+    "degraded": [],
+    "filters": {
+     "format": "standard"
+    },
+    "total": 50,
+    "results": [
+     {
+      "printing_id": "me02.5-261",
+      "name": "Jamming Tower",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-181",
+      "name": "Air Balloon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-060",
+      "name": "Neutralization Zone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "fire pokemon that search for energy",
+    "expect": "Fire filter + search: Charizard ex",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Pokemon",
+     "types": [
+      "Fire"
+     ]
+    },
+    "total": 2,
+    "results": [
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-025",
+      "name": "Volcanion",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "psychic stage 1 pokemon",
+    "expect": "Filters only: Psychic Stage 1 cards such as Dusclops",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Pokemon",
+     "types": [
+      "Psychic"
+     ],
+     "stage": "Stage 1"
+    },
+    "total": 60,
+    "results": [
+     {
+      "printing_id": "sv07-065",
+      "name": "Alcremie",
+      "matched": null
+     },
+     {
+      "printing_id": "me02-044",
+      "name": "Alcremie",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-036",
+      "name": "Aromatisse",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08.5-039",
+      "name": "Aromatisse",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08-074",
+      "name": "Azumarill",
+      "matched": null
+     },
+     {
+      "printing_id": "30th-068",
+      "name": "Azumarill",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-065",
+      "name": "Azumarill",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-084",
+      "name": "Azumarill ex",
+      "matched": null
+     },
+     {
+      "printing_id": "me05-034",
+      "name": "Banette",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-091",
+      "name": "Banette",
+      "matched": null
+     },
+     {
+      "printing_id": "sv10.5b-041",
+      "name": "Beheeyem",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-074",
+      "name": "Beheeyem",
+      "matched": null
+     },
+     {
+      "printing_id": "me02-047",
+      "name": "Brambleghast",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-069",
+      "name": "Bronzong",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-075",
+      "name": "Clefable",
+      "matched": null
+     }
+    ]
+   },
+   {
+    "query": "special energy cards",
+    "expect": "Filters only: Prism, Team Rocket's, Reversal, Telepathic Psychic, Rocky Fighting Energy",
+    "degraded": [],
+    "filters": {
+     "format": "standard",
+     "category": "Energy",
+     "energy_type": "Special"
+    },
+    "total": 13,
+    "results": [
+     {
+      "printing_id": "sv06-166",
+      "name": "Boomerang Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08-191",
+      "name": "Enriching Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-086",
+      "name": "Growing Grass Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me02-124",
+      "name": "Ignition Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv06-167",
+      "name": "Legacy Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-161",
+      "name": "Mist Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-162",
+      "name": "Neo Upper Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-216",
+      "name": "Prism Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me05-083",
+      "name": "Shadowy Darkness Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-217",
+      "name": "Team Rocket's Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-088",
+      "name": "Telepathic Psychic Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me05-084",
+      "name": "Voltaic Lightning Energy",
+      "matched": null
+     }
+    ]
+   }
+  ],
+  "all_formats": [
+   {
+    "query": "energy accel",
+    "expect": "Attach-from-somewhere attackers: Gardevoir ex, Archaludon ex, Mega Lucario ex",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "sv08.5-011",
+      "name": "Hydrapple ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-089",
+      "name": "Mega Gardevoir ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-029",
+      "name": "Gardevoir ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-054",
+      "name": "Charizard ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-068",
+      "name": "Toxtricity",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-075",
+      "name": "Squawkabilly ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08-130",
+      "name": "Archaludon ex",
+      "matched": {
+       "tags": [
+        "acceleration"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-266",
+      "name": "Reversal Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-217",
+      "name": "Team Rocket's Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-216",
+      "name": "Prism Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-088",
+      "name": "Telepathic Psychic Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-048",
+      "name": "Raikou",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-003",
+      "name": "Mega Venusaur ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "draw cards",
+    "expect": "Draw Supporters and draw abilities: Iono, Professor's Research, Lillie's Determination",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me02.5-192",
+      "name": "Lillie's Determination",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-076",
+      "name": "Judge",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv10.5b-085",
+      "name": "Professor's Research",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-080",
+      "name": "Iono",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-075",
+      "name": "Squawkabilly ex",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-105",
+      "name": "Lunatone",
+      "matched": {
+       "tags": [
+        "draw"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv02-188",
+      "name": "Super Rod",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-235",
+      "name": "Arven",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-221",
+      "name": "Pidgeot ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-196",
+      "name": "Night Stretcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-076",
+      "name": "Artazon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "get pokemon back from the discard pile",
+    "expect": "Night Stretcher, Super Rod",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me02.5-196",
+      "name": "Night Stretcher",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv02-188",
+      "name": "Super Rod",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-029",
+      "name": "Gardevoir ex",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-075",
+      "name": "Squawkabilly ex",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08-130",
+      "name": "Archaludon ex",
+      "matched": {
+       "tags": [
+        "recovery"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-192",
+      "name": "Lillie's Determination",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-235",
+      "name": "Arven",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-076",
+      "name": "Artazon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-221",
+      "name": "Pidgeot ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-160",
+      "name": "Counter Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "make my opponent shuffle their hand into their deck",
+    "expect": "Iono, Judge, Unfair Stamp",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me03-076",
+      "name": "Judge",
+      "matched": {
+       "tags": [
+        "hand-disruption"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-080",
+      "name": "Iono",
+      "matched": {
+       "tags": [
+        "hand-disruption"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [
+        "hand-disruption"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-192",
+      "name": "Lillie's Determination",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv10.5b-085",
+      "name": "Professor's Research",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv02-188",
+      "name": "Super Rod",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-160",
+      "name": "Counter Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-142",
+      "name": "Porygon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-221",
+      "name": "Pidgeot ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-235",
+      "name": "Arven",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-196",
+      "name": "Night Stretcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "put damage counters on their bench",
+    "expect": "Dragapult ex, Spiritomb, Munkidori, Dusknoir, Sinistcha",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [
+        "bench-reach"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-047",
+      "name": "Kyurem",
+      "matched": {
+       "tags": [
+        "bench-reach"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [
+        "bench-reach",
+        "counter-placement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-160",
+      "name": "Counter Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "punish them for attacking me",
+    "expect": "Gengar ex, Handheld Fan, Roserade, Klawf ex",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv03-120",
+      "name": "Klawf ex",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [
+        "counter-damage"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-096",
+      "name": "Hoppip",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "attackers that hurt themselves",
+    "expect": "Dusknoir, Dusclops, Miraidon; not Kyurem",
+    "degraded": [],
+    "filters": {
+     "category": "Pokemon"
+    },
+    "total": 41,
+    "results": [
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-036",
+      "name": "Dusclops",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-037",
+      "name": "Dusknoir",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-068",
+      "name": "Toxtricity",
+      "matched": {
+       "tags": [
+        "recoil"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv02-045",
+      "name": "Azumarill",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv03-120",
+      "name": "Klawf ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-008",
+      "name": "Chikorita",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "move energy to another pokemon",
+    "expect": "Energy Switch, Mega Venusaur ex",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-003",
+      "name": "Mega Venusaur ex",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-142",
+      "name": "Porygon",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv01-026",
+      "name": "Toedscruel",
+      "matched": {
+       "tags": [
+        "energy-movement"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-029",
+      "name": "Gardevoir ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-217",
+      "name": "Team Rocket's Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-088",
+      "name": "Telepathic Psychic Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-160",
+      "name": "Counter Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "bring up their bench",
+    "expect": "Prime Catcher, Counter Catcher",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "sv08.5-119",
+      "name": "Prime Catcher",
+      "matched": {
+       "tags": [
+        "gust"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-160",
+      "name": "Counter Catcher",
+      "matched": {
+       "tags": [
+        "gust"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-127",
+      "name": "Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-142",
+      "name": "Porygon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-184",
+      "name": "Buddy-Buddy Poffin",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-107",
+      "name": "Energy Switch",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-099",
+      "name": "Munkidori",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-076",
+      "name": "Artazon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "tools that add damage",
+    "expect": "Maximum Belt, Defiance Band",
+    "degraded": [],
+    "filters": {
+     "category": "Trainer",
+     "trainer_type": "Tool"
+    },
+    "total": 5,
+    "results": [
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [
+        "damage-boost"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv01-169",
+      "name": "Defiance Band",
+      "matched": {
+       "tags": [
+        "damage-boost"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv07-175",
+      "name": "Bravery Charm",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-181",
+      "name": "Air Balloon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "stop them from playing items",
+    "expect": "Budew",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [
+        "item-lock"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-261",
+      "name": "Jamming Tower",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-060",
+      "name": "Neutralization Zone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04-160",
+      "name": "Counter Catcher",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-165",
+      "name": "Unfair Stamp",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-047",
+      "name": "Kyurem",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-142",
+      "name": "Fezandipiti ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-235",
+      "name": "Arven",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "take less damage from attacks",
+    "expect": "Iron Defender",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [
+        "damage-reduction"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-096",
+      "name": "Hoppip",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv03-120",
+      "name": "Klawf ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-181",
+      "name": "Air Balloon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-060",
+      "name": "Neutralization Zone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "mep-082",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-028",
+      "name": "Miraidon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "attacker that does more damage for each energy attached",
+    "expect": "Damage-scaling attackers; no coin-flip attackers",
+    "degraded": [],
+    "filters": {
+     "category": "Pokemon"
+    },
+    "total": 41,
+    "results": [
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-089",
+      "name": "Mega Gardevoir ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-011",
+      "name": "Hydrapple ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-054",
+      "name": "Charizard ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-166",
+      "name": "Raging Bolt ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-163",
+      "name": "Pecharunt ex",
+      "matched": {
+       "tags": [
+        "damage-scaling"
+       ],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-048",
+      "name": "Raikou",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-021",
+      "name": "Brambleghast",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "attackers that do more damage the more heads they flip",
+    "expect": "Coin-flip attackers by meaning: Toedscruel, Azumarill, Brambleghast",
+    "degraded": [],
+    "filters": {
+     "category": "Pokemon"
+    },
+    "total": 41,
+    "results": [
+     {
+      "printing_id": "sv02-045",
+      "name": "Azumarill",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-021",
+      "name": "Brambleghast",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-035",
+      "name": "Spiritomb",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-048",
+      "name": "Raikou",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv03-120",
+      "name": "Klawf ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv01-026",
+      "name": "Toedscruel",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-085",
+      "name": "Crawdaunt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-160",
+      "name": "Dragapult ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-034",
+      "name": "Kyogre",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-096",
+      "name": "Hoppip",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "30th-090",
+      "name": "Gengar ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-113",
+      "name": "Mega Lucario ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-076",
+      "name": "Lillie's Clefairy ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "stop pokemon tools from working",
+    "expect": "No tag: Jamming Tower by meaning",
+    "degraded": [],
+    "filters": {},
+    "total": 68,
+    "results": [
+     {
+      "printing_id": "me02.5-261",
+      "name": "Jamming Tower",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-006",
+      "name": "Sinistcha",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv08.5-117",
+      "name": "Maximum Belt",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06-150",
+      "name": "Handheld Fan",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-181",
+      "name": "Air Balloon",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-059",
+      "name": "Klefki",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me05-110",
+      "name": "Iron Defender",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv06.5-060",
+      "name": "Neutralization Zone",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv07-175",
+      "name": "Bravery Charm",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv05-009",
+      "name": "Roserade",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv04.5-096",
+      "name": "Hoppip",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-016",
+      "name": "Budew",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "sv01-169",
+      "name": "Defiance Band",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me02.5-179",
+      "name": "Terapagos ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "fire pokemon that search for energy",
+    "expect": "Fire filter + search: Charizard ex",
+    "degraded": [],
+    "filters": {
+     "category": "Pokemon",
+     "types": [
+      "Fire"
+     ]
+    },
+    "total": 2,
+    "results": [
+     {
+      "printing_id": "me02-013",
+      "name": "Mega Charizard X ex",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     },
+     {
+      "printing_id": "me01-025",
+      "name": "Volcanion",
+      "matched": {
+       "tags": [],
+       "semantic": true
+      }
+     }
+    ]
+   },
+   {
+    "query": "psychic stage 1 pokemon",
+    "expect": "Filters only: Psychic Stage 1 cards such as Dusclops",
+    "degraded": [],
+    "filters": {
+     "category": "Pokemon",
+     "types": [
+      "Psychic"
+     ],
+     "stage": "Stage 1"
+    },
+    "total": 96,
+    "results": [
+     {
+      "printing_id": "sv07-065",
+      "name": "Alcremie",
+      "matched": null
+     },
+     {
+      "printing_id": "me02-044",
+      "name": "Alcremie",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-036",
+      "name": "Aromatisse",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08.5-039",
+      "name": "Aromatisse",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08-074",
+      "name": "Azumarill",
+      "matched": null
+     },
+     {
+      "printing_id": "30th-068",
+      "name": "Azumarill",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-065",
+      "name": "Azumarill",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-084",
+      "name": "Azumarill ex",
+      "matched": null
+     },
+     {
+      "printing_id": "me05-034",
+      "name": "Banette",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-091",
+      "name": "Banette",
+      "matched": null
+     },
+     {
+      "printing_id": "sv01-088",
+      "name": "Banette ex",
+      "matched": null
+     },
+     {
+      "printing_id": "sv10.5b-041",
+      "name": "Beheeyem",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-074",
+      "name": "Beheeyem",
+      "matched": null
+     },
+     {
+      "printing_id": "me02-047",
+      "name": "Brambleghast",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-069",
+      "name": "Bronzong",
+      "matched": null
+     }
+    ]
+   },
+   {
+    "query": "special energy cards",
+    "expect": "Filters only: Prism, Team Rocket's, Reversal, Telepathic Psychic, Rocky Fighting Energy",
+    "degraded": [],
+    "filters": {
+     "category": "Energy",
+     "energy_type": "Special"
+    },
+    "total": 18,
+    "results": [
+     {
+      "printing_id": "sv06-166",
+      "name": "Boomerang Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08-191",
+      "name": "Enriching Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-086",
+      "name": "Growing Grass Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me02-124",
+      "name": "Ignition Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv08-252",
+      "name": "Jet Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv06-167",
+      "name": "Legacy Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv06-226",
+      "name": "Luminous Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv04-182",
+      "name": "Medical Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-161",
+      "name": "Mist Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv05-162",
+      "name": "Neo Upper Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-216",
+      "name": "Prism Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "sv04-266",
+      "name": "Reversal Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me03-087",
+      "name": "Rocky Fighting Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me05-083",
+      "name": "Shadowy Darkness Energy",
+      "matched": null
+     },
+     {
+      "printing_id": "me02.5-217",
+      "name": "Team Rocket's Energy",
+      "matched": null
+     }
+    ]
+   }
+  ]
+ }
+}
