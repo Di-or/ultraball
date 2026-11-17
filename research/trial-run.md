@@ -138,6 +138,9 @@ came from the semantic leg. No query degraded: every one had its semantic leg.
 - Toxtricity `me02-068` still gets `recoil` for putting damage counters on its own Benched Pokémon
   after attaching. Gardevoir ex `sv04.5-029` doesn't, for the same effect ("a cost"). The
   inconsistency from the pipeline check remains. Neither card is in the pass criteria.
+  **Fixed after the trial:** the `recoil` definition now covers damage counters, including as a
+  cost (`PROMPT_VERSION` v10). Both cards get `recoil` in a 7-card re-run; see
+  [tag-taxonomy-v5.md](tag-taxonomy-v5.md).
 - `suggested_new_tag` signals: `attack-lock` (Klefki), `tool-lock` (Jamming Tower),
   `stadium-removal` (Pidgeot ex), `hp-boost` (Bravery Charm). No digits leaked into any
   normalized description.

@@ -9,7 +9,7 @@ TAXONOMY_VERSION = "v5"
 
 # Bumping the prompt independently of the taxonomy (a wording fix, a confusion-pair
 # clarification) still forces a re-pass without needing a taxonomy version bump.
-PROMPT_VERSION = "v9"
+PROMPT_VERSION = "v10"
 
 
 @dataclass(frozen=True)
@@ -65,7 +65,10 @@ TAG_DEFINITIONS: dict[str, str] = {
         "or Energy, or an attack's own conditional bonus (\"does 100 more damage if…\"). "
         "A per-count increase is `damage-scaling`."
     ),
-    "recoil": "An attack or Ability does damage to, or Knocks Out, *your own* Pokémon.",
+    "recoil": (
+        "An attack or Ability does damage to, puts damage counters on (even as a cost), or Knocks Out "
+        "*your own* Pokémon. Moving damage counters already on your Pokémon doesn't count."
+    ),
     "counter-placement": (
         "Put damage counters directly on the opponent's Pokémon rather than dealing damage, "
         "so Weakness, Resistance and damage-reduction don't apply. "
