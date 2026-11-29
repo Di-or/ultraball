@@ -1,7 +1,53 @@
 # Proposal: Functional tags as filters, ranked by meaning, shown in confidence tiers
 
-Status: **draft, to be grilled** (`/grill-with-docs`). Nothing here is decided. It came out of
-the 72-card trial ([`research/trial-run.md`](../../research/trial-run.md)).
+Status: **decided, Variant B** (grilled 2026-11-28; see [Decisions](#decisions) and
+[ADR-0001](../adr/0001-meaning-only-ranking-tags-as-user-filters.md)). It came out of the 72-card
+trial ([`research/trial-run.md`](../../research/trial-run.md)). The sections after Decisions are
+the original draft, kept for the reasoning.
+
+## Decisions
+
+These answer the "Questions to pin down" at the end.
+
+- **Typed search never ticks tags (Variant B, Q0).** The parse fills only the basic filters.
+  Meaning ranks what's left. The parse's `tags` field is kept only to suggest tags.
+- **Suggestions show as a line under the search box.** For example,
+  `Narrow to effect: [+ counter-placement] [+ bench-reach]`, between the search box and the
+  Filter panel. Clicking a chip ticks that tag. No per-chip counts for now (each would cost a
+  query).
+- **Filters vs Advanced filters (Q10).**
+  - **Filters** are the card's basic properties: Standard, category, stage, Type, HP, retreat,
+    attack cost, set, regulation mark, rarity. This is the Filter panel as it is today.
+  - **Advanced filters** are the 30 functional tags only, in one disclosure that starts closed,
+    with a chip row per family. Ticked tags also show as removable chips in the visible part of
+    the panel.
+- **Ticked tags AND together (Q1),** like every other filter.
+- **Zero results from ticked tags (Q2):** show "No card has all of these effects" with the
+  ticked tags as removable chips. No automatic fallback to OR.
+- **No safety net for tagging misses (Q5).** A miss can only hide a card from a search where
+  the user ticked that tag. The fix is better tags.
+- **Tags but no query text (Q6):** name A→Z, no tiers. This is Faceted mode with the tags as
+  part of the gate.
+- **Tiers are shown as result sections (High / Medium / Low).** Past the cutoff there's a
+  collapsed "show more" section, not a hard hide (Q4). The formula (fixed, relative to the best,
+  or gap-based, Q3) is chosen from calibration labels, not decided up front.
+- **The Concept indicator stays, but covers meaning only (Q7).** Removing it drops ranking and
+  tiers and falls back to Faceted mode. The gate keeps any ticked tags.
+- **Matched signals are retired (Q8).** Every card is found by meaning, and every card has all
+  the ticked tags, so a per-tile "why it matched" label carries nothing. The tier section is
+  the signal.
+- **The Tag-match path and the RRF merge are removed outright (Q9).** No flag, no fallback.
+  The PR that removes them first tags the last commit that still has them as
+  `pre-tag-filters`, so they can be restored. See ADR-0001.
+- **Sequencing (Q11, Q12).**
+  1. Run the full catalog.
+  2. Calibrate on it. The owner labels one generated HTML page per test query: the top ~60
+     results with distance, image and text, and a click on the row where good matches stop.
+  3. Pick the tier formula from those labels.
+  4. Build.
+- **The glossary waits for the build.** The CONTEXT.md entries (Tag-match path, RRF merge,
+  Candidate pool, Matched signals, Filter panel, Concept indicator, plus new Advanced filters
+  and Tag suggestion entries) are rewritten in the PR that builds this, not before.
 
 ## The problem
 
