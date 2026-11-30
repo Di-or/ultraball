@@ -1,0 +1,314 @@
+"""Judge the 72-card trial (issue #119) once `scripts.build_catalog` has run on its printings.
+
+    uv run python -m scripts.trial_check
+
+Reads the trial database (DATABASE_URL) and compares each sample printing's card entity with
+the previous live batch (`research/pre-tagging-pipeline-check-raw.json`). Then it runs the
+trial's 18 live `/search` queries through the real app twice: once as typed (Standard, the
+app's default) and once over all formats, so non-Standard sample cards are judged too. The
+second pass reuses the cached parse and query embeddings.
+
+It spends a few cents on the hosted parse and embedding models (OPENAI_API_KEY,
+VOYAGE_API_KEY). Like `scripts.build_catalog`, run it in its own terminal. Prints a report
+and writes the per-printing and per-query output to `research/trial-run-raw.json`.
+"""
+
+import asyncio
+import dataclasses
+import io
+import json
+import logging
+import sys
+import time
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+import app.main
+from app.config import Settings
+from app.db import make_engine, make_session_factory
+from app.enrichment.taxonomy import PROMPT_VERSION, TAXONOMY_VERSION
+from app.main import create_app
+
+_RESEARCH = Path(__file__).resolve().parent.parent / "research"
+_PREVIOUS_BATCH_RAW = _RESEARCH / "pre-tagging-pipeline-check-raw.json"
+_TRIAL_RAW = _RESEARCH / "trial-run-raw.json"
+
+_KYUREM = "sv06.5-047"
+
+# Voyage's lower tiers allow only a few requests a minute, so a degraded query is retried after a wait.
+_ATTEMPTS = 4
+_RETRY_WAIT_SECONDS = 25
+
+# The printings of the 17 v5/#104 acceptance cards that got their expected tags in the previous batch.
+_ACCEPTANCE = {
+    "me05-006": "Sinistcha",
+    "sv06.5-019": "Dusclops",
+    "30th-090": "Gengar ex",
+    "me01-119": "Lillie's Determination",
+    "me03-076": "Judge",
+    "sv08.5-117": "Maximum Belt",
+    "sv01-169": "Defiance Band",
+    "me05-107": "Energy Switch",
+    "sv04-142": "Porygon",
+    "sv02-001": "Hoppip",
+    "sv01-026": "Toedscruel",
+    "sv06-150": "Handheld Fan",
+    "sv05-009": "Roserade",
+    "sv03-120": "Klawf ex",
+    "sv02-045": "Azumarill",
+    "sv05-021": "Brambleghast",
+    "sv08.5-166": "Raging Bolt ex",
+}
+
+# The printings of the format staples the pipeline check judged correct.
+_STAPLES = {
+    "me02.5-160": "Dragapult ex",
+    "sv04.5-054": "Charizard ex",
+    "sv04.5-029": "Gardevoir ex",
+    "sv04.5-221": "Pidgeot ex",
+    "sv04.5-080": "Iono",
+    "sv04.5-235": "Arven",
+    "sv10.5b-085": "Professor's Research",
+    "me02.5-196": "Night Stretcher",
+    "sv02-188": "Super Rod",
+    "sv08.5-119": "Prime Catcher",
+    "sv04-160": "Counter Catcher",
+    "sv04.5-076": "Artazon",
+    "me02.5-016": "Budew",
+    "me02.5-184": "Buddy-Buddy Poffin",
+    "sv04.5-075": "Squawkabilly ex",
+    "sv06-165": "Unfair Stamp",
+    "sv06.5-060": "Neutralization Zone",
+    "sv08.5-037": "Dusknoir",
+    "me02.5-179": "Terapagos ex",
+    "me02.5-099": "Munkidori",
+    "me02.5-142": "Fezandipiti ex",
+    "sv08.5-011": "Hydrapple ex",
+    "sv08-130": "Archaludon ex",
+    "me02.5-113": "Mega Lucario ex",
+    "sv08.5-163": "Pecharunt ex",
+}
+
+# The trial's 18 live searches, each aimed at sample cards: what a sensible answer looks like.
+# Written for this trial; the pipeline check's own 18 queries were never committed.
+_QUERIES = [
+    ("energy accel", "Attach-from-somewhere attackers: Gardevoir ex, Archaludon ex, Mega Lucario ex"),
+    ("draw cards", "Draw Supporters and draw abilities: Iono, Professor's Research, Lillie's Determination"),
+    ("get pokemon back from the discard pile", "Night Stretcher, Super Rod"),
+    ("make my opponent shuffle their hand into their deck", "Iono, Judge, Unfair Stamp"),
+    ("put damage counters on their bench", "Dragapult ex, Spiritomb, Munkidori, Dusknoir, Sinistcha"),
+    ("punish them for attacking me", "Gengar ex, Handheld Fan, Roserade, Klawf ex"),
+    ("attackers that hurt themselves", "Dusknoir, Dusclops, Miraidon; not Kyurem"),
+    ("move energy to another pokemon", "Energy Switch, Mega Venusaur ex"),
+    ("bring up their bench", "Prime Catcher, Counter Catcher"),
+    ("tools that add damage", "Maximum Belt, Defiance Band"),
+    ("stop them from playing items", "Budew"),
+    ("take less damage from attacks", "Iron Defender"),
+    ("attacker that does more damage for each energy attached", "Damage-scaling attackers; no coin-flip attackers"),
+    ("attackers that do more damage the more heads they flip", "Coin-flip attackers by meaning: Toedscruel, Azumarill, Brambleghast"),
+    ("stop pokemon tools from working", "No tag: Jamming Tower by meaning"),
+    ("fire pokemon that search for energy", "Fire filter + search: Charizard ex"),
+    ("psychic stage 1 pokemon", "Filters only: Psychic Stage 1 cards such as Dusclops"),
+    ("special energy cards", "Filters only: Prism, Team Rocket's, Reversal, Telepathic Psychic, Rocky Fighting Energy"),
+]
+
+
+async def _read_sample(database_url: str, printing_ids: list[str]) -> dict[str, dict]:
+    """Each sample printing's card entity and its enrichment row, keyed by printing id."""
+    engine = make_engine(database_url)
+    try:
+        async with make_session_factory(engine)() as session:
+            rows = await session.execute(
+                text(
+                    """
+                    SELECT c.id, c.name, c.dedupe_key, c.is_standard_legal,
+                           e.status, e.tags, e.normalized_description, e.rationale, e.suggested_new_tag,
+                           e.taxonomy_version, e.prompt_version, e.vector IS NOT NULL AS has_vector
+                    FROM cards c LEFT JOIN card_enrichment e ON e.dedupe_key = c.dedupe_key
+                    WHERE c.id = ANY(:ids)
+                    """
+                ),
+                {"ids": printing_ids},
+            )
+            return {row.id: dict(row._mapping) for row in rows}
+    finally:
+        await engine.dispose()
+
+
+def _compare(previous_tags: dict[str, set[str]], current: dict[str, dict]) -> dict:
+    """Checks every sample printing against the previous batch's tags and the pass criteria."""
+    stamp = [TAXONOMY_VERSION, PROMPT_VERSION]
+    printings, missing, failures = [], [], []
+    seen_keys: set[str] = set()
+    for printing_id, old_tags in previous_tags.items():
+        row = current.get(printing_id)
+        if row is None:
+            missing.append(printing_id)
+            continue
+        new_tags = set(row["tags"] or [])
+        entry = {
+            "printing_id": printing_id,
+            "name": row["name"],
+            "dedupe_key": row["dedupe_key"],
+            "standard_legal": row["is_standard_legal"],
+            "status": row["status"],
+            "has_vector": row["has_vector"],
+            "stamp": [row["taxonomy_version"], row["prompt_version"]],
+            "previous_tags": sorted(old_tags),
+            "tags": sorted(new_tags),
+            "gained": sorted(new_tags - old_tags),
+            "lost": sorted(old_tags - new_tags),
+            "normalized_description": row["normalized_description"],
+            "rationale": row["rationale"],
+            "suggested_new_tag": row["suggested_new_tag"],
+            "shares_entity_with_earlier_printing": row["dedupe_key"] in seen_keys,
+        }
+        printings.append(entry)
+        seen_keys.add(row["dedupe_key"])
+        # A Basic Energy is never sent for tagging, so it has no enrichment row (listed as untagged).
+        if row["status"] is not None and (
+            row["status"] != "completed" or not row["has_vector"] or entry["stamp"] != stamp
+        ):
+            failures.append(printing_id)
+
+    by_id = {entry["printing_id"]: entry for entry in printings}
+    kyurem = by_id.get(_KYUREM)
+    return {
+        "stamp": stamp,
+        "printings": printings,
+        "card_entities": len(seen_keys),
+        "missing_printings": missing,
+        "untagged": [e["printing_id"] for e in printings if e["status"] is None],
+        "failures": failures,
+        "kyurem_recoil": None if kyurem is None else "recoil" in kyurem["tags"],
+        "acceptance_lost": [i for i in _ACCEPTANCE if by_id.get(i, {}).get("lost")],
+        "staples_lost": [i for i in _STAPLES if by_id.get(i, {}).get("lost")],
+    }
+
+
+class _DegradeLog(logging.Handler):
+    """Collects the search gate's degrade messages (a failed parse or query embedding)."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.WARNING)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
+def _drop_unset_filters(value: object) -> object:
+    """Drops the `None`s and empty `{gte: None, lte: None}` ranges the response echoes."""
+    if isinstance(value, dict):
+        return {
+            k: _drop_unset_filters(v) for k, v in value.items() if v is not None and v != {"gte": None, "lte": None}
+        }
+    return value
+
+
+def _all_formats_gate():
+    """Wraps the app's search gate so a typed query runs over every format, not just Standard."""
+    standard_gate = app.main.resolve_search_gate
+
+    async def gate(*args, **kwargs):
+        resolved = await standard_gate(*args, **kwargs)
+        return dataclasses.replace(resolved, filters=resolved.filters.model_copy(update={"format": None}))
+
+    return standard_gate, gate
+
+
+def _run_queries(settings: Settings, *, all_formats: bool) -> list[dict]:
+    degrades = _DegradeLog()
+    gate_logger = logging.getLogger("app.search.gate")
+    gate_logger.addHandler(degrades)
+    gate_logger.propagate = False  # The handler records the degrade; skip the traceback on stderr.
+    standard_gate, any_format_gate = _all_formats_gate()
+    if all_formats:
+        app.main.resolve_search_gate = any_format_gate
+    results = []
+    try:
+        with TestClient(create_app(settings)) as client:
+            for query, expect in _QUERIES:
+                for attempt in range(_ATTEMPTS):
+                    degrades.messages.clear()
+                    response = client.post("/search", json={"query": query, "limit": 15})
+                    response.raise_for_status()
+                    if not degrades.messages:
+                        break
+                    if attempt < _ATTEMPTS - 1:
+                        print(f"  degraded; retrying {query!r} in {_RETRY_WAIT_SECONDS}s")
+                        time.sleep(_RETRY_WAIT_SECONDS)
+                body = response.json()
+                results.append(
+                    {
+                        "query": query,
+                        "expect": expect,
+                        "degraded": list(degrades.messages),
+                        "filters": _drop_unset_filters(body["filters"]),
+                        "total": body["total"],
+                        "results": [
+                            {"printing_id": r["printing_id"], "name": r["name"], "matched": r.get("matched")}
+                            for r in body["results"]
+                        ],
+                    }
+                )
+    finally:
+        app.main.resolve_search_gate = standard_gate
+        gate_logger.removeHandler(degrades)
+    return results
+
+
+def _print_searches(title: str, searches: list[dict]) -> None:
+    print(f"\n# {title}")
+    for s in searches:
+        print(f"\n## {s['query']}  (total {s['total']}; filters {s['filters']})")
+        print(f"   expect: {s['expect']}")
+        if s["degraded"]:
+            print(f"   DEGRADED: {s['degraded']}")
+        for r in s["results"][:10]:
+            matched = r["matched"] or {}
+            print(f"   - {r['name']} {r['printing_id']} tags={matched.get('tags')} semantic={matched.get('semantic')}")
+
+
+def _print_report(check: dict, standard: list[dict], all_formats: list[dict]) -> None:
+    print(f"Stamp {check['stamp']}; {len(check['printings'])} sample printings found, {check['card_entities']} card entities")
+    print(f"Missing printings: {check['missing_printings']}")
+    print(f"Never tagged (Basic Energy): {check['untagged']}")
+    print(f"Failures (not completed, no vector, or old stamp): {check['failures']}")
+    print(f"Kyurem {_KYUREM} recoil: {check['kyurem_recoil']}")
+    print(f"Acceptance printings whose card entity lost a tag: {check['acceptance_lost']}")
+    print(f"Staple printings whose card entity lost a tag: {check['staples_lost']}")
+    print("\nTag changes against the previous batch:")
+    for e in check["printings"]:
+        if e["gained"] or e["lost"]:
+            print(f"  {e['printing_id']} {e['name']}: +{e['gained']} -{e['lost']}")
+    _print_searches("Searches (Standard, as typed)", standard)
+    _print_searches("Searches (all formats)", all_formats)
+
+
+def main() -> None:
+    settings = Settings()
+    previous_batch = json.loads(_PREVIOUS_BATCH_RAW.read_text(encoding="utf-8"))
+    # A previous entry lists every printing that shared its card entity; check each one.
+    previous_tags = {printing_id: set(old["tags"]) for old in previous_batch for printing_id in old["ids"]}
+    current = asyncio.run(_read_sample(settings.database_url, list(previous_tags)))
+    check = _compare(previous_tags, current)
+    standard = _run_queries(settings, all_formats=False)
+    all_formats = _run_queries(settings, all_formats=True)
+    _TRIAL_RAW.write_text(
+        json.dumps(
+            {"check": check, "searches": {"standard": standard, "all_formats": all_formats}},
+            indent=1,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    _print_report(check, standard, all_formats)
+
+
+if __name__ == "__main__":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+    main()

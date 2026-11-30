@@ -39,6 +39,8 @@ uv run python -m scripts.build_catalog --printings sv06.5-047 sv01-196
 uv run python -m scripts.build_catalog --printings-file printings.txt   # whitespace-separated ids
 ```
 
+The 72-card trial's printing ids are in `research/trial-72-printings.txt`. After a trial run, `uv run python -m scripts.trial_check` compares each sample printing's tags with the previous batch and runs the trial's 18 live searches, as typed and over all formats (results in `research/trial-run.md`).
+
 **After a version bump, concept search has a gap until the run finishes.** Submitting a tagging batch clears each re-tagged card's vector, and semantic search ranks only `completed` rows with a vector under the current `(TAXONOMY_VERSION, PROMPT_VERSION)` stamp. So after a bump, concept search returns nothing for re-tagged cards until the runner finishes: semantic-only queries come back empty, mixed queries rank by tags only, and plain filtering and browsing are unaffected. Most of that time is the tagging batch. Deploy order doesn't avoid it, because the app and the runner read the same version constants. The routine is: **bump the version, then run the runner straight away.** The runner prints this reminder whenever it submits a batch.
 
 ## Development

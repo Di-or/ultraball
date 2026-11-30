@@ -101,6 +101,9 @@ batch `msgbatch_01VZWna9pF6UamKKCXHaiRdn` run through the real `_to_result` and 
 The live Voyage embedding pass and live `/search` (parse → gate → tag/semantic → RRF) on real
 vectors didn't run (see above). Re-run them after findings 1–5 are fixed.
 
+They ran in the 72-card trial on 2026-11-16, after findings 1–5 were fixed: see
+[`trial-run.md`](trial-run.md).
+
 ## Corrections (2026-11-08)
 
 Re-checked against the live TCGdex API with caching bypassed (`Cache-Control: no-cache` plus a
