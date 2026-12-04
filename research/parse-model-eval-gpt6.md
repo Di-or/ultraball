@@ -162,3 +162,18 @@ The renamed queries and "basic energy acceleration from the discard" (`accelerat
 **No disagreements on any query in any run.** The new query got no tag on all 3 runs, and the three existing `damage-scaling` queries ("more damage for each energy attached", "stronger with more benched pokemon", "hit harder the more damage they have") kept the tag on all 3. "pokemon tools", the one filter miss under v9, was right on every run, which fits it being run-to-run variance.
 
 **Slower than v9.** Medians went from 2.16s / 2.32s to 2.76s / 3.27s, and 2% of hard calls went over 6s. The 6s timeout held on 300 of 303 calls. To separate the change from API latency on the day, v9 (`main` at `1b374ce`) and v10 were then run at the same time, 3 runs each, raw calls not kept. On the 100 shared queries v10's median was 2.51s against v9's 2.22s, v10 was slower on 85 of 100 queries (median +0.27s) and in every run, and neither had a call over 6s. As a control, two copies of v10 were run the same way: one was slower on 51 of 101 queries (median +0.03s), and the faster copy changed from run to run, so the side-by-side setup doesn't make a gap of its own. A second side-by-side v9 / v10 run a few hours later shrank the gap to +0.05s (v10 slower on 59 of 100 queries; run medians 2.43 / 2.50s, 2.24 / 2.40s, 2.26 / 2.27s), close to the control. So the 0.27s gap came from the API at that time, not the prompt, which is only 8 tokens longer, with reasoning tokens unchanged (48 against 46 on average). Any gap left is too small to tell from noise.
+
+## After #160: taxonomy v6 (`PARSE_VERSION` v13)
+
+**Date:** 2026-12-03, `PARSE_VERSION` v13. 105 queries (50 standard, 55 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v13-raw.json`.
+
+#160 split `search` and `recovery` by the kind of card taken and renamed `counter-damage` to `retaliation` (see `tag-taxonomy-v6.md`). Eleven queries moved to the new tags. A query that names no kind of card ("find a specific card in my deck", "ace spec items that get cards back from the discard") expects all three tags of its family. Four hard queries were added: "search my deck for a supporter" (`trainer-search`, no `trainer_type`), "attach energy straight from my deck" (`acceleration` + `energy-search`), "evolve my pokemon straight from the deck" (`evolution-accel` + `pokemon-search`) and "search for a pokemon and an energy" (`pokemon-search` + `energy-search`). 316 calls, none failed, $0.04.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low` (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 0.95 | 1.73s / 1.94s | 100% / 99% | 100% / 99% | $0.105 |
+
+**One query wrong, on all 3 runs:** "ace spec items that get cards back from the discard" got no tags. Its `concept_rewritten` was right ("Recover cards from the discard pile."), but "cards" names no kind, and the parse didn't apply "any card counts" to a query. "find a specific card in my deck" did get all three search tags on every run. Every other query, the four new ones and all eleven moved ones included, was right on every run. The splits read cleanly from player phrasing: "fire pokemon that search for energy" → `energy-search`, "items that search for a pokemon" → `pokemon-search`, "search my deck for a supporter" → `trainer-search` with no Supporter filter.
+
+**Faster than v10.** Medians 1.73s / 1.94s against 2.76s / 3.27s, likely API latency on the day.

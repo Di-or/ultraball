@@ -2,11 +2,20 @@ import json
 from pathlib import Path
 
 from app.enrichment.taxonomy import FUNCTIONAL_TAGS, PROMPT_VERSION, TAXONOMY_VERSION
-from scripts.trial_check import _judge_sample
+from scripts.trial_check import _judge_query, _judge_sample, _query_specs
 
 _RESEARCH = Path(__file__).resolve().parent.parent / "research"
 _TRIAL_2_SAMPLE = _RESEARCH / "trial-2-sample.json"
 _TRIAL_2_PRINTINGS = _RESEARCH / "trial-2-printings.txt"
+_TRIAL_3_SAMPLE = _RESEARCH / "trial-3-sample.json"
+_TRIAL_3_PRINTINGS = _RESEARCH / "trial-3-printings.txt"
+
+
+def _taxonomy_tags(version: str) -> set[str]:
+    """The flat enum in a taxonomy version's doc: a trial sample is judged against its own version."""
+    doc = (_RESEARCH / f"tag-taxonomy-{version}.md").read_text(encoding="utf-8")
+    block = doc.split("## Enum (flat, for the enricher schema)", 1)[1].split("```")[1]
+    return {tag.strip() for tag in block.replace("\n", ",").split(",") if tag.strip()}
 
 
 def _row(
@@ -35,16 +44,16 @@ def _expect(printing_id: str, expect: list[str], must_not: list[str] | None = No
 def test_judge_sample_flags_missing_and_unwanted_tags_but_only_lists_extras():
     sample = {
         "printings": [
-            _expect("ok", ["search"], ["draw"]),
+            _expect("ok", ["pokemon-search"], ["draw"]),
             _expect("missing", ["gust", "switch"]),
-            _expect("unwanted", ["search"], ["draw"]),
+            _expect("unwanted", ["pokemon-search"], ["draw"]),
         ],
         "same_entity": [],
     }
     current = {
-        "ok": _row("ok", tags=["search", "recovery"]),
+        "ok": _row("ok", tags=["pokemon-search", "energy-recovery"]),
         "missing": _row("missing", tags=["gust"]),
-        "unwanted": _row("unwanted", tags=["search", "draw"]),
+        "unwanted": _row("unwanted", tags=["pokemon-search", "draw"]),
     }
 
     check = _judge_sample(sample, current)
@@ -53,7 +62,7 @@ def test_judge_sample_flags_missing_and_unwanted_tags_but_only_lists_extras():
     assert check["unwanted"] == ["unwanted"]
     assert check["failures"] == []
     by_id = {e["printing_id"]: e for e in check["printings"]}
-    assert by_id["ok"]["extra"] == ["recovery"]
+    assert by_id["ok"]["extra"] == ["energy-recovery"]
     assert by_id["missing"]["missing_expected"] == ["switch"]
 
 
@@ -92,19 +101,101 @@ def test_judge_sample_reports_printings_that_should_share_a_card_entity_but_dont
     assert check["card_entities"] == 3
 
 
-def test_trial_2_sample_is_well_formed():
-    sample = json.loads(_TRIAL_2_SAMPLE.read_text(encoding="utf-8"))
+def _assert_sample_is_well_formed(sample: dict, printings_file: Path, tags: set[str]) -> list[str]:
     ids = [p["id"] for p in sample["printings"]]
-
-    assert ids == _TRIAL_2_PRINTINGS.read_text(encoding="utf-8").split()
+    assert ids == printings_file.read_text(encoding="utf-8").split()
     assert len(ids) == len(set(ids))
     for printing in sample["printings"]:
-        assert set(printing["expect"]) <= FUNCTIONAL_TAGS, printing["id"]
-        assert set(printing["not"]) <= FUNCTIONAL_TAGS, printing["id"]
+        assert set(printing["expect"]) <= tags, printing["id"]
+        assert set(printing["not"]) <= tags, printing["id"]
         assert not set(printing["expect"]) & set(printing["not"]), printing["id"]
-    assert {t for p in sample["printings"] for t in p["expect"]} == FUNCTIONAL_TAGS
+    assert {t for p in sample["printings"] for t in p["expect"]} == tags
     assert all(i in ids for group in sample["same_entity"] for i in group)
+    return ids
+
+
+def test_trial_2_sample_is_well_formed_under_v5():
+    # Trial 2 ran on taxonomy v5 and stays as that run's record.
+    sample = json.loads(_TRIAL_2_SAMPLE.read_text(encoding="utf-8"))
+
+    _assert_sample_is_well_formed(sample, _TRIAL_2_PRINTINGS, _taxonomy_tags("v5"))
     assert len(sample["queries"]) == 18
+
+
+def test_trial_3_sample_is_well_formed_under_the_current_taxonomy():
+    sample = json.loads(_TRIAL_3_SAMPLE.read_text(encoding="utf-8"))
+    assert sample["taxonomy_version"] == TAXONOMY_VERSION
+    assert _taxonomy_tags(TAXONOMY_VERSION) == FUNCTIONAL_TAGS
+
+    ids = _assert_sample_is_well_formed(sample, _TRIAL_3_PRINTINGS, set(FUNCTIONAL_TAGS))
+
+    trial_2 = json.loads(_TRIAL_2_SAMPLE.read_text(encoding="utf-8"))
+    assert ids[: len(trial_2["printings"])] == [p["id"] for p in trial_2["printings"]]
+    assert len(sample["queries"]) == 24
+    for query in sample["queries"]:
+        assert query["mode"] in ("tags", "filters", "meaning"), query["query"]
+        assert query["want"], query["query"]
+        assert set(query["want"]) | set(query["ok"]) <= set(ids), query["query"]
+        assert set(query["tags"]) <= FUNCTIONAL_TAGS, query["query"]
+
+
+def _result(*rows: tuple[str, list[str]]) -> dict:
+    return {"results": [{"printing_id": i, "name": i, "matched": {"tags": tags, "semantic": True}} for i, tags in rows]}
+
+
+def _spec(mode: str, want: list[str], ok: list[str] | None = None) -> dict:
+    return {"query": "q", "mode": mode, "want": want, "ok": ok or [], "note": ""}
+
+
+def test_judge_query_is_right_when_every_tag_match_is_wanted_and_ranks_first():
+    key_of = {"a": "A", "a2": "A", "b": "B", "pad": "PAD"}
+    result = _result(("a", ["x"]), ("a2", ["x"]), ("b", ["x"]), ("pad", []))
+
+    verdict = _judge_query(_spec("tags", ["a", "b"]), result, None, key_of)
+
+    assert verdict["right"]
+    assert verdict["tag_matches"] == 2
+
+
+def test_judge_query_flags_a_wrong_tag_match_a_missing_card_and_a_partial_match_ranked_first():
+    key_of = {i: i for i in ("want", "partial", "wrong", "absent")}
+    result = _result(("partial", ["x"]), ("want", ["x", "y"]), ("wrong", ["x"]))
+
+    verdict = _judge_query(_spec("tags", ["want", "absent"], ok=["partial"]), result, None, key_of)
+
+    assert not verdict["right"]
+    assert verdict["missing"] == ["absent"]
+    assert verdict["wrong"] == ["wrong"]
+    assert verdict["out_of_order"] == ["partial"]
+
+
+def test_judge_query_needs_a_meaning_query_in_the_top_3_without_tag_matches():
+    key_of = {i: i for i in "abcd"}
+    result = _result(("a", []), ("b", []), ("c", []), ("d", []))
+
+    assert _judge_query(_spec("meaning", ["c"]), result, None, key_of)["right"]
+    assert _judge_query(_spec("meaning", ["d"]), result, None, key_of)["missing"] == ["d"]
+
+
+def test_judge_query_reads_where_wanted_cards_land_by_meaning_alone():
+    key_of = {i: i for i in "abc"}
+    meaning = [
+        {"printing_id": "a", "name": "A", "dedupe_key": "a", "closeness": 0.71},
+        {"printing_id": "c", "name": "C", "dedupe_key": "c", "closeness": 0.52},
+        {"printing_id": "b", "name": "B", "dedupe_key": "b", "closeness": 0.50},
+    ]
+
+    verdict = _judge_query(_spec("tags", ["a", "b"]), _result(("a", ["x"]), ("b", ["x"])), meaning, key_of)
+
+    assert verdict["meaning_ranks"] == {"a": 1, "b": 3}
+    assert verdict["meaning_first_other"] == {"rank": 2, "name": "C", "closeness": 0.52}
+
+
+def test_unstructured_queries_get_no_strict_verdict():
+    specs = _query_specs([["draw cards", "Iono"]])
+
+    assert specs == [{"query": "draw cards", "note": "Iono"}]
+    assert _judge_query(specs[0], _result(), None, {}) is None
 
 
 def test_trial_2_shares_no_card_with_the_first_trial():

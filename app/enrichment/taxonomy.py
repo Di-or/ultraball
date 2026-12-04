@@ -1,15 +1,15 @@
 from dataclasses import dataclass
 
-# The v5 functional-tag taxonomy — 30 effects-only tags across 7 documentation-only
-# families (v4 with `damage-prevention` split from `effect-prevention`, `damage-boost` and
-# `energy-movement` added, and `energy-search` / `energy-recovery` merged into `search` /
-# `recovery`, #103). Flat enum in code (Q4): the enricher and the query rewriter share this
-# exact vocabulary. See CONTEXT.md: Functional tag.
-TAXONOMY_VERSION = "v5"
+# The v6 functional-tag taxonomy — 34 effects-only tags across 7 documentation-only
+# families (v5 with `search` and `recovery` each split three ways by the kind of card taken —
+# Pokémon, Energy, Trainer — and `counter-damage` renamed `retaliation`). Flat enum in code
+# (Q4): the enricher and the query rewriter share this exact vocabulary. See CONTEXT.md:
+# Functional tag.
+TAXONOMY_VERSION = "v6"
 
 # Bumping the prompt independently of the taxonomy (a wording fix, a confusion-pair
 # clarification) still forces a re-pass without needing a taxonomy version bump.
-PROMPT_VERSION = "v10"
+PROMPT_VERSION = "v11"
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class TagExample:
     also: tuple[str, ...] = ()
 
 
-# One-line definitions, word for word from research/tag-taxonomy-v5.md (a test holds
+# One-line definitions, word for word from research/tag-taxonomy-v6.md (a test holds
 # the two together). The parse prompt renders from this, and the enrichment prompt
 # (#77) is to render from it too, so the enrichment pass and the parser draw the same
 # line between neighbouring tags. Changing a definition or example changes both
@@ -35,12 +35,29 @@ TAG_DEFINITIONS: dict[str, str] = {
         "Draw cards from your deck, including discarding or shuffling your hand away and drawing "
         "a new one."
     ),
-    "search": (
-        "Fetch a specific card (by name, type, or trait, Energy included) from your deck to hand or Bench."
+    "pokemon-search": (
+        "Take a Pokémon from your deck — search for it, or look at the top cards and take it — "
+        "wherever it goes next: hand, Bench, or evolving a Pokémon. An effect that can take any card counts."
     ),
-    "recovery": (
-        "Get cards back from your discard pile — into your hand or deck, onto your Bench, "
-        "or attached to your Pokémon."
+    "energy-search": (
+        "Take an Energy card from your deck — search for it, or look at the top cards and take it — "
+        "wherever it goes next: hand, or attached to a Pokémon. An effect that can take any card counts."
+    ),
+    "trainer-search": (
+        "Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your deck — search for it, "
+        "or look at the top cards and take it — wherever it goes next. An effect that can take any card counts."
+    ),
+    "pokemon-recovery": (
+        "Take a Pokémon from your discard pile, wherever it goes next: hand, deck, or Bench. "
+        "An effect that can take any card counts."
+    ),
+    "energy-recovery": (
+        "Take an Energy card from your discard pile, wherever it goes next: hand, deck, or attached "
+        "to a Pokémon. An effect that can take any card counts."
+    ),
+    "trainer-recovery": (
+        "Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your discard pile, "
+        "wherever it goes next. An effect that can take any card counts."
     ),
     # Energy
     "acceleration": "Attach Energy beyond your one normal manual attachment per turn.",
@@ -72,7 +89,7 @@ TAG_DEFINITIONS: dict[str, str] = {
     "counter-placement": (
         "Put damage counters directly on the opponent's Pokémon rather than dealing damage, "
         "so Weakness, Resistance and damage-reduction don't apply. "
-        "Retaliation when your Pokémon is hit is `counter-damage`."
+        "Punishing the attacker when your Pokémon is hit is `retaliation`."
     ),
     # Disruption — control
     "hand-disruption": "Shrink, shuffle away, or force a reveal of the opponent's hand.",
@@ -95,13 +112,14 @@ TAG_DEFINITIONS: dict[str, str] = {
     "damage-reduction": "Reduce the damage your Pokémon take from the opponent's attacks.",
     "damage-prevention": (
         "Prevent the damage the opponent's attacks do to your Pokémon, under a condition "
-        "(a Benched Pokémon, next turn)."
+        "(a Benched Pokémon, next turn). Surviving a hit that would Knock Out your Pokémon "
+        "(left with 10 HP) isn't preventing damage."
     ),
     "effect-prevention": (
         "Prevent the effects of the opponent's attacks or Abilities on your Pokémon, "
         "including damage counters they place."
     ),
-    "counter-damage": (
+    "retaliation": (
         "When your Pokémon is hit by an attack, punish the Attacking Pokémon — damage, "
         "damage counters, a Knock Out, or another effect such as a Special Condition or losing Energy, "
         "which carries its own tag too."
@@ -133,7 +151,7 @@ class TwoTagRule:
 
 
 # Effects whose definitions overlap, so a card (or query) with one carries both tags. The one
-# list both prompts render, word for word from the v5 doc's "Effects that carry two tags" table
+# list both prompts render, word for word from the v6 doc's "Effects that carry two tags" table
 # (a test holds the two together); changing it changes both prompts, as for TAG_DEFINITIONS.
 TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
     TwoTagRule("Both players switch their Active Pokémon", ("gust", "switch")),
@@ -145,7 +163,11 @@ TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
         "Every player's hand is reset — shuffled or discarded, then a new one drawn",
         ("draw", "hand-disruption"),
     ),
-    TwoTagRule("Energy is attached from your discard pile", ("acceleration", "recovery")),
+    TwoTagRule("Energy is attached from your discard pile", ("acceleration", "energy-recovery")),
+    TwoTagRule("Energy is attached from your deck", ("acceleration", "energy-search")),
+    TwoTagRule(
+        "One of your Pokémon is evolved with a card from your deck", ("evolution-accel", "pokemon-search")
+    ),
     TwoTagRule(
         "All damage from and effects of attacks are prevented",
         ("damage-prevention", "effect-prevention"),
@@ -162,8 +184,12 @@ TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
 # example in the prompt would inflate the score that set measures.
 TAG_EXAMPLES: dict[str, tuple[TagExample, ...]] = {
     "draw": (TagExample("Dudunsparce", "sv05-129"), TagExample("Carmine", "sv06-145")),
-    "search": (TagExample("Nest Ball", "sv01-181"), TagExample("Earthen Vessel", "sv04-163")),
-    "recovery": (TagExample("Pal Pad", "sv01-182"), TagExample("Energy Retrieval", "sv01-171")),
+    "pokemon-search": (TagExample("Nest Ball", "sv01-181"), TagExample("Kirlia", "me01-059")),
+    "energy-search": (TagExample("Earthen Vessel", "sv04-163"), TagExample("Bruxish", "sv01-051")),
+    "trainer-search": (TagExample("Arven", "sv01-166"), TagExample("Paldean Wooper", "sv02-128")),
+    "pokemon-recovery": (TagExample("Sacred Ash", "sv10-168"), TagExample("Golduck", "sv03.5-055")),
+    "energy-recovery": (TagExample("Energy Retrieval", "sv01-171"), TagExample("Shroodle", "sv02-144")),
+    "trainer-recovery": (TagExample("Pal Pad", "sv01-182"), TagExample("Tinkatink", "sv02-101")),
     "acceleration": (TagExample("Baxcalibur", "sv02-060"), TagExample("Barbaracle", "me03-043")),
     "energy-movement": (TagExample("Poppy", "sv03-193"), TagExample("Dewgong", "me03-019")),
     "energy-removal": (
@@ -206,7 +232,7 @@ TAG_EXAMPLES: dict[str, tuple[TagExample, ...]] = {
     ),
     "damage-prevention": (TagExample("Shaymin", "sv10-010"), TagExample("Glimmet", "sv03-121")),
     "effect-prevention": (TagExample("Mist Energy", "sv05-161"), TagExample("Kakuna", "sv03.5-014")),
-    "counter-damage": (TagExample("Rocky Helmet", "sv01-193"), TagExample("Cacturne", "sv01-006")),
+    "retaliation": (TagExample("Rocky Helmet", "sv01-193"), TagExample("Cacturne", "sv01-006")),
     "prize-manipulation": (
         TagExample("Iron Hands ex", "sv04-070"),
         TagExample("Legacy Energy", "sv06-167"),
