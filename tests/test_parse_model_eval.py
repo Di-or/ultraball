@@ -209,7 +209,7 @@ def test_summary_reports_latency_tokens_quality_and_cost() -> None:
     ]
     calls = [
         _call("energy accel", 1.0, tags=["acceleration"]),
-        _call("energy accel", 2.5, tags=["acceleration", "search"]),
+        _call("energy accel", 2.5, tags=["acceleration", "pokemon-search"]),
         _call("big hp basic", 5.0, filters={"stage": "Basic"}),
         _call("big hp basic", error="timeout"),
     ]
@@ -239,18 +239,18 @@ def test_tags_score_against_whichever_accepted_tag_set_fits_best() -> None:
             "query": "basic energy acceleration from the discard",
             "filters": {},
             "tags": ["acceleration"],
-            "tags_also": [["acceleration", "recovery"]],
+            "tags_also": [["acceleration", "energy-recovery"]],
         }
     ]
     query = queries[0]["query"]
 
     # Either accepted set scores perfectly.
-    for tags in (["acceleration"], ["acceleration", "recovery"]):
+    for tags in (["acceleration"], ["acceleration", "energy-recovery"]):
         summary = summarise([_call(query, tags=tags)], queries)
         assert (summary.tag_precision, summary.tag_recall) == (1.0, 1.0), tags
 
     # An answer that fits neither scores against the closer one: `acceleration` alone.
-    summary = summarise([_call(query, tags=["acceleration", "search"])], queries)
+    summary = summarise([_call(query, tags=["acceleration", "pokemon-search"])], queries)
     assert (summary.tag_precision, summary.tag_recall) == (0.5, 1.0)
 
 
@@ -312,11 +312,11 @@ def test_report_shows_every_accepted_tag_set_as_expected() -> None:
     luna, mini = Config("gpt-6-luna", "low"), Config("gpt-5-mini", "low")
     query = "basic energy acceleration from the discard"
     queries = [
-        {"query": query, "filters": {}, "tags": ["acceleration"], "tags_also": [["acceleration", "recovery"]]}
+        {"query": query, "filters": {}, "tags": ["acceleration"], "tags_also": [["acceleration", "energy-recovery"]]}
     ]
-    calls = [_call(query, config=luna, tags=["acceleration"]), _call(query, config=mini, tags=["search"])]
+    calls = [_call(query, config=luna, tags=["acceleration"]), _call(query, config=mini, tags=["pokemon-search"])]
 
-    assert f"**{query}** (expected `{{}}` · acceleration or acceleration, recovery)" in report(calls, queries)
+    assert f"**{query}** (expected `{{}}` · acceleration or acceleration, energy-recovery)" in report(calls, queries)
 
 
 def test_report_scores_hard_queries_in_their_own_row() -> None:

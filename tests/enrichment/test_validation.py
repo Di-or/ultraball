@@ -7,14 +7,14 @@ def test_a_result_with_only_taxonomy_tags_is_completed() -> None:
     result = EnrichmentResult(
         dedupe_key="k1",
         normalized_description="Draw cards from your deck.",
-        tags=["draw", "search"],
+        tags=["draw", "pokemon-search"],
         rationale="Fetches and draws.",
     )
 
     validated = validate_enrichment_result(result)
 
     assert validated.status == status.COMPLETED
-    assert validated.tags == ["draw", "search"]
+    assert validated.tags == ["draw", "pokemon-search"]
 
 
 def test_an_out_of_taxonomy_tag_routes_to_repair_and_is_dropped() -> None:

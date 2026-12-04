@@ -102,7 +102,7 @@ async def test_a_textless_printing_never_appears_in_search(client: AsyncClient, 
 @pytest.fixture
 def parse_client() -> ParseClient:
     """Every query parses to the `search` tag, so search routes to tag-match ranking."""
-    return StubParseClient(ParseResult(filters={"format": None}, concept="search the deck", tags=["search"]))
+    return StubParseClient(ParseResult(filters={"format": None}, concept="search the deck", tags=["pokemon-search"]))
 
 
 async def test_a_textless_printing_tagged_before_this_rule_stays_out_of_tag_match(
@@ -110,8 +110,8 @@ async def test_a_textless_printing_tagged_before_this_rule_stays_out_of_tag_matc
 ) -> None:
     await _ingest(db_session)
     # A tagging answer stored for the name-only key, e.g. by a run before textless printings were excluded.
-    db_session.add(make_enrichment(dedupe_key=_dedupe_key(load_printing(_TEXTLESS_TRAINER_ID)), tags=["search"]))
-    db_session.add(make_enrichment(dedupe_key=_dedupe_key(_POKEMON), tags=["search"]))
+    db_session.add(make_enrichment(dedupe_key=_dedupe_key(load_printing(_TEXTLESS_TRAINER_ID)), tags=["pokemon-search"]))
+    db_session.add(make_enrichment(dedupe_key=_dedupe_key(_POKEMON), tags=["pokemon-search"]))
     await db_session.commit()
 
     response = await client.post("/search", json={"query": "cards that search the deck"})
