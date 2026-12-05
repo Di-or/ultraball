@@ -1,0 +1,18 @@
+[
+ {"group":"untagged","query":"attacks that flip coins","want":["Eelektross","Krookodile","Mega Kangaskhan ex","Mega Hawlucha ex","Oinkologne","Wugtrio"],"ok":[]},
+ {"group":"untagged","query":"big attack that discards energy from itself","want":["Corviknight","Cynthia's Garchomp ex","Eiscue ex","Iron Boulder ex","Mega Dragonite ex","Mega Diancie ex"],"ok":["Wellspring Mask Ogerpon ex","Gholdengo ex","Blissey","Iron Thorns ex","Mega Gengar ex"]},
+ {"group":"untagged","query":"pokemon that can't attack again on my next turn","want":["Bloodmoon Ursaluna ex","Koraidon ex"],"ok":[]},
+ {"group":"untagged","query":"survive an attack that would knock it out","want":["Survival Brace","Mega Hawlucha ex"],"ok":[]},
+ {"group":"untagged","query":"discard the stadium in play","want":["Megaton Blower","Mega Hawlucha ex","Roaring Moon ex","Pidgeot ex"],"ok":[]},
+ {"group":"untagged","query":"use an attack from another of my pokemon","want":["N's Zoroark ex"],"ok":["Technical Machine: Evolution"]},
+ {"group":"untagged","query":"knock out their active pokemon instantly","want":["Roaring Moon ex","Mega Absol ex"],"ok":[]},
+ {"group":"untagged","query":"energy that provides every type","want":["Neo Upper Energy"],"ok":[]},
+ {"group":"untagged","query":"put my pokemon back into my hand","want":["Meowth ex"],"ok":[]},
+ {"group":"untagged","query":"cards that make me discard from my hand to play them","want":["Ultra Ball","Secret Box","Superior Energy Retrieval","N's Zoroark ex"],"ok":["Gholdengo ex"]},
+ {"group":"untagged","query":"attacks that ignore weakness and resistance","want":["Cornerstone Mask Ogerpon ex","Mega Starmie ex","Arboliva ex"],"ok":["Krookodile","Wellspring Mask Ogerpon ex"]},
+ {"group":"untagged","query":"cards that help tera pokemon","want":["Briar","Tera Orb"],"ok":[]},
+ {"group":"finer","query":"put their active pokemon to sleep","want":["Mega Froslass ex"],"ok":[]},
+ {"group":"finer","query":"heal all of my pokemon","want":["Ethan's Ho-Oh ex","Garganacl"],"ok":[]},
+ {"group":"finer","query":"draw until I have a certain number of cards in hand","want":["Cynthia's Garchomp ex","Surfer"],"ok":[]},
+ {"group":"finer","query":"attacker that does more damage for each energy attached","want":["Samurott","Teal Mask Ogerpon ex"],"ok":["Mega Diancie ex","Gholdengo ex","Toedscruel ex"]}
+]
