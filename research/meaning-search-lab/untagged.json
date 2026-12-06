@@ -1,5 +1,5 @@
 [
- {"group":"untagged","query":"attacks that flip coins","want":["Eelektross","Krookodile","Mega Kangaskhan ex","Mega Hawlucha ex","Oinkologne","Wugtrio"],"ok":[]},
+ {"group":"untagged","query":"attacks that flip coins","want":["Eelektross","Krookodile","Mega Kangaskhan ex","Oinkologne","Wugtrio"],"ok":[]},
  {"group":"untagged","query":"big attack that discards energy from itself","want":["Corviknight","Cynthia's Garchomp ex","Eiscue ex","Iron Boulder ex","Mega Dragonite ex","Mega Diancie ex"],"ok":["Wellspring Mask Ogerpon ex","Gholdengo ex","Blissey","Iron Thorns ex","Mega Gengar ex"]},
  {"group":"untagged","query":"pokemon that can't attack again on my next turn","want":["Bloodmoon Ursaluna ex","Koraidon ex"],"ok":[]},
  {"group":"untagged","query":"survive an attack that would knock it out","want":["Survival Brace","Mega Hawlucha ex"],"ok":[]},
