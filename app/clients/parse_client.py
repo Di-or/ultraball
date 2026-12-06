@@ -131,6 +131,11 @@ Further rules:
 ability", "tools that boost damage"). A Pokémon or Energy the effect acts on ("shuffle my \
 pokemon back into the deck", "power up my pokemon", "the opponent's pokemon", "move energy \
 between my pokemon", "search my deck for a pokemon") is not the card's category, so leave `category` null.
+- The same holds for a card kind named as what the effect searches for, recovers or fetches, \
+however it is worded: "find a supporter from my deck", "get a supporter out of my deck", "put an \
+item from my discard into my hand". The kind is the card taken, not the card returned, so it \
+goes to `tags` (`trainer-search`, `trainer-recovery`, ...) and leaves `category`, \
+`trainer_type`, `sub_category` and `energy_type` null.
 - Hitting the opponent's Pokémon: a plain Bench query is `bench-reach` ("attack the bench", \
 "snipe"); hitting several or all of their Pokémon is `multi-target` ("spread", "hit everything \
 they have"), plus `bench-reach` when the Bench is among them; naming damage counters adds \
