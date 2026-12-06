@@ -177,3 +177,18 @@ The renamed queries and "basic energy acceleration from the discard" (`accelerat
 **One query wrong, on all 3 runs:** "ace spec items that get cards back from the discard" got no tags. Its `concept_rewritten` was right ("Recover cards from the discard pile."), but "cards" names no kind, and the parse didn't apply "any card counts" to a query. "find a specific card in my deck" did get all three search tags on every run. Every other query, the four new ones and all eleven moved ones included, was right on every run. The splits read cleanly from player phrasing: "fire pokemon that search for energy" → `energy-search`, "items that search for a pokemon" → `pokemon-search`, "search my deck for a supporter" → `trainer-search` with no Supporter filter.
 
 **Faster than v10.** Medians 1.73s / 1.94s against 2.76s / 3.27s, likely API latency on the day.
+
+## After taxonomy v7 (`PARSE_VERSION` v14)
+
+**Date:** 2026-12-06, `PARSE_VERSION` v14. 108 queries (50 standard, 58 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v14-raw.json`.
+
+Taxonomy v7 (see `tag-taxonomy-v7.md`) gives "any card" its own tags (`any-card-search`, `any-card-recovery`), makes evolving from the deck `evolution-accel` alone, and keeps a reveal-only effect out of `hand-disruption`. Three queries moved: "find a specific card in my deck" → `any-card-search`, "ace spec items that get cards back from the discard" → `any-card-recovery`, "evolve my pokemon straight from the deck" → `evolution-accel` alone. Three hard queries were added: "search my deck for any card", "get any card back from my discard pile", and "look at my opponent's hand" (no tags). 325 calls, none failed, $0.04.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low` (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.60s / 1.71s | 100% / 100% | 100% / 100% | $0.106 |
+
+**Every query right on every run.** That includes "ace spec items that get cards back from the discard", wrong on all 3 runs under v13: with its own tag, "cards" now reads as any card. An earlier run of the same day, before the `pokemon-search` wording fix in [trial 4](trial-4-run.md), missed "energy denial" twice (no tag) and added `switch` to "retreat for free" once; this run missed neither, so those read as run-to-run variance.
+
+**Not in this set:** "find a supporter from my deck", a trial search, adds a Supporter filter on most calls (5 of 6 on v14, and 5 of 6 on v13), which hides the Items and Pokémon that find a Supporter. "search my deck for a supporter" never does (0 of 6). See [trial 4](trial-4-run.md#live-searches).
