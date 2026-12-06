@@ -53,7 +53,7 @@ def _doc_example(example: TagExample) -> str:
 
 def test_functional_tags_are_derived_from_the_definitions() -> None:
     assert FUNCTIONAL_TAGS == set(TAG_DEFINITIONS)
-    assert len(FUNCTIONAL_TAGS) == 34
+    assert len(FUNCTIONAL_TAGS) == 36
 
 
 def test_v6_splits_search_and_recovery_by_card_kind_and_renames_counter_damage() -> None:
@@ -65,20 +65,49 @@ def test_v6_splits_search_and_recovery_by_card_kind_and_renames_counter_damage()
     assert not {"search", "recovery", "counter-damage"} & FUNCTIONAL_TAGS
 
 
-def test_search_and_recovery_definitions_count_any_card_and_ignore_where_it_goes() -> None:
+def test_kind_search_and_recovery_definitions_ignore_where_it_goes_and_leave_any_card_out() -> None:
+    # v7: an effect that can take any card has its own tag, so "search for a Pokémon" doesn't
+    # return Pidgeot ex's Quick Search. `pokemon-search` names its places instead (trial 4:
+    # "wherever it goes next" read as covering evolving from the deck).
     for kind in ("pokemon", "energy", "trainer"):
         for action in ("search", "recovery"):
             definition = TAG_DEFINITIONS[f"{kind}-{action}"]
-            assert "wherever it goes next" in definition, (kind, action)
-            assert "An effect that can take any card counts." in definition, (kind, action)
+            if (kind, action) != ("pokemon", "search"):
+                assert "wherever it goes next" in definition, (kind, action)
+            assert "An effect that can take any card counts." not in definition, (kind, action)
+            assert f"An effect that can take any card is `any-card-{action}`." in definition, (kind, action)
 
 
-def test_attaching_or_evolving_from_the_deck_carries_the_search_tag_too() -> None:
+def test_v7_adds_any_card_search_and_recovery_tags() -> None:
+    for action, place in (("search", "deck"), ("recovery", "discard pile")):
+        definition = TAG_DEFINITIONS[f"any-card-{action}"]
+        assert f"from your {place}" in definition, action
+        assert "names no kind of card" in definition, action
+        assert "wherever it goes next" in definition, action
+
+
+def test_attaching_energy_from_the_deck_or_discard_carries_the_search_or_recovery_tag_too() -> None:
     pairs = {rule.tags for rule in TWO_TAG_RULES}
 
     assert ("acceleration", "energy-search") in pairs
     assert ("acceleration", "energy-recovery") in pairs
-    assert ("evolution-accel", "pokemon-search") in pairs
+
+
+def test_evolving_from_the_deck_is_evolution_accel_not_pokemon_search() -> None:
+    # v7: the Pokémon never reaches your hand or Bench, so a "search for a Pokémon" filter
+    # shouldn't return Technical Machine: Evolution or Finizen.
+    assert ("evolution-accel", "pokemon-search") not in {rule.tags for rule in TWO_TAG_RULES}
+    assert "into your hand or onto your Bench" in TAG_DEFINITIONS["pokemon-search"]
+    assert "wherever it goes next" not in TAG_DEFINITIONS["pokemon-search"]
+    assert "to evolve it isn't `pokemon-search`; that's `evolution-accel`" in TAG_DEFINITIONS["pokemon-search"]
+    assert "straight from your deck" in TAG_DEFINITIONS["evolution-accel"]
+
+
+def test_only_revealing_the_opponents_hand_is_not_hand_disruption() -> None:
+    # v7: Banette ex's Poltergeist reveals the hand and counts Trainers for damage, taking no cards.
+    definition = TAG_DEFINITIONS["hand-disruption"]
+    assert "force a reveal" not in definition
+    assert "Only making them reveal it, with no cards taken from it, isn't hand disruption." in definition
 
 
 def test_surviving_a_knock_out_is_not_damage_prevention() -> None:
@@ -102,16 +131,22 @@ def test_no_card_is_the_example_for_two_tags() -> None:
     assert len(card_ids) == len(set(card_ids))
 
 
+# Every card in the catalog that takes any card back from the discard pile (Stoutland, and the
+# trial card Oinkologne) also does something else, so this tag's one example names its other tag.
+_EXAMPLES_WITH_ANOTHER_TAG = {("any-card-recovery", "Stoutland"): ("damage-boost",)}
+
+
 def test_only_the_bench_damage_family_examples_carry_other_tags() -> None:
     # Nearly anything `multi-target` is also `bench-reach` (there is one Active), so these three
-    # tags' examples may carry each other's tags, and name them. Every other example stays single-tag.
+    # tags' examples may carry each other's tags, and name them. Every other example stays
+    # single-tag, except where no single-tag card exists (`_EXAMPLES_WITH_ANOTHER_TAG`).
     assert BENCH_DAMAGE_TAGS == {"bench-reach", "multi-target", "counter-placement"}
     for tag, examples in TAG_EXAMPLES.items():
         for example in examples:
             if tag in BENCH_DAMAGE_TAGS:
                 assert set(example.also) <= BENCH_DAMAGE_TAGS - {tag}, (tag, example)
             else:
-                assert example.also == (), (tag, example)
+                assert example.also == _EXAMPLES_WITH_ANOTHER_TAG.get((tag, example.name), ()), (tag, example)
 
 
 def test_the_glossary_names_the_other_tags_an_example_carries() -> None:
@@ -119,6 +154,7 @@ def test_the_glossary_names_the_other_tags_an_example_carries() -> None:
 
     assert "Examples: Lapras (also bench-reach), Regice (also bench-reach)." in glossary
     assert "Examples: Golbat, Elekid." in glossary
+    assert "Examples: Stoutland (also damage-boost)." in glossary
 
 
 def test_the_glossary_says_coin_flips_dont_make_damage_scale() -> None:

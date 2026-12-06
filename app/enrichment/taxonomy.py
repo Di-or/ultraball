@@ -1,22 +1,23 @@
 from dataclasses import dataclass
 
-# The v6 functional-tag taxonomy — 34 effects-only tags across 7 documentation-only
-# families (v5 with `search` and `recovery` each split three ways by the kind of card taken —
-# Pokémon, Energy, Trainer — and `counter-damage` renamed `retaliation`). Flat enum in code
-# (Q4): the enricher and the query rewriter share this exact vocabulary. See CONTEXT.md:
-# Functional tag.
-TAXONOMY_VERSION = "v6"
+# The v7 functional-tag taxonomy — 36 effects-only tags across 7 documentation-only
+# families (v6 with "any card" search and recovery split off into tags of their own,
+# evolving from the deck no longer `pokemon-search`, and `hand-disruption` no longer covering a
+# reveal alone). Flat enum in code (Q4): the enricher and the query rewriter share this exact
+# vocabulary. See CONTEXT.md: Functional tag.
+TAXONOMY_VERSION = "v7"
 
 # Bumping the prompt independently of the taxonomy (a wording fix, a confusion-pair
 # clarification) still forces a re-pass without needing a taxonomy version bump.
-PROMPT_VERSION = "v11"
+PROMPT_VERSION = "v12"
 
 
 @dataclass(frozen=True)
 class TagExample:
     """A real card that carries a tag, cited by its TCGdex id (set id + number).
 
-    `also` names the other tags the card carries; only examples in `BENCH_DAMAGE_TAGS` have any.
+    `also` names the other tags the card carries; only examples in `BENCH_DAMAGE_TAGS` and the one
+    `any-card-recovery` example have any.
     """
 
     name: str
@@ -24,7 +25,7 @@ class TagExample:
     also: tuple[str, ...] = ()
 
 
-# One-line definitions, word for word from research/tag-taxonomy-v6.md (a test holds
+# One-line definitions, word for word from research/tag-taxonomy-v7.md (a test holds
 # the two together). The parse prompt renders from this, and the enrichment prompt
 # (#77) is to render from it too, so the enrichment pass and the parser draw the same
 # line between neighbouring tags. Changing a definition or example changes both
@@ -37,27 +38,40 @@ TAG_DEFINITIONS: dict[str, str] = {
     ),
     "pokemon-search": (
         "Take a Pokémon from your deck — search for it, or look at the top cards and take it — "
-        "wherever it goes next: hand, Bench, or evolving a Pokémon. An effect that can take any card counts."
+        "and put it into your hand or onto your Bench. Putting it onto one of your Pokémon to evolve "
+        "it isn't `pokemon-search`; that's `evolution-accel`. An effect that can take any card is "
+        "`any-card-search`."
     ),
     "energy-search": (
         "Take an Energy card from your deck — search for it, or look at the top cards and take it — "
-        "wherever it goes next: hand, or attached to a Pokémon. An effect that can take any card counts."
+        "wherever it goes next: hand, or attached to a Pokémon. An effect that can take any card is "
+        "`any-card-search`."
     ),
     "trainer-search": (
         "Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your deck — search for it, "
-        "or look at the top cards and take it — wherever it goes next. An effect that can take any card counts."
+        "or look at the top cards and take it — wherever it goes next. An effect that can take any card "
+        "is `any-card-search`."
+    ),
+    "any-card-search": (
+        "Take any card from your deck — the effect names no kind of card — whether you search for it "
+        "or look at the top cards and take it, wherever it goes next: hand, top of the deck, or the "
+        "discard pile."
     ),
     "pokemon-recovery": (
         "Take a Pokémon from your discard pile, wherever it goes next: hand, deck, or Bench. "
-        "An effect that can take any card counts."
+        "An effect that can take any card is `any-card-recovery`."
     ),
     "energy-recovery": (
         "Take an Energy card from your discard pile, wherever it goes next: hand, deck, or attached "
-        "to a Pokémon. An effect that can take any card counts."
+        "to a Pokémon. An effect that can take any card is `any-card-recovery`."
     ),
     "trainer-recovery": (
         "Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your discard pile, "
-        "wherever it goes next. An effect that can take any card counts."
+        "wherever it goes next. An effect that can take any card is `any-card-recovery`."
+    ),
+    "any-card-recovery": (
+        "Take any card from your discard pile — the effect names no kind of card — wherever it goes "
+        "next: hand or deck."
     ),
     # Energy
     "acceleration": "Attach Energy beyond your one normal manual attachment per turn.",
@@ -92,7 +106,11 @@ TAG_DEFINITIONS: dict[str, str] = {
         "Punishing the attacker when your Pokémon is hit is `retaliation`."
     ),
     # Disruption — control
-    "hand-disruption": "Shrink, shuffle away, or force a reveal of the opponent's hand.",
+    "hand-disruption": (
+        "Take cards out of the opponent's hand: discard them, put or shuffle them into their deck, "
+        "put them onto their Bench, or swap them for other cards. Shuffling their whole hand away "
+        "counts too. Only making them reveal it, with no cards taken from it, isn't hand disruption."
+    ),
     "mill": "Make the opponent discard cards from their deck (deck-out pressure).",
     "ability-lock": "Turn off the opponent's Abilities.",
     "item-lock": "Prevent the opponent from playing Item cards.",
@@ -105,7 +123,10 @@ TAG_DEFINITIONS: dict[str, str] = {
         "Not retreating, so it works even when retreat is blocked."
     ),
     "retreat-reduction": "Reduce or remove your Pokémon's Retreat Cost.",
-    "evolution-accel": "Evolve faster or skip an evolution step / turn-in-play rule.",
+    "evolution-accel": (
+        "Evolve faster or skip an evolution step / turn-in-play rule, including evolving with a card "
+        "straight from your deck."
+    ),
     # Defense & survivability
     "healing": "Remove damage counters from your Pokémon.",
     "condition-heal": "Remove Special Conditions from your Pokémon.",
@@ -151,7 +172,7 @@ class TwoTagRule:
 
 
 # Effects whose definitions overlap, so a card (or query) with one carries both tags. The one
-# list both prompts render, word for word from the v6 doc's "Effects that carry two tags" table
+# list both prompts render, word for word from the v7 doc's "Effects that carry two tags" table
 # (a test holds the two together); changing it changes both prompts, as for TAG_DEFINITIONS.
 TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
     TwoTagRule("Both players switch their Active Pokémon", ("gust", "switch")),
@@ -166,9 +187,6 @@ TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
     TwoTagRule("Energy is attached from your discard pile", ("acceleration", "energy-recovery")),
     TwoTagRule("Energy is attached from your deck", ("acceleration", "energy-search")),
     TwoTagRule(
-        "One of your Pokémon is evolved with a card from your deck", ("evolution-accel", "pokemon-search")
-    ),
-    TwoTagRule(
         "All damage from and effects of attacks are prevented",
         ("damage-prevention", "effect-prevention"),
     ),
@@ -180,16 +198,20 @@ TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
 # confusion pairs apart (Baxcalibur attaches without searching; Earthen Vessel searches
 # without attaching). The exception is BENCH_DAMAGE_TAGS: nearly anything `multi-target`
 # is also `bench-reach`, so their examples show the effect clearly and name the others
-# they carry in `also`. Never the gold or hero set (CONTEXT.md: Quality validation): an
+# they carry in `also`; so does `any-card-recovery`, which has no single-tag card. Never the gold or hero set (CONTEXT.md: Quality validation): an
 # example in the prompt would inflate the score that set measures.
 TAG_EXAMPLES: dict[str, tuple[TagExample, ...]] = {
     "draw": (TagExample("Dudunsparce", "sv05-129"), TagExample("Carmine", "sv06-145")),
     "pokemon-search": (TagExample("Nest Ball", "sv01-181"), TagExample("Kirlia", "me01-059")),
     "energy-search": (TagExample("Earthen Vessel", "sv04-163"), TagExample("Bruxish", "sv01-051")),
     "trainer-search": (TagExample("Arven", "sv01-166"), TagExample("Paldean Wooper", "sv02-128")),
+    "any-card-search": (TagExample("Cassiopeia", "sv06.5-094"), TagExample("Noctowl", "sv05-127")),
     "pokemon-recovery": (TagExample("Sacred Ash", "sv10-168"), TagExample("Golduck", "sv03.5-055")),
     "energy-recovery": (TagExample("Energy Retrieval", "sv01-171"), TagExample("Shroodle", "sv02-144")),
     "trainer-recovery": (TagExample("Pal Pad", "sv01-182"), TagExample("Tinkatink", "sv02-101")),
+    # The only catalog cards that take any card back are Stoutland and the trial card Oinkologne,
+    # and both do something else too, so this example names its other tag.
+    "any-card-recovery": (TagExample("Stoutland", "sv10.5w-076", also=("damage-boost",)),),
     "acceleration": (TagExample("Baxcalibur", "sv02-060"), TagExample("Barbaracle", "me03-043")),
     "energy-movement": (TagExample("Poppy", "sv03-193"), TagExample("Dewgong", "me03-019")),
     "energy-removal": (
