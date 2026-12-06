@@ -192,3 +192,16 @@ Taxonomy v7 (see `tag-taxonomy-v7.md`) gives "any card" its own tags (`any-card-
 **Every query right on every run.** That includes "ace spec items that get cards back from the discard", wrong on all 3 runs under v13: with its own tag, "cards" now reads as any card. An earlier run of the same day, before the `pokemon-search` wording fix in [trial 4](trial-4-run.md), missed "energy denial" twice (no tag) and added `switch` to "retreat for free" once; this run missed neither, so those read as run-to-run variance.
 
 **Not in this set:** "find a supporter from my deck", a trial search, adds a Supporter filter on most calls (5 of 6 on v14, and 5 of 6 on v13), which hides the Items and Pokémon that find a Supporter. "search my deck for a supporter" never does (0 of 6). See [trial 4](trial-4-run.md#live-searches).
+
+## Fetching a Supporter isn't a Supporter filter (`PARSE_VERSION` v15)
+
+**Date:** 2026-12-06, `PARSE_VERSION` v15. 111 queries (50 standard, 61 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v15-raw.json`.
+
+The parse prompt's `category` rule now goes on to say that a card kind named as what the effect searches for, recovers or fetches, however it is worded, is the card taken, not the card returned: it goes to `tags` and leaves `category`, `trainer_type`, `sub_category` and `energy_type` null. The rule's examples include "find a supporter from my deck" and "get a supporter out of my deck". Three hard queries were added to the "category trap" group, each expecting `trainer-search` and no filters: "find a supporter from my deck" (the trial 4 search), "get a supporter out of my deck" and "grab a supporter from the deck". 334 calls, none failed, $0.04.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low` (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.76s / 1.84s | 100% / 100% | 100% / 100% | $0.108 |
+
+**Every query right on every run.** The three new queries got `trainer-search` with no filters on all 3 runs. Under v14, "find a supporter from my deck" got a Supporter filter on 5 of 6 calls. "search my deck for a supporter" stayed right, and no other query changed. Two of the new phrasings come from the rule's own examples, so they test whether the model follows the rule more than whether it generalizes from it. "grab a supporter from the deck" isn't in the prompt, and it was right on every run too.
