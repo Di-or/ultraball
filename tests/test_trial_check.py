@@ -9,6 +9,7 @@ _TRIAL_2_SAMPLE = _RESEARCH / "trial-2-sample.json"
 _TRIAL_2_PRINTINGS = _RESEARCH / "trial-2-printings.txt"
 _TRIAL_3_SAMPLE = _RESEARCH / "trial-3-sample.json"
 _TRIAL_3_PRINTINGS = _RESEARCH / "trial-3-printings.txt"
+_TRIAL_4_SAMPLE = _RESEARCH / "trial-4-sample.json"
 
 
 def _taxonomy_tags(version: str) -> set[str]:
@@ -122,21 +123,64 @@ def test_trial_2_sample_is_well_formed_under_v5():
     assert len(sample["queries"]) == 18
 
 
-def test_trial_3_sample_is_well_formed_under_the_current_taxonomy():
-    sample = json.loads(_TRIAL_3_SAMPLE.read_text(encoding="utf-8"))
-    assert sample["taxonomy_version"] == TAXONOMY_VERSION
-    assert _taxonomy_tags(TAXONOMY_VERSION) == FUNCTIONAL_TAGS
-
-    ids = _assert_sample_is_well_formed(sample, _TRIAL_3_PRINTINGS, set(FUNCTIONAL_TAGS))
-
-    trial_2 = json.loads(_TRIAL_2_SAMPLE.read_text(encoding="utf-8"))
-    assert ids[: len(trial_2["printings"])] == [p["id"] for p in trial_2["printings"]]
-    assert len(sample["queries"]) == 24
+def _assert_queries_are_well_formed(sample: dict, ids: list[str], tags: set[str]) -> None:
     for query in sample["queries"]:
         assert query["mode"] in ("tags", "filters", "meaning"), query["query"]
         assert query["want"], query["query"]
         assert set(query["want"]) | set(query["ok"]) <= set(ids), query["query"]
-        assert set(query["tags"]) <= FUNCTIONAL_TAGS, query["query"]
+        assert set(query["tags"]) <= tags, query["query"]
+
+
+def test_trial_3_sample_is_well_formed_under_v6():
+    # Trial 3 ran on taxonomy v6 and stays as that run's record.
+    sample = json.loads(_TRIAL_3_SAMPLE.read_text(encoding="utf-8"))
+    assert sample["taxonomy_version"] == "v6"
+
+    ids = _assert_sample_is_well_formed(sample, _TRIAL_3_PRINTINGS, _taxonomy_tags("v6"))
+
+    trial_2 = json.loads(_TRIAL_2_SAMPLE.read_text(encoding="utf-8"))
+    assert ids[: len(trial_2["printings"])] == [p["id"] for p in trial_2["printings"]]
+    assert len(sample["queries"]) == 24
+    _assert_queries_are_well_formed(sample, ids, _taxonomy_tags("v6"))
+
+
+def test_trial_4_sample_is_trial_3_under_the_current_taxonomy():
+    sample = json.loads(_TRIAL_4_SAMPLE.read_text(encoding="utf-8"))
+    assert sample["taxonomy_version"] == TAXONOMY_VERSION
+    assert _taxonomy_tags(TAXONOMY_VERSION) == FUNCTIONAL_TAGS
+
+    # Same printings as trial 3, judged under the current taxonomy.
+    ids = _assert_sample_is_well_formed(sample, _TRIAL_3_PRINTINGS, set(FUNCTIONAL_TAGS))
+    trial_3 = json.loads(_TRIAL_3_SAMPLE.read_text(encoding="utf-8"))
+    assert ids == [p["id"] for p in trial_3["printings"]]
+    assert sample["same_entity"] == trial_3["same_entity"]
+
+    # Trial 3's 24 searches, then the two "any card" searches.
+    assert [q["query"] for q in sample["queries"][:24]] == [q["query"] for q in trial_3["queries"]]
+    assert [q["query"] for q in sample["queries"][24:]] == [
+        "search my deck for any card",
+        "get any card back from my discard pile",
+    ]
+    _assert_queries_are_well_formed(sample, ids, set(FUNCTIONAL_TAGS))
+    for query in sample["queries"]:
+        assert not set(query["want"]) & set(query["ok"]), query["query"]
+
+
+def test_trial_4_wants_the_tag_matches_v7_gives_and_keeps_half_matches_ok():
+    sample = json.loads(_TRIAL_4_SAMPLE.read_text(encoding="utf-8"))
+    expect = {p["id"]: set(p["expect"]) for p in sample["printings"]}
+    for query in sample["queries"]:
+        if query["mode"] != "tags":
+            continue
+        # Every wanted card carries one of the query's tags (a tags-mode search returns it)...
+        for printing_id in query["want"]:
+            assert expect[printing_id] & set(query["tags"]), (query["query"], printing_id)
+    queries = {q["query"]: q for q in sample["queries"]}
+    # ...and the cards that only half-do a search are ok, not wanted.
+    assert "sv01-088" in queries["look at their hand and discard cards from it"]["ok"]  # Banette ex
+    assert "sv03-164" in queries["search my deck for a pokemon"]["ok"]  # Pidgeot ex
+    assert "sv04-178" in queries["search my deck for a pokemon"]["ok"]  # Technical Machine: Evolution
+    assert "mep-073" in queries["take extra prize cards"]["ok"]  # Mega Gengar ex
 
 
 def _result(*rows: tuple[str, list[str]]) -> dict:
