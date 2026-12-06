@@ -9,7 +9,7 @@ TAXONOMY_VERSION = "v7"
 
 # Bumping the prompt independently of the taxonomy (a wording fix, a confusion-pair
 # clarification) still forces a re-pass without needing a taxonomy version bump.
-PROMPT_VERSION = "v12"
+PROMPT_VERSION = "v13"
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,8 @@ TAG_DEFINITIONS: dict[str, str] = {
     "multi-target": (
         "One attack or Ability use can deal damage to, or put damage counters on, more than one "
         "of the opponent's Pokémon (choosing a target several times counts, even if every hit "
-        "lands on one)."
+        "lands on one). Count the Active too: hitting the Active and one Benched Pokémon is two "
+        "Pokémon, so it counts."
     ),
     "damage-scaling": (
         "Attack damage grows with a game-state count — Energy attached, damage counters, cards discarded. "

@@ -169,7 +169,7 @@ is `energy-removal` alone, and discarding your own goes untagged.
 | tag | definition | example |
 |-----|------------|---------|
 | `bench-reach` | An attack or Ability can deal damage to, or put damage counters on, one or more of the opponent's *Benched* Pokémon. | Golbat (`sv03.5-042`), Elekid (`sv04-059`) |
-| `multi-target` | One attack or Ability use can deal damage to, or put damage counters on, more than one of the opponent's Pokémon (choosing a target several times counts, even if every hit lands on one). | Lapras (`sv03-045`, also `bench-reach`), Regice (`sv09-042`, also `bench-reach`) |
+| `multi-target` | One attack or Ability use can deal damage to, or put damage counters on, more than one of the opponent's Pokémon (choosing a target several times counts, even if every hit lands on one). Count the Active too: hitting the Active and one Benched Pokémon is two Pokémon, so it counts. | Lapras (`sv03-045`, also `bench-reach`), Regice (`sv09-042`, also `bench-reach`) |
 | `damage-scaling` | Attack damage grows with a game-state count — Energy attached, damage counters, cards discarded. Coin flips aren't a game-state count. | Chandelure (`sv03-038`), Drampa (`sv03-161`) |
 | `damage-boost` | Make attacks do a fixed amount more damage — from a Tool, Ability, Stadium, Item, Supporter or Energy, or an attack's own conditional bonus ("does 100 more damage if…"). A per-count increase is `damage-scaling`. | Vitality Band (`sv01-197`), Greedent (`sv01-152`) |
 | `recoil` | An attack or Ability does damage to, puts damage counters on (even as a cost), or Knocks Out *your own* Pokémon. Moving damage counters already on your Pokémon doesn't count. | Primeape (`sv01-108`), Magneton (`sv01-064`) |
@@ -178,7 +178,9 @@ is `energy-removal` alone, and discarding your own goes untagged.
 **Confusion pairs.** `bench-reach`, `multi-target` and `counter-placement` each answer one
 question, and a card carries every one that applies. `bench-reach` is about *where*: the effect can
 land on a Benched Pokémon, by damage or by counters. `multi-target` is about *how many*: one use
-can hit more than one of the opponent's Pokémon. `counter-placement` is about *how*: counters
+can hit more than one of the opponent's Pokémon, and the Active counts as one of them, so damage
+to the Active plus one Benched Pokémon is `multi-target` (Ting-Lu ex's Land Scoop, Mega Starmie
+ex's Jetting Blow). `counter-placement` is about *how*: counters
 instead of damage, so it gets past Weakness, Resistance, damage-reduction and damage prevention.
 Dragapult ex's Phantom Dive (damage to the Active, counters spread over the Bench) carries all
 three; Golbat's Skill Dive (40 damage to 1 of the opponent's Pokémon) carries only `bench-reach`.

@@ -167,6 +167,17 @@ def test_the_glossary_says_coin_flips_dont_make_damage_scale() -> None:
     assert "Coin flips aren't a game-state count." in damage_scaling_line
 
 
+def test_the_glossary_says_the_active_counts_toward_multi_target() -> None:
+    # Trials 3 and 4: Ting-Lu ex (sv02-127), Mega Starmie ex (me03-021) and Wellspring Mask
+    # Ogerpon ex (sv06-064) hit the Active plus one Benched Pokémon, and the model dropped
+    # `multi-target` with "it hits only one Benched Pokémon", forgetting the Active.
+    multi_target_line = next(
+        line for line in render_tag_glossary().splitlines() if line.startswith("- multi-target")
+    )
+
+    assert "hitting the Active and one Benched Pokémon is two Pokémon, so it counts" in multi_target_line
+
+
 def test_each_two_tag_rule_names_two_different_tags_from_the_taxonomy() -> None:
     assert TWO_TAG_RULES
     for rule in TWO_TAG_RULES:
