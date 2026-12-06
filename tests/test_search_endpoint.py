@@ -264,7 +264,7 @@ async def test_search_query_with_tags_routes_to_tag_match_ranking(
     db_session.add_all(
         [
             _card(id="a", dedupe_key="a", name="Charizard"),
-            _enrichment(dedupe_key="a", tags=["draw", "search"]),
+            _enrichment(dedupe_key="a", tags=["draw", "pokemon-search"]),
             _card(id="b", dedupe_key="b", name="Blastoise"),
             _enrichment(dedupe_key="b", tags=["draw"]),
             _card(id="c", dedupe_key="c", name="Pikachu"),
@@ -273,14 +273,14 @@ async def test_search_query_with_tags_routes_to_tag_match_ranking(
     )
     await db_session.commit()
 
-    canned = ParseResult(filters={}, concept="draw power", tags=["draw", "search"])
+    canned = ParseResult(filters={}, concept="draw power", tags=["draw", "pokemon-search"])
     async with _client_with_parse_client(postgres_container, StubParseClient(canned)) as client:
         response = await client.post("/search", json={"query": "cards that draw and search"})
 
     body = response.json()
     assert body["total"] == 2
     assert [r["name"] for r in body["results"]] == ["Charizard", "Blastoise"]
-    assert body["results"][0]["matched"]["tags"] == ["draw", "search"]
+    assert body["results"][0]["matched"]["tags"] == ["draw", "pokemon-search"]
     assert body["results"][1]["matched"]["tags"] == ["draw"]
 
 
@@ -353,7 +353,7 @@ async def test_search_mixed_query_routes_to_rrf_merge(
     db_session.add_all(
         [
             _card(id="a", dedupe_key="a", name="Both"),
-            _enrichment(dedupe_key="a", tags=["draw", "search"], vector=[0.0] * 1024),
+            _enrichment(dedupe_key="a", tags=["draw", "pokemon-search"], vector=[0.0] * 1024),
             _card(id="b", dedupe_key="b", name="TagOnly"),
             _enrichment(dedupe_key="b", tags=["draw"], vector=None),
         ]
@@ -361,7 +361,7 @@ async def test_search_mixed_query_routes_to_rrf_merge(
     await db_session.commit()
 
     canned = ParseResult(
-        filters={}, concept="draw power", concept_rewritten="draw a card", tags=["draw", "search"]
+        filters={}, concept="draw power", concept_rewritten="draw a card", tags=["draw", "pokemon-search"]
     )
     async with _client_with_clients(postgres_container, StubParseClient(canned), StubEmbeddingClient()) as client:
         response = await client.post("/search", json={"query": "cards that draw and search"})
@@ -369,7 +369,7 @@ async def test_search_mixed_query_routes_to_rrf_merge(
     body = response.json()
     assert body["total"] == 2
     assert [r["name"] for r in body["results"]] == ["Both", "TagOnly"]
-    assert body["results"][0]["matched"] == {"tags": ["draw", "search"], "semantic": True}
+    assert body["results"][0]["matched"] == {"tags": ["draw", "pokemon-search"], "semantic": True}
     assert body["results"][1]["matched"] == {"tags": ["draw"], "semantic": False}
 
 

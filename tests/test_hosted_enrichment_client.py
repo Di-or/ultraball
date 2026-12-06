@@ -215,7 +215,7 @@ async def test_fetch_maps_succeeded_results_back_to_their_dedupe_keys_in_any_ord
     }
     nest_ball_output = {
         "normalized_description": "Search your deck for a Basic Pokémon and put it onto your Bench.",
-        "tags": ["search"],
+        "tags": ["pokemon-search"],
         "suggested_new_tag": None,
         "rationale": "Fetches a Basic to the Bench.",
     }
@@ -248,7 +248,7 @@ async def test_fetch_leaves_out_requests_that_never_got_an_answer_so_they_are_re
 async def test_fetch_turns_an_answer_missing_a_field_into_an_empty_result_rather_than_crashing(
     batches_api: _FakeBatchesApi,
 ) -> None:
-    batches_api.results = [_succeeded(_NEST_BALL.dedupe_key, {"tags": ["search"]})]
+    batches_api.results = [_succeeded(_NEST_BALL.dedupe_key, {"tags": ["pokemon-search"]})]
 
     results = await HostedEnrichmentClient(api_key="test-key").fetch_results("msgbatch_1", [_NEST_BALL.dedupe_key])
 

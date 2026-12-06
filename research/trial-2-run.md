@@ -1,5 +1,9 @@
 # Second trial run: 88 new printings (2026-12-01)
 
+> Superseded by the [third trial run](trial-3-run.md) on taxonomy v6, which re-runs these printings
+> and judges the searches strictly. The search verdicts below were too generous: they didn't
+> separate tag matches from padding.
+
 A second go/no-go before the full catalog run ([#158](https://github.com/Di-or/ultraball/issues/158)),
 on cards the [first trial](trial-run.md) never touched. It runs ingest, tagging and embedding end to
 end, then 18 live searches on real vectors.

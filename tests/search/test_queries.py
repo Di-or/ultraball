@@ -264,7 +264,7 @@ async def test_tag_match_ranks_by_overlap_count_desc(db_session: AsyncSession) -
     await _seed(
         db_session,
         _card(id="a", dedupe_key="a", name="Charizard"),
-        _enrichment(dedupe_key="a", tags=["draw", "search", "recovery"]),
+        _enrichment(dedupe_key="a", tags=["draw", "pokemon-search", "energy-recovery"]),
         _card(id="b", dedupe_key="b", name="Blastoise"),
         _enrichment(dedupe_key="b", tags=["draw"]),
         _card(id="c", dedupe_key="c", name="Pikachu"),
@@ -272,7 +272,7 @@ async def test_tag_match_ranks_by_overlap_count_desc(db_session: AsyncSession) -
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw", "search"], limit=30, offset=0
+        db_session, Filters(), Facets(), ["draw", "pokemon-search"], limit=30, offset=0
     )
 
     assert total == 2
@@ -284,7 +284,7 @@ async def test_tag_match_is_any_of_not_jaccard(db_session: AsyncSession) -> None
     await _seed(
         db_session,
         _card(id="a", dedupe_key="a", name="Staple", release_date=date(2020, 1, 1)),
-        _enrichment(dedupe_key="a", tags=["draw", "search", "recovery", "healing", "gust"]),
+        _enrichment(dedupe_key="a", tags=["draw", "pokemon-search", "energy-recovery", "healing", "gust"]),
         _card(id="b", dedupe_key="b", name="OneTrick", release_date=date(2020, 1, 1)),
         _enrichment(dedupe_key="b", tags=["draw"]),
     )
@@ -335,7 +335,7 @@ async def test_tag_match_reports_which_query_tags_each_card_carries(db_session: 
     )
 
     results, _total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw", "search"], limit=30, offset=0
+        db_session, Filters(), Facets(), ["draw", "pokemon-search"], limit=30, offset=0
     )
 
     assert results[0][1] == ["draw"]
@@ -560,7 +560,7 @@ async def test_rrf_fuses_both_paths_and_un_penalizes_a_single_path_term(db_sessi
     await _seed(
         db_session,
         _card(id="a", dedupe_key="a", name="Both"),
-        _enrichment(dedupe_key="a", tags=["draw", "search"], vector=_vector(1.0, 0.0)),
+        _enrichment(dedupe_key="a", tags=["draw", "pokemon-search"], vector=_vector(1.0, 0.0)),
         _card(id="b", dedupe_key="b", name="TagOnly"),
         _enrichment(dedupe_key="b", tags=["draw"], vector=None),
         _card(id="c", dedupe_key="c", name="SemanticOnly"),
@@ -568,14 +568,14 @@ async def test_rrf_fuses_both_paths_and_un_penalizes_a_single_path_term(db_sessi
     )
 
     results, total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["draw", "search"], _vector(1.0, 0.0), limit=30, offset=0
+        db_session, Filters(), Facets(), ["draw", "pokemon-search"], _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 3
     assert [card.name for card, _tags, _semantic in results] == ["Both", "SemanticOnly", "TagOnly"]
 
     both, semantic_only, tag_only = results
-    assert both[1] == ["draw", "search"]
+    assert both[1] == ["draw", "pokemon-search"]
     assert both[2] is True
     assert semantic_only[1] == []
     assert semantic_only[2] is True

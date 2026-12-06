@@ -2,6 +2,7 @@
 
     uv run python -m scripts.trial_check
     uv run python -m scripts.trial_check --sample research/trial-2-sample.json
+    uv run python -m scripts.trial_check --sample research/trial-3-sample.json
 
 With no option it judges the 72-card trial (issue #119): it reads the trial database
 (DATABASE_URL) and compares each sample printing's card entity with the previous live batch
@@ -10,10 +11,16 @@ against the sample file's hand-written expectations instead: the tags it must ge
 the tags it must not get (`not`), and the printings that must share a card entity
 (`same_entity`).
 
-Then it runs the trial's 18 live `/search` queries (`_QUERIES`, or the sample file's `queries`)
+Then it runs the trial's live `/search` queries (`_QUERIES`, or the sample file's `queries`)
 through the real app twice: once as typed (Standard, the app's default) and once over all
 formats, so non-Standard sample cards are judged too. The second pass reuses the cached parse
-and query embeddings.
+and query embeddings. For each all-formats query it also ranks the cards by meaning alone (the
+semantic path, no tags), with each card's closeness to the query.
+
+A sample query written as a `{"query", "mode", "want", "ok"}` object (trial 3 on) is judged
+strictly on the all-formats results, per card entity. `want` must all come back; in `tags` mode
+every tag-matched card must be in `want` or `ok`, and real matches rank above `ok` ones. `filters`
+mode needs `want` among the results, and `meaning` mode in the top 3; neither may tag-match.
 
 It spends a few cents on the hosted parse and embedding models (OPENAI_API_KEY,
 VOYAGE_API_KEY). Like `scripts.build_catalog`, run it in its own terminal. Prints a report
@@ -32,19 +39,27 @@ import time
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import select, text
+from sqlalchemy.orm import aliased
 
 import app.main
+from app.catalog.models import Card
 from app.config import Settings
 from app.db import make_engine, make_session_factory
 from app.enrichment.taxonomy import PROMPT_VERSION, TAXONOMY_VERSION
 from app.main import create_app
+from app.search.models import Facets
+from app.search.queries import _build_predicates, _representative_printings, _semantic_ranked_pool
 
 _RESEARCH = Path(__file__).resolve().parent.parent / "research"
 _PREVIOUS_BATCH_RAW = _RESEARCH / "pre-tagging-pipeline-check-raw.json"
 _TRIAL_RAW = _RESEARCH / "trial-run-raw.json"
 
 _KYUREM = "sv06.5-047"
+
+# Results asked of each live search, and of its meaning-only ranking.
+_RESULT_LIMIT = 30
+_MEANING_LIMIT = 15
 
 # Voyage's lower tiers allow only a few requests a minute, so a degraded query is retried after a wait.
 _ATTEMPTS = 4
@@ -271,32 +286,45 @@ def _drop_unset_filters(value: object) -> object:
     return value
 
 
-def _all_formats_gate():
-    """Wraps the app's search gate so a typed query runs over every format, not just Standard."""
+def _capturing_gate(captured: dict, *, all_formats: bool):
+    """Wraps the app's search gate to keep each query's resolved gate (filters, tags, query vector).
+
+    With `all_formats`, a typed query also runs over every format, not just Standard.
+    """
     standard_gate = app.main.resolve_search_gate
 
-    async def gate(*args, **kwargs):
-        resolved = await standard_gate(*args, **kwargs)
-        return dataclasses.replace(resolved, filters=resolved.filters.model_copy(update={"format": None}))
+    async def gate(session, parse_client, embedding_client, query, *args, **kwargs):
+        resolved = await standard_gate(session, parse_client, embedding_client, query, *args, **kwargs)
+        if all_formats:
+            resolved = dataclasses.replace(resolved, filters=resolved.filters.model_copy(update={"format": None}))
+        captured[query] = resolved
+        return resolved
 
     return standard_gate, gate
 
 
-def _run_queries(settings: Settings, queries: list[tuple[str, str]], *, all_formats: bool) -> list[dict]:
+def _query_specs(queries: list) -> list[dict]:
+    """Queries as dicts; a `(query, note)` pair (trials 1 and 2) has nothing to judge strictly."""
+    return [q if isinstance(q, dict) else {"query": q[0], "note": q[1]} for q in queries]
+
+
+def _run_queries(settings: Settings, queries: list[dict], *, all_formats: bool) -> tuple[list[dict], dict]:
+    """Runs each query through `/search`; returns the results and each query's resolved gate."""
     degrades = _DegradeLog()
     gate_logger = logging.getLogger("app.search.gate")
     gate_logger.addHandler(degrades)
     gate_logger.propagate = False  # The handler records the degrade; skip the traceback on stderr.
-    standard_gate, any_format_gate = _all_formats_gate()
-    if all_formats:
-        app.main.resolve_search_gate = any_format_gate
+    captured: dict = {}
+    standard_gate, gate = _capturing_gate(captured, all_formats=all_formats)
+    app.main.resolve_search_gate = gate
     results = []
     try:
         with TestClient(create_app(settings)) as client:
-            for query, expect in queries:
+            for spec in queries:
+                query = spec["query"]
                 for attempt in range(_ATTEMPTS):
                     degrades.messages.clear()
-                    response = client.post("/search", json={"query": query, "limit": 15})
+                    response = client.post("/search", json={"query": query, "limit": _RESULT_LIMIT})
                     response.raise_for_status()
                     if not degrades.messages:
                         break
@@ -307,7 +335,8 @@ def _run_queries(settings: Settings, queries: list[tuple[str, str]], *, all_form
                 results.append(
                     {
                         "query": query,
-                        "expect": expect,
+                        "expect": spec["note"],
+                        "parsed_tags": list(captured[query].tags),
                         "degraded": list(degrades.messages),
                         "filters": _drop_unset_filters(body["filters"]),
                         "total": body["total"],
@@ -320,14 +349,111 @@ def _run_queries(settings: Settings, queries: list[tuple[str, str]], *, all_form
     finally:
         app.main.resolve_search_gate = standard_gate
         gate_logger.removeHandler(degrades)
-    return results
+    return results, captured
+
+
+async def _meaning_only(database_url: str, captured: dict) -> dict[str, list[dict]]:
+    """Each query's cards ranked by meaning alone (cosine closeness to the query), no tags.
+
+    The same ranked pool the app's semantic path uses, inside the query's own filters. A
+    filters-only query has no query vector, so it gets no ranking.
+    """
+    engine = make_engine(database_url)
+    ranked: dict[str, list[dict]] = {}
+    try:
+        async with make_session_factory(engine)() as session:
+            for query, gate in captured.items():
+                if gate.query_vector is None:
+                    continue
+                rep = aliased(Card, _representative_printings())
+                pool = _semantic_ranked_pool(rep, _build_predicates(rep, gate.filters, Facets()), gate.query_vector)
+                rows = await session.execute(
+                    select(pool.c.id, pool.c.name, pool.c.dedupe_key, pool.c.distance)
+                    .order_by(pool.c.rank)
+                    .limit(_MEANING_LIMIT)
+                )
+                ranked[query] = [
+                    {
+                        "printing_id": row.id,
+                        "name": row.name,
+                        "dedupe_key": row.dedupe_key,
+                        "closeness": round(1 - row.distance, 4),
+                    }
+                    for row in rows
+                ]
+    finally:
+        await engine.dispose()
+    return ranked
+
+
+async def _dedupe_keys(database_url: str, printing_ids: set[str]) -> dict[str, str]:
+    engine = make_engine(database_url)
+    try:
+        async with make_session_factory(engine)() as session:
+            rows = await session.execute(
+                text("SELECT id, dedupe_key FROM cards WHERE id = ANY(:ids)"), {"ids": sorted(printing_ids)}
+            )
+            return {row.id: row.dedupe_key for row in rows}
+    finally:
+        await engine.dispose()
+
+
+def _judge_query(spec: dict, result: dict, meaning: list[dict] | None, key_of: dict[str, str]) -> dict | None:
+    """The strict verdict for one all-formats query, per card entity (see the module docstring).
+
+    Also reads the meaning-only ranking: where each wanted card lands, and the first card that
+    is neither wanted nor acceptable, with its closeness.
+    """
+    if "mode" not in spec:
+        return None
+    want = {key_of[i] for i in spec["want"]}
+    ok = {key_of[i] for i in spec["ok"]}
+    rows, seen = [], set()
+    for r in result["results"]:
+        key = key_of.get(r["printing_id"], r["printing_id"])
+        if key not in seen:
+            seen.add(key)
+            rows.append((key, r))
+    keys = [key for key, _ in rows]
+    tagged = [key for key, r in rows if (r["matched"] or {}).get("tags")]
+    out_of_order: list[str] = []
+    if spec["mode"] == "tags":
+        missing = sorted(want - set(tagged))
+        wrong = [key for key in tagged if key not in want | ok]
+        last_real = max((tagged.index(key) for key in want if key in tagged), default=-1)
+        out_of_order = [key for key in tagged[:last_real] if key not in want]
+    elif spec["mode"] == "meaning":
+        missing, wrong = sorted(want - set(keys[:3])), tagged
+    else:
+        missing, wrong = sorted(want - set(keys)), tagged
+    verdict = {
+        "missing": missing,
+        "wrong": wrong,
+        "out_of_order": out_of_order,
+        "right": not (missing or wrong or out_of_order),
+        "tag_matches": len(tagged),
+    }
+    if meaning is not None:
+        meaning_keys = [m["dedupe_key"] for m in meaning]
+        first_other = next((m for m in meaning if m["dedupe_key"] not in want | ok), None)
+        verdict["meaning_ranks"] = {key: (meaning_keys.index(key) + 1 if key in meaning_keys else None) for key in want}
+        verdict["meaning_first_other"] = first_other and {
+            "rank": meaning_keys.index(first_other["dedupe_key"]) + 1,
+            "name": first_other["name"],
+            "closeness": first_other["closeness"],
+        }
+    return verdict
 
 
 def _print_searches(title: str, searches: list[dict]) -> None:
     print(f"\n# {title}")
     for s in searches:
-        print(f"\n## {s['query']}  (total {s['total']}; filters {s['filters']})")
+        print(f"\n## {s['query']}  (total {s['total']}; filters {s['filters']}; tags {s.get('parsed_tags')})")
         print(f"   expect: {s['expect']}")
+        if s.get("verdict"):
+            v = s["verdict"]
+            print(f"   VERDICT {'right' if v['right'] else 'WRONG'}: missing={v['missing']} wrong={v['wrong']} "
+                  f"out_of_order={v['out_of_order']} meaning_first_other={v.get('meaning_first_other')}")
         if s["degraded"]:
             print(f"   DEGRADED: {s['degraded']}")
         for r in s["results"][:10]:
@@ -377,7 +503,7 @@ def main(sample_path: Path | None) -> None:
     settings = Settings()
     if sample_path is not None:
         sample = json.loads(sample_path.read_text(encoding="utf-8"))
-        queries = [tuple(q) for q in sample["queries"]]
+        queries = _query_specs(sample["queries"])
         current = asyncio.run(_read_sample(settings.database_url, [p["id"] for p in sample["printings"]]))
         check = _judge_sample(sample, current)
         raw_path = sample_path.with_name(sample_path.name.replace("-sample.json", "-run-raw.json"))
@@ -388,9 +514,16 @@ def main(sample_path: Path | None) -> None:
         previous_tags = {printing_id: set(old["tags"]) for old in previous_batch for printing_id in old["ids"]}
         current = asyncio.run(_read_sample(settings.database_url, list(previous_tags)))
         check = _compare(previous_tags, current)
-        queries, raw_path, report = _QUERIES, _TRIAL_RAW, _print_report
-    standard = _run_queries(settings, queries, all_formats=False)
-    all_formats = _run_queries(settings, queries, all_formats=True)
+        queries, raw_path, report = _query_specs(_QUERIES), _TRIAL_RAW, _print_report
+    standard, _ = _run_queries(settings, queries, all_formats=False)
+    all_formats, captured = _run_queries(settings, queries, all_formats=True)
+    meaning = asyncio.run(_meaning_only(settings.database_url, captured))
+    returned = {r["printing_id"] for s in all_formats for r in s["results"]}
+    wanted = {i for q in queries for i in q.get("want", []) + q.get("ok", [])}
+    key_of = asyncio.run(_dedupe_keys(settings.database_url, returned | wanted))
+    for spec, result in zip(queries, all_formats, strict=True):
+        result["meaning_only"] = meaning.get(spec["query"])
+        result["verdict"] = _judge_query(spec, result, meaning.get(spec["query"]), key_of)
     raw_path.write_text(
         json.dumps(
             {"check": check, "searches": {"standard": standard, "all_formats": all_formats}},

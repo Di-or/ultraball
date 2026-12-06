@@ -53,14 +53,37 @@ def _doc_example(example: TagExample) -> str:
 
 def test_functional_tags_are_derived_from_the_definitions() -> None:
     assert FUNCTIONAL_TAGS == set(TAG_DEFINITIONS)
-    assert len(FUNCTIONAL_TAGS) == 30
+    assert len(FUNCTIONAL_TAGS) == 34
 
 
-def test_v5_splits_prevention_adds_boosts_and_movement_and_merges_the_energy_tags() -> None:
-    # #103: effects of attacks (damage counters included) are split from damage, flat damage
-    # bonuses and moving Energy get tags, and Energy search and recovery fold into the general tags.
-    assert {"damage-prevention", "effect-prevention", "damage-boost", "energy-movement"} <= FUNCTIONAL_TAGS
-    assert not {"energy-search", "energy-recovery"} & FUNCTIONAL_TAGS
+def test_v6_splits_search_and_recovery_by_card_kind_and_renames_counter_damage() -> None:
+    # A search or recovery tag says which kind of card is taken, never where it goes, so a
+    # "search for a Pokémon" filter doesn't return Energy and Trainer searchers.
+    kinds = {"pokemon", "energy", "trainer"}
+    assert {f"{kind}-search" for kind in kinds} | {f"{kind}-recovery" for kind in kinds} <= FUNCTIONAL_TAGS
+    assert "retaliation" in FUNCTIONAL_TAGS
+    assert not {"search", "recovery", "counter-damage"} & FUNCTIONAL_TAGS
+
+
+def test_search_and_recovery_definitions_count_any_card_and_ignore_where_it_goes() -> None:
+    for kind in ("pokemon", "energy", "trainer"):
+        for action in ("search", "recovery"):
+            definition = TAG_DEFINITIONS[f"{kind}-{action}"]
+            assert "wherever it goes next" in definition, (kind, action)
+            assert "An effect that can take any card counts." in definition, (kind, action)
+
+
+def test_attaching_or_evolving_from_the_deck_carries_the_search_tag_too() -> None:
+    pairs = {rule.tags for rule in TWO_TAG_RULES}
+
+    assert ("acceleration", "energy-search") in pairs
+    assert ("acceleration", "energy-recovery") in pairs
+    assert ("evolution-accel", "pokemon-search") in pairs
+
+
+def test_surviving_a_knock_out_is_not_damage_prevention() -> None:
+    # Trial 2: Survival Brace (left with 10 HP) got `damage-prevention`.
+    assert "isn't preventing damage" in TAG_DEFINITIONS["damage-prevention"]
 
 
 def test_every_tag_has_a_definition_and_a_current_range_example() -> None:
