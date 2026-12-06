@@ -1,18 +1,27 @@
-"""Judge the 72-card trial (issue #119) once `scripts.build_catalog` has run on its printings.
+"""Judge a trial run once `scripts.build_catalog` has run on its printings.
 
     uv run python -m scripts.trial_check
+    uv run python -m scripts.trial_check --sample research/trial-2-sample.json
 
-Reads the trial database (DATABASE_URL) and compares each sample printing's card entity with
-the previous live batch (`research/pre-tagging-pipeline-check-raw.json`). Then it runs the
-trial's 18 live `/search` queries through the real app twice: once as typed (Standard, the
-app's default) and once over all formats, so non-Standard sample cards are judged too. The
-second pass reuses the cached parse and query embeddings.
+With no option it judges the 72-card trial (issue #119): it reads the trial database
+(DATABASE_URL) and compares each sample printing's card entity with the previous live batch
+(`research/pre-tagging-pipeline-check-raw.json`). With `--sample` it judges each printing
+against the sample file's hand-written expectations instead: the tags it must get (`expect`),
+the tags it must not get (`not`), and the printings that must share a card entity
+(`same_entity`).
+
+Then it runs the trial's 18 live `/search` queries (`_QUERIES`, or the sample file's `queries`)
+through the real app twice: once as typed (Standard, the app's default) and once over all
+formats, so non-Standard sample cards are judged too. The second pass reuses the cached parse
+and query embeddings.
 
 It spends a few cents on the hosted parse and embedding models (OPENAI_API_KEY,
 VOYAGE_API_KEY). Like `scripts.build_catalog`, run it in its own terminal. Prints a report
-and writes the per-printing and per-query output to `research/trial-run-raw.json`.
+and writes the per-printing and per-query output to `research/trial-run-raw.json` (with
+`--sample research/trial-2-sample.json`: `research/trial-2-run-raw.json`).
 """
 
+import argparse
 import asyncio
 import dataclasses
 import io
@@ -188,6 +197,60 @@ def _compare(previous_tags: dict[str, set[str]], current: dict[str, dict]) -> di
     }
 
 
+def _judge_sample(sample: dict, current: dict[str, dict]) -> dict:
+    """Checks every sample printing against its expected tags, and the shared card entities."""
+    stamp = [TAXONOMY_VERSION, PROMPT_VERSION]
+    printings, missing, failures = [], [], []
+    for expected in sample["printings"]:
+        printing_id = expected["id"]
+        row = current.get(printing_id)
+        if row is None:
+            missing.append(printing_id)
+            continue
+        tags = set(row["tags"] or [])
+        entry = {
+            "printing_id": printing_id,
+            "name": row["name"],
+            "dedupe_key": row["dedupe_key"],
+            "standard_legal": row["is_standard_legal"],
+            "status": row["status"],
+            "has_vector": row["has_vector"],
+            "stamp": [row["taxonomy_version"], row["prompt_version"]],
+            "tags": sorted(tags),
+            "expect": expected["expect"],
+            "not": expected["not"],
+            "note": expected["note"],
+            "missing_expected": sorted(set(expected["expect"]) - tags),
+            "unwanted": sorted(set(expected["not"]) & tags),
+            "extra": sorted(tags - set(expected["expect"])),
+            "normalized_description": row["normalized_description"],
+            "rationale": row["rationale"],
+            "suggested_new_tag": row["suggested_new_tag"],
+        }
+        printings.append(entry)
+        # A Basic Energy is never sent for tagging, so it has no enrichment row (listed as untagged).
+        if row["status"] is not None and (
+            row["status"] != "completed" or not row["has_vector"] or entry["stamp"] != stamp
+        ):
+            failures.append(printing_id)
+
+    by_id = {entry["printing_id"]: entry for entry in printings}
+    split_entities = [
+        group for group in sample["same_entity"] if len({by_id.get(i, {}).get("dedupe_key") for i in group}) != 1
+    ]
+    return {
+        "stamp": stamp,
+        "printings": printings,
+        "card_entities": len({e["dedupe_key"] for e in printings}),
+        "missing_printings": missing,
+        "untagged": [e["printing_id"] for e in printings if e["status"] is None],
+        "failures": failures,
+        "missing_expected": [e["printing_id"] for e in printings if e["missing_expected"]],
+        "unwanted": [e["printing_id"] for e in printings if e["unwanted"]],
+        "split_entities": split_entities,
+    }
+
+
 class _DegradeLog(logging.Handler):
     """Collects the search gate's degrade messages (a failed parse or query embedding)."""
 
@@ -219,7 +282,7 @@ def _all_formats_gate():
     return standard_gate, gate
 
 
-def _run_queries(settings: Settings, *, all_formats: bool) -> list[dict]:
+def _run_queries(settings: Settings, queries: list[tuple[str, str]], *, all_formats: bool) -> list[dict]:
     degrades = _DegradeLog()
     gate_logger = logging.getLogger("app.search.gate")
     gate_logger.addHandler(degrades)
@@ -230,7 +293,7 @@ def _run_queries(settings: Settings, *, all_formats: bool) -> list[dict]:
     results = []
     try:
         with TestClient(create_app(settings)) as client:
-            for query, expect in _QUERIES:
+            for query, expect in queries:
                 for attempt in range(_ATTEMPTS):
                     degrades.messages.clear()
                     response = client.post("/search", json={"query": query, "limit": 15})
@@ -288,16 +351,47 @@ def _print_report(check: dict, standard: list[dict], all_formats: list[dict]) ->
     _print_searches("Searches (all formats)", all_formats)
 
 
-def main() -> None:
+def _print_sample_report(check: dict, standard: list[dict], all_formats: list[dict]) -> None:
+    print(f"Stamp {check['stamp']}; {len(check['printings'])} sample printings found, {check['card_entities']} card entities")
+    print(f"Missing printings: {check['missing_printings']}")
+    print(f"Never tagged (Basic Energy): {check['untagged']}")
+    print(f"Failures (not completed, no vector, or old stamp): {check['failures']}")
+    print(f"Printings that should share a card entity but don't: {check['split_entities']}")
+    print(f"Printings missing an expected tag: {check['missing_expected']}")
+    print(f"Printings with a tag they must not have: {check['unwanted']}")
+    print("\nEvery printing (expected tags first; + extra tags to review):")
+    for e in check["printings"]:
+        flags = []
+        if e["missing_expected"]:
+            flags.append(f"MISSING {e['missing_expected']}")
+        if e["unwanted"]:
+            flags.append(f"UNWANTED {e['unwanted']}")
+        extra = f" +{e['extra']}" if e["extra"] else ""
+        suggested = f" suggested={e['suggested_new_tag']}" if e["suggested_new_tag"] else ""
+        print(f"  {e['printing_id']} {e['name']}: {e['expect']}{extra}{suggested} {' '.join(flags)}")
+    _print_searches("Searches (Standard, as typed)", standard)
+    _print_searches("Searches (all formats)", all_formats)
+
+
+def main(sample_path: Path | None) -> None:
     settings = Settings()
-    previous_batch = json.loads(_PREVIOUS_BATCH_RAW.read_text(encoding="utf-8"))
-    # A previous entry lists every printing that shared its card entity; check each one.
-    previous_tags = {printing_id: set(old["tags"]) for old in previous_batch for printing_id in old["ids"]}
-    current = asyncio.run(_read_sample(settings.database_url, list(previous_tags)))
-    check = _compare(previous_tags, current)
-    standard = _run_queries(settings, all_formats=False)
-    all_formats = _run_queries(settings, all_formats=True)
-    _TRIAL_RAW.write_text(
+    if sample_path is not None:
+        sample = json.loads(sample_path.read_text(encoding="utf-8"))
+        queries = [tuple(q) for q in sample["queries"]]
+        current = asyncio.run(_read_sample(settings.database_url, [p["id"] for p in sample["printings"]]))
+        check = _judge_sample(sample, current)
+        raw_path = sample_path.with_name(sample_path.name.replace("-sample.json", "-run-raw.json"))
+        report = _print_sample_report
+    else:
+        previous_batch = json.loads(_PREVIOUS_BATCH_RAW.read_text(encoding="utf-8"))
+        # A previous entry lists every printing that shared its card entity; check each one.
+        previous_tags = {printing_id: set(old["tags"]) for old in previous_batch for printing_id in old["ids"]}
+        current = asyncio.run(_read_sample(settings.database_url, list(previous_tags)))
+        check = _compare(previous_tags, current)
+        queries, raw_path, report = _QUERIES, _TRIAL_RAW, _print_report
+    standard = _run_queries(settings, queries, all_formats=False)
+    all_formats = _run_queries(settings, queries, all_formats=True)
+    raw_path.write_text(
         json.dumps(
             {"check": check, "searches": {"standard": standard, "all_formats": all_formats}},
             indent=1,
@@ -306,9 +400,16 @@ def main() -> None:
         + "\n",
         encoding="utf-8",
     )
-    _print_report(check, standard, all_formats)
+    report(check, standard, all_formats)
 
 
 if __name__ == "__main__":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-    main()
+    parser = argparse.ArgumentParser(description="Judge a trial run's tags and live searches.")
+    parser.add_argument(
+        "--sample",
+        type=Path,
+        metavar="PATH",
+        help="judge against this sample file's expectations (e.g. research/trial-2-sample.json)",
+    )
+    main(parser.parse_args().sample)
