@@ -169,7 +169,7 @@ is `energy-removal` alone, and discarding your own goes untagged.
 | tag | definition | example |
 |-----|------------|---------|
 | `bench-reach` | An attack or Ability can deal damage to, or put damage counters on, one or more of the opponent's *Benched* Pokémon. | Golbat (`sv03.5-042`), Elekid (`sv04-059`) |
-| `multi-target` | One attack or Ability use can deal damage to, or put damage counters on, more than one of the opponent's Pokémon (choosing a target several times counts, even if every hit lands on one). | Lapras (`sv03-045`, also `bench-reach`), Regice (`sv09-042`, also `bench-reach`) |
+| `multi-target` | One attack or Ability use can deal damage to, or put damage counters on, more than one of the opponent's Pokémon. An attack's printed damage goes to the Active Pokémon, so an attack with printed damage that also hits 1 Benched Pokémon hits two Pokémon. Choosing a target several times counts too, even if every hit lands on one. | Lapras (`sv03-045`, also `bench-reach`), Regice (`sv09-042`, also `bench-reach`) |
 | `damage-scaling` | Attack damage grows with a game-state count — Energy attached, damage counters, cards discarded. Coin flips aren't a game-state count. | Chandelure (`sv03-038`), Drampa (`sv03-161`) |
 | `damage-boost` | Make attacks do a fixed amount more damage — from a Tool, Ability, Stadium, Item, Supporter or Energy, or an attack's own conditional bonus ("does 100 more damage if…"). A per-count increase is `damage-scaling`. | Vitality Band (`sv01-197`), Greedent (`sv01-152`) |
 | `recoil` | An attack or Ability does damage to, puts damage counters on (even as a cost), or Knocks Out *your own* Pokémon. Moving damage counters already on your Pokémon doesn't count. | Primeape (`sv01-108`), Magneton (`sv01-064`) |
@@ -182,6 +182,9 @@ can hit more than one of the opponent's Pokémon. `counter-placement` is about *
 instead of damage, so it gets past Weakness, Resistance, damage-reduction and damage prevention.
 Dragapult ex's Phantom Dive (damage to the Active, counters spread over the Bench) carries all
 three; Golbat's Skill Dive (40 damage to 1 of the opponent's Pokémon) carries only `bench-reach`.
+Ting-Lu ex's Land Scoop (150 damage, then 2 counters on 1 Benched Pokémon) is `multi-target`: the
+card text names only the Benched Pokémon, but the 150 lands on the Active, so it hits two. Trials 3
+and 4 lost the tag on this pattern until the definition said so.
 `retaliation` is hitting back when your Pokémon is hit, and never one of these three. Dragging a
 Benched Pokémon up before hitting it is `gust`, not `bench-reach`: the hit lands on the new Active.
 
