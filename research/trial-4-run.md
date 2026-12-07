@@ -86,7 +86,36 @@ stays within `PROMPT_VERSION` v12 and `PARSE_VERSION` v14, which hadn't shipped.
 - **`multi-target` on Ting-Lu ex `sv02-127`.** The same wobble as trial 3, where three "the Active
   plus one Benched Pokémon" attackers lost it. Here the first run lost it on all three again and the
   second run on Ting-Lu ex alone. v7 didn't touch `multi-target`; trial 3's fix (say that the Active
-  plus one Benched Pokémon counts) is still open.
+  plus one Benched Pokémon counts) is still open. Fixed after the trial: see below.
+
+### The `multi-target` fix
+
+Ting-Lu ex's Land Scoop reads "Put 2 damage counters on 1 of your opponent's Benched Pokémon", with
+150 printed damage. Nothing in the text names the Active, so the model counted one Pokémon. The
+definition now says so outright (`PROMPT_VERSION` v13, `PARSE_VERSION` v16):
+
+> One attack or Ability use can deal damage to, or put damage counters on, more than one of the
+> opponent's Pokémon. An attack's printed damage goes to the Active Pokémon, so an attack with
+> printed damage that also hits 1 Benched Pokémon hits two Pokémon. Choosing a target several times
+> counts too, even if every hit lands on one.
+
+`scripts.enrich_sample` then ran 4 times (Batch API, as the pipeline does) on the three cards that
+lost the tag in trials 3 and 4, three single-target snipers, and one two-target attacker:
+
+| Card | Attack | `multi-target` (of 4) |
+|---|---|---|
+| Ting-Lu ex `sv02-127` | Land Scoop: 150, plus 2 counters on 1 Benched | **4** |
+| Mega Starmie ex `me03-021` | Jetting Blow: 120, plus 50 to 1 Benched | **4** |
+| Wellspring Mask Ogerpon ex `sv06-064` | Torrential Pump: 100, plus 120 to 1 Benched | **4** |
+| Fezandipiti ex `sv06.5-038` | Cruel Arrow: 100 to 1 of the opponent's Pokémon, no printed damage | 0, `bench-reach` kept |
+| Tsareena ex `sv04-046` | Icicle Sole: counters on 1 Pokémon | 0, `bench-reach` kept |
+| Dusknoir `sv06.5-020` | Cursed Blast: 13 counters on 1 Pokémon | 0, `bench-reach` kept |
+| Iron Crown ex `sv05-081` | Twin Shotels: 50 to 2 Pokémon | 4 |
+
+Every other tag was the same on all 4 runs. Ting-Lu ex's rationale now reads "multi-target
+(printed damage plus a Benched target)"; Fezandipiti ex's says "it hits only one target, so it is
+not multi-target". Cost: about $0.06 for the 28 calls. The parse eval on v16 is clean
+([details](parse-model-eval-gpt6.md#active-plus-one-benched-pokémon-is-multi-target-parse_version-v16)).
 
 ### Extra tags (not failures)
 
@@ -140,7 +169,7 @@ matches (62%; trial 3: 57%). The sample's labels moved, so the two aren't strict
 
 ## Before the full run
 
-- **`multi-target`:** trial 3's definition fix is still open.
+- **`multi-target`:** fixed after the trial ([above](#the-multi-target-fix)).
 - **"find a supporter from my deck":** add it to the parse eval, and say in the parse prompt that a
   card kind named as what gets searched for is not a filter.
 - **Mega Gengar ex:** pick one of the two options above, so the trial sample and the checker agree.

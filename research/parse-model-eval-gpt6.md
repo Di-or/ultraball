@@ -205,3 +205,16 @@ The parse prompt's `category` rule now goes on to say that a card kind named as 
 | GPT-6 `low` (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.76s / 1.84s | 100% / 100% | 100% / 100% | $0.108 |
 
 **Every query right on every run.** The three new queries got `trainer-search` with no filters on all 3 runs. Under v14, "find a supporter from my deck" got a Supporter filter on 5 of 6 calls. "search my deck for a supporter" stayed right, and no other query changed. Two of the new phrasings come from the rule's own examples, so they test whether the model follows the rule more than whether it generalizes from it. "grab a supporter from the deck" isn't in the prompt, and it was right on every run too.
+
+## Active plus one Benched Pokémon is `multi-target` (`PARSE_VERSION` v16)
+
+**Date:** 2026-12-06, `PARSE_VERSION` v16. 111 queries (50 standard, 61 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v16-raw.json`.
+
+The `multi-target` definition now says that an attack's printed damage goes to the Active Pokémon, so an attack with printed damage that also hits 1 Benched Pokémon hits two Pokémon (see [trial 4](trial-4-run.md#the-multi-target-fix)). The glossary is part of the parse prompt, so this is a new parse version. No queries were added or changed. 334 calls, none failed, $0.04.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low` (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.70s / 1.85s | 100% / 100% | 100% / 100% | $0.106 |
+
+**Every query right on every run**, the same as v15.
