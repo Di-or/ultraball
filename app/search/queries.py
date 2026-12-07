@@ -132,14 +132,19 @@ def _tag_overlap_count(tags_col: ColumnElement, query_tags: list[str]) -> Column
 
 
 def _tag_match_order(overlap: ColumnElement, release_date: ColumnElement, dedupe_key: ColumnElement):
-    """Tag-match rank order: overlap desc; equal-overlap cards share rank, broken
-    by release-date desc, then `dedupe_key` for a fully deterministic page."""
+    """Tag-match list order: overlap desc, then release-date desc, then `dedupe_key`
+    for a fully deterministic page. The release date only orders the list; equal-overlap
+    cards share one `rank` (see `_tag_ranked_pool`)."""
     return overlap.desc(), release_date.desc(), dedupe_key.asc()
 
 
 def _tag_ranked_pool(rep: type[Card], predicates: list[ColumnElement], tags: list[str]):
     """The tag-match path's ranked pool (CONTEXT.md: Tag-match path), capped and
-    row-numbered so it can be paginated on its own or fed into `run_rrf_search`.
+    ranked so it can be paginated on its own or fed into `run_rrf_search`.
+
+    `rank` is shared by every card with the same overlap: the tags can't tell them
+    apart, so in the RRF merge their order comes from meaning alone (trial 5: the
+    newest card with a tag was ranked first by release date).
 
     Only rows whose tags have been through the post-validator are ranked:
     `COMPLETED`, and `NEEDS_REPAIR`, which keeps only its in-taxonomy tags so one
@@ -154,7 +159,7 @@ def _tag_ranked_pool(rep: type[Card], predicates: list[ColumnElement], tags: lis
     ).subquery()
 
     order = _tag_match_order(scored.c.overlap, scored.c.release_date, scored.c.dedupe_key)
-    rank = func.row_number().over(order_by=order)
+    rank = func.rank().over(order_by=scored.c.overlap.desc())
     return (
         select(scored, rank.label("rank"))
         .where(scored.c.overlap >= 1)
@@ -288,12 +293,16 @@ async def run_rrf_search(
     tag-match and semantic paths have something to rank (full routing table:
     both→RRF · concept-only→cosine · tags-only→overlap · neither→faceted).
 
-    Equal-weight Reciprocal Rank Fusion (`score = Σ 1/(60 + rank)`) over each
-    path's already-capped ranked pool (CONTEXT.md: Candidate pool) — rank
-    position only, no cross-path score normalization, so a card ranked by
-    only one path is un-penalized. Ties are broken by cosine distance
-    ascending — a tag-only card carries no distance, so it tie-breaks after
-    any semantic-ranked card at the same score — then `dedupe_key`. `total`
+    Cards are ordered first by how many query tags they carry, so a card with
+    every query tag outranks one with some, and a card with some outranks one
+    with none (trial 5: two one-tag cards beat a two-tag card on meaning).
+    Within each group, equal-weight Reciprocal Rank Fusion
+    (`score = Σ 1/(60 + rank)`) over each path's already-capped ranked pool
+    (CONTEXT.md: Candidate pool) — rank position only, no cross-path score
+    normalization. A group shares one tag rank, so within it the semantic rank
+    decides. Ties are broken by cosine distance ascending — a tag-only card
+    carries no distance, so it tie-breaks after any semantic-ranked card at the
+    same score — then `dedupe_key`. `total`
     is the ranked-union size, since fusion happens over both pools together
     rather than within one SQL query.
     """
@@ -302,7 +311,9 @@ async def run_rrf_search(
 
     tag_pool = _tag_ranked_pool(rep, predicates, tags)
     tag_rows = (
-        await session.execute(select(tag_pool.c.dedupe_key, tag_pool.c.enrichment_tags, tag_pool.c.rank))
+        await session.execute(
+            select(tag_pool.c.dedupe_key, tag_pool.c.enrichment_tags, tag_pool.c.overlap, tag_pool.c.rank)
+        )
     ).all()
 
     sem_pool = _semantic_ranked_pool(rep, predicates, query_vector)
@@ -311,6 +322,7 @@ async def run_rrf_search(
     ).all()
 
     tag_rank = {row.dedupe_key: row.rank for row in tag_rows}
+    tag_overlap = {row.dedupe_key: row.overlap for row in tag_rows}
     tag_enrichment_tags = {row.dedupe_key: row.enrichment_tags for row in tag_rows}
     sem_rank = {row.dedupe_key: row.rank for row in sem_rows}
     sem_distance = {row.dedupe_key: row.distance for row in sem_rows}
@@ -326,7 +338,12 @@ async def run_rrf_search(
     dedupe_keys = tag_rank.keys() | sem_rank.keys()
     ordered = sorted(
         dedupe_keys,
-        key=lambda dedupe_key: (-_rrf_score(dedupe_key), sem_distance.get(dedupe_key, float("inf")), dedupe_key),
+        key=lambda dedupe_key: (
+            -tag_overlap.get(dedupe_key, 0),
+            -_rrf_score(dedupe_key),
+            sem_distance.get(dedupe_key, float("inf")),
+            dedupe_key,
+        ),
     )
 
     total = len(ordered)
