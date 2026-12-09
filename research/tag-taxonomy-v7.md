@@ -129,9 +129,9 @@ others of the three they also carry (see [`tag-taxonomy-v4.md`](tag-taxonomy-v4.
 | tag | definition | example |
 |-----|------------|---------|
 | `draw` | Draw cards from your deck, including discarding or shuffling your hand away and drawing a new one. | Dudunsparce (`sv05-129`), Carmine (`sv06-145`) |
-| `pokemon-search` | Take a Pokémon from your deck — search for it, or look at the top cards and take it — and put it into your hand or onto your Bench. Putting it onto one of your Pokémon to evolve it isn't `pokemon-search`; that's `evolution-accel`. An effect that can take any card is `any-card-search`. | Nest Ball (`sv01-181`), Kirlia (`me01-059`) |
-| `energy-search` | Take an Energy card from your deck — search for it, or look at the top cards and take it — wherever it goes next: hand, or attached to a Pokémon. An effect that can take any card is `any-card-search`. | Earthen Vessel (`sv04-163`), Bruxish (`sv01-051`) |
-| `trainer-search` | Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your deck — search for it, or look at the top cards and take it — wherever it goes next. An effect that can take any card is `any-card-search`. | Arven (`sv01-166`), Paldean Wooper (`sv02-128`) |
+| `pokemon-search` | Take a Pokémon from your deck — search for it, or look at the top cards and take it — and put it into your hand, onto your Bench, or into the discard pile. Putting it onto one of your Pokémon to evolve it isn't `pokemon-search`; that's `evolution-accel`. An effect that can take any card is `any-card-search`. | Nest Ball (`sv01-181`), Kirlia (`me01-059`) |
+| `energy-search` | Take an Energy card from your deck — search for it, or look at the top cards and take it — wherever it goes next: hand, attached to a Pokémon, or the discard pile. An effect that can take any card is `any-card-search`. | Earthen Vessel (`sv04-163`), Bruxish (`sv01-051`) |
+| `trainer-search` | Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your deck — search for it, or look at the top cards and take it — wherever it goes next: hand, or the discard pile. An effect that can take any card is `any-card-search`. | Arven (`sv01-166`), Paldean Wooper (`sv02-128`) |
 | `any-card-search` | Take any card from your deck — the effect names no kind of card — whether you search for it or look at the top cards and take it, wherever it goes next: hand, top of the deck, or the discard pile. | Cassiopeia (`sv06.5-094`), Noctowl (`sv05-127`) |
 | `pokemon-recovery` | Take a Pokémon from your discard pile, wherever it goes next: hand, deck, or Bench. An effect that can take any card is `any-card-recovery`. | Sacred Ash (`sv10-168`), Golduck (`sv03.5-055`) |
 | `energy-recovery` | Take an Energy card from your discard pile, wherever it goes next: hand, deck, or attached to a Pokémon. An effect that can take any card is `any-card-recovery`. | Energy Retrieval (`sv01-171`), Shroodle (`sv02-144`) |
@@ -173,7 +173,7 @@ is `energy-removal` alone, and discarding your own goes untagged.
 | `damage-scaling` | Attack damage grows with a game-state count — Energy attached, damage counters, cards discarded. Coin flips aren't a game-state count. | Chandelure (`sv03-038`), Drampa (`sv03-161`) |
 | `damage-boost` | Make attacks do a fixed amount more damage — from a Tool, Ability, Stadium, Item, Supporter or Energy, or an attack's own conditional bonus ("does 100 more damage if…"). A per-count increase is `damage-scaling`. | Vitality Band (`sv01-197`), Greedent (`sv01-152`) |
 | `recoil` | An attack or Ability does damage to, puts damage counters on (even as a cost), or Knocks Out *your own* Pokémon. Moving damage counters already on your Pokémon doesn't count. | Primeape (`sv01-108`), Magneton (`sv01-064`) |
-| `counter-placement` | Put damage counters directly on the opponent's Pokémon rather than dealing damage, so Weakness, Resistance and damage-reduction don't apply. Punishing the attacker when your Pokémon is hit is `retaliation`. | Drifblim (`sv01-090`, also `bench-reach`, `multi-target`), Iron Valiant ex (`sv04-089`, also `bench-reach`) |
+| `counter-placement` | Put damage counters directly on the opponent's Pokémon rather than dealing damage, so Weakness, Resistance and damage-reduction don't apply. Counters put on the Attacking Pokémon because your Pokémon was hit are `retaliation` only, not `counter-placement`. | Drifblim (`sv01-090`, also `bench-reach`, `multi-target`), Iron Valiant ex (`sv04-089`, also `bench-reach`) |
 
 **Confusion pairs.** `bench-reach`, `multi-target` and `counter-placement` each answer one
 question, and a card carries every one that applies. `bench-reach` is about *where*: the effect can
@@ -270,6 +270,7 @@ Both prompts show this table right after the tag glossary, rendered from `TWO_TA
 | Every player's hand is reset — shuffled or discarded, then a new one drawn | `draw` + `hand-disruption` |
 | Energy is attached from your discard pile | `acceleration` + `energy-recovery` |
 | Energy is attached from your deck | `acceleration` + `energy-search` |
+| You look at or discard a number of cards from the top of your deck and choose some of them, of any card type, to put into your hand | `any-card-search` + `draw` |
 | All damage from and effects of attacks are prevented | `damage-prevention` + `effect-prevention` |
 
 ## Enum (flat, for the enricher schema)

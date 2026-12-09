@@ -4,6 +4,7 @@
     uv run python -m scripts.trial_check --sample research/trial-2-sample.json
     uv run python -m scripts.trial_check --sample research/trial-3-sample.json
     uv run python -m scripts.trial_check --sample research/trial-4-sample.json
+    uv run python -m scripts.trial_check --sample research/trial-5-sample.json
 
 With no option it judges the 72-card trial (issue #119): it reads the trial database
 (DATABASE_URL) and compares each sample printing's card entity with the previous live batch

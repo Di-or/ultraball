@@ -10,6 +10,8 @@ _TRIAL_2_PRINTINGS = _RESEARCH / "trial-2-printings.txt"
 _TRIAL_3_SAMPLE = _RESEARCH / "trial-3-sample.json"
 _TRIAL_3_PRINTINGS = _RESEARCH / "trial-3-printings.txt"
 _TRIAL_4_SAMPLE = _RESEARCH / "trial-4-sample.json"
+_TRIAL_5_SAMPLE = _RESEARCH / "trial-5-sample.json"
+_TRIAL_5_PRINTINGS = _RESEARCH / "trial-5-printings.txt"
 
 
 def _taxonomy_tags(version: str) -> set[str]:
@@ -181,6 +183,32 @@ def test_trial_4_wants_the_tag_matches_v7_gives_and_keeps_half_matches_ok():
     assert "sv03-164" in queries["search my deck for a pokemon"]["ok"]  # Pidgeot ex
     assert "sv04-178" in queries["search my deck for a pokemon"]["ok"]  # Technical Machine: Evolution
     assert "mep-073" in queries["take extra prize cards"]["ok"]  # Mega Gengar ex
+
+
+def test_trial_5_sample_is_new_cards_under_the_current_taxonomy():
+    sample = json.loads(_TRIAL_5_SAMPLE.read_text(encoding="utf-8"))
+    assert sample["taxonomy_version"] == TAXONOMY_VERSION
+    ids = [p["id"] for p in sample["printings"]]
+    assert ids == _TRIAL_5_PRINTINGS.read_text(encoding="utf-8").split()
+    assert len(ids) == len(set(ids))
+    for printing in sample["printings"]:
+        assert set(printing["expect"]) | set(printing["not"]) <= FUNCTIONAL_TAGS, printing["id"]
+        assert not set(printing["expect"]) & set(printing["not"]), printing["id"]
+    # Every tag but `any-card-recovery`: its only catalog cards are a prompt example and a trial 3 card.
+    assert {t for p in sample["printings"] for t in p["expect"]} == FUNCTIONAL_TAGS - {"any-card-recovery"}
+    assert all(i in ids for group in sample["same_entity"] for i in group)
+
+    # No printing from an earlier trial.
+    earlier = {"trial-72-printings.txt", "trial-2-printings.txt", "trial-3-printings.txt"}
+    for name in earlier:
+        assert not set(ids) & set((_RESEARCH / name).read_text(encoding="utf-8").split()), name
+
+    _assert_queries_are_well_formed(sample, ids, set(FUNCTIONAL_TAGS))
+    expect = {p["id"]: set(p["expect"]) for p in sample["printings"]}
+    for query in sample["queries"]:
+        assert not set(query["want"]) & set(query["ok"]), query["query"]
+        for printing_id in query["want"] if query["mode"] == "tags" else []:
+            assert expect[printing_id] & set(query["tags"]), (query["query"], printing_id)
 
 
 def _result(*rows: tuple[str, list[str]]) -> dict:

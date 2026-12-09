@@ -143,7 +143,7 @@ The retrieval path that ranks pool cards by query-tag overlap count (any-of, req
 _Avoid_: tag search, tag filter.
 
 **RRF merge**:
-Equal-weight Reciprocal Rank Fusion (`score = Σ 1/(60 + rank)`) combining the semantic and tag-match paths by rank position only — no score normalization across the two incomparable scales. Final tie-break: cosine distance ascending, then `dedupe_key`.
+Combines the semantic and tag-match paths. Cards are grouped by how many query tags they carry, most first, so a full tag match always outranks a partial one and a partial one outranks a card with none. Within a group: equal-weight Reciprocal Rank Fusion (`score = Σ 1/(60 + rank)`) by rank position only — no score normalization across the two incomparable scales. Cards in one group share a tag rank, so meaning decides their order, not release date. Final tie-break: cosine distance ascending, then `dedupe_key`.
 _Avoid_: score blending, weighted merge.
 
 **Matched signals**:

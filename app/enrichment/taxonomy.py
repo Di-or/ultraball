@@ -9,7 +9,7 @@ TAXONOMY_VERSION = "v7"
 
 # Bumping the prompt independently of the taxonomy (a wording fix, a confusion-pair
 # clarification) still forces a re-pass without needing a taxonomy version bump.
-PROMPT_VERSION = "v13"
+PROMPT_VERSION = "v14"
 
 
 @dataclass(frozen=True)
@@ -38,19 +38,19 @@ TAG_DEFINITIONS: dict[str, str] = {
     ),
     "pokemon-search": (
         "Take a Pokémon from your deck — search for it, or look at the top cards and take it — "
-        "and put it into your hand or onto your Bench. Putting it onto one of your Pokémon to evolve "
-        "it isn't `pokemon-search`; that's `evolution-accel`. An effect that can take any card is "
-        "`any-card-search`."
+        "and put it into your hand, onto your Bench, or into the discard pile. Putting it onto one of "
+        "your Pokémon to evolve it isn't `pokemon-search`; that's `evolution-accel`. An effect that "
+        "can take any card is `any-card-search`."
     ),
     "energy-search": (
         "Take an Energy card from your deck — search for it, or look at the top cards and take it — "
-        "wherever it goes next: hand, or attached to a Pokémon. An effect that can take any card is "
-        "`any-card-search`."
+        "wherever it goes next: hand, attached to a Pokémon, or the discard pile. An effect that can "
+        "take any card is `any-card-search`."
     ),
     "trainer-search": (
         "Take a Trainer card (Item, Pokémon Tool, Supporter or Stadium) from your deck — search for it, "
-        "or look at the top cards and take it — wherever it goes next. An effect that can take any card "
-        "is `any-card-search`."
+        "or look at the top cards and take it — wherever it goes next: hand, or the discard pile. An "
+        "effect that can take any card is `any-card-search`."
     ),
     "any-card-search": (
         "Take any card from your deck — the effect names no kind of card — whether you search for it "
@@ -104,7 +104,8 @@ TAG_DEFINITIONS: dict[str, str] = {
     "counter-placement": (
         "Put damage counters directly on the opponent's Pokémon rather than dealing damage, "
         "so Weakness, Resistance and damage-reduction don't apply. "
-        "Punishing the attacker when your Pokémon is hit is `retaliation`."
+        "Counters put on the Attacking Pokémon because your Pokémon was hit are `retaliation` only, "
+        "not `counter-placement`."
     ),
     # Disruption — control
     "hand-disruption": (
@@ -187,6 +188,11 @@ TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
     ),
     TwoTagRule("Energy is attached from your discard pile", ("acceleration", "energy-recovery")),
     TwoTagRule("Energy is attached from your deck", ("acceleration", "energy-search")),
+    TwoTagRule(
+        "You look at or discard a number of cards from the top of your deck and choose some of them, "
+        "of any card type, to put into your hand",
+        ("any-card-search", "draw"),
+    ),
     TwoTagRule(
         "All damage from and effects of attacks are prevented",
         ("damage-prevention", "effect-prevention"),

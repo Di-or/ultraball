@@ -553,10 +553,10 @@ async def test_semantic_pool_is_capped_at_200(db_session: AsyncSession) -> None:
     assert len(results) == 200
 
 
-async def test_rrf_fuses_both_paths_and_un_penalizes_a_single_path_term(db_session: AsyncSession) -> None:
-    """A→ tag rank 1 + semantic rank 1 (top score); B→ tag rank 2 only; C→ semantic
-    rank 2 only. B and C tie at the same single-path score, broken by cosine asc
-    (C has a distance, B has none, so C sorts first)."""
+async def test_rrf_ranks_more_matched_query_tags_first(db_session: AsyncSession) -> None:
+    """A carries both query tags and is closest in meaning; B carries one tag and has
+    no vector; C carries no query tag. Matched tag count orders first, so B (one tag)
+    outranks C (none), though C has a vector and B doesn't."""
     await _seed(
         db_session,
         _card(id="a", dedupe_key="a", name="Both"),
@@ -572,15 +572,54 @@ async def test_rrf_fuses_both_paths_and_un_penalizes_a_single_path_term(db_sessi
     )
 
     assert total == 3
-    assert [card.name for card, _tags, _semantic in results] == ["Both", "SemanticOnly", "TagOnly"]
+    assert [card.name for card, _tags, _semantic in results] == ["Both", "TagOnly", "SemanticOnly"]
 
-    both, semantic_only, tag_only = results
+    both, tag_only, semantic_only = results
     assert both[1] == ["draw", "pokemon-search"]
     assert both[2] is True
-    assert semantic_only[1] == []
-    assert semantic_only[2] is True
     assert tag_only[1] == ["draw"]
     assert tag_only[2] is False
+    assert semantic_only[1] == []
+    assert semantic_only[2] is True
+
+
+async def test_rrf_a_full_tag_match_outranks_a_closer_half_match(db_session: AsyncSession) -> None:
+    """Trial 5's "attach energy from the discard pile": Skeledirge carries both query
+    tags but reads further from the query than Waitress, which carries one."""
+    await _seed(
+        db_session,
+        _card(id="full", dedupe_key="full", name="FullMatch"),
+        _enrichment(dedupe_key="full", tags=["acceleration", "energy-recovery"], vector=_vector(0.0, 1.0)),
+        _card(id="half", dedupe_key="half", name="HalfMatch"),
+        _enrichment(dedupe_key="half", tags=["acceleration"], vector=_vector(1.0, 0.0)),
+    )
+
+    results, _total = await run_rrf_search(
+        db_session, Filters(), Facets(), ["acceleration", "energy-recovery"], _vector(1.0, 0.0), limit=30, offset=0
+    )
+
+    assert [card.name for card, _tags, _semantic in results] == ["FullMatch", "HalfMatch"]
+
+
+async def test_rrf_equal_tag_matches_are_ordered_by_meaning_not_release_date(db_session: AsyncSession) -> None:
+    """Trial 5's "evolve straight from the deck": Phantump, the newest card with the
+    tag, came first though meaning put it third. Numbered newest first, the newer card's
+    tag rank 1 outweighed its lower meaning rank (1/61 + 1/63 > 1/62 + 1/62)."""
+    await _seed(
+        db_session,
+        _card(id="new", dedupe_key="new", name="NewerFurther", release_date=date(2026, 5, 22)),
+        _enrichment(dedupe_key="new", tags=["evolution-accel"], vector=_vector(0.0, 1.0)),
+        _card(id="old", dedupe_key="old", name="OlderCloser", release_date=date(2024, 3, 22)),
+        _enrichment(dedupe_key="old", tags=["evolution-accel"], vector=_vector(0.9, 0.1)),
+        _card(id="untagged", dedupe_key="untagged", name="Untagged"),
+        _enrichment(dedupe_key="untagged", tags=[], vector=_vector(1.0, 0.0)),
+    )
+
+    results, _total = await run_rrf_search(
+        db_session, Filters(), Facets(), ["evolution-accel"], _vector(1.0, 0.0), limit=30, offset=0
+    )
+
+    assert [card.name for card, _tags, _semantic in results] == ["OlderCloser", "NewerFurther", "Untagged"]
 
 
 async def test_rrf_respects_the_gate_filters(db_session: AsyncSession) -> None:

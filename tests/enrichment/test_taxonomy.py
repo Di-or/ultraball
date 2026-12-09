@@ -97,10 +97,30 @@ def test_evolving_from_the_deck_is_evolution_accel_not_pokemon_search() -> None:
     # v7: the Pokémon never reaches your hand or Bench, so a "search for a Pokémon" filter
     # shouldn't return Technical Machine: Evolution or Finizen.
     assert ("evolution-accel", "pokemon-search") not in {rule.tags for rule in TWO_TAG_RULES}
-    assert "into your hand or onto your Bench" in TAG_DEFINITIONS["pokemon-search"]
+    assert "into your hand, onto your Bench, or into the discard pile" in TAG_DEFINITIONS["pokemon-search"]
     assert "wherever it goes next" not in TAG_DEFINITIONS["pokemon-search"]
     assert "to evolve it isn't `pokemon-search`; that's `evolution-accel`" in TAG_DEFINITIONS["pokemon-search"]
     assert "straight from your deck" in TAG_DEFINITIONS["evolution-accel"]
+
+
+def test_a_search_that_discards_the_card_still_counts_for_the_kind_tags() -> None:
+    # Trial 5: Drilbur searches for Energy and discards it, and got no `energy-search`
+    # (Brilliant Blender's trial 3 miss, on a kind tag). The owner: a search into the discard counts.
+    for tag in ("pokemon-search", "energy-search", "trainer-search"):
+        assert "the discard pile" in TAG_DEFINITIONS[tag], tag
+
+
+def test_taking_any_cards_from_the_top_of_the_deck_into_hand_is_draw_too() -> None:
+    # Trial 5: Explorer's Guidance (2 of the top 6, any kind) got `draw` in only 1 of 3 re-tags;
+    # the model picked `any-card-search` as the "best fit". The owner: it's drawing.
+    rules = {rule.tags: rule.effect for rule in TWO_TAG_RULES}
+    assert "from the top of your deck" in rules[("any-card-search", "draw")]
+    assert "of any card type" in rules[("any-card-search", "draw")]
+
+
+def test_counters_on_the_attacker_when_hit_are_retaliation_only() -> None:
+    # Trial 5: Spiky Energy got `counter-placement` with `retaliation`; Iron Jugulis and Lycanroc ex didn't.
+    assert "are `retaliation` only, not `counter-placement`" in TAG_DEFINITIONS["counter-placement"]
 
 
 def test_only_revealing_the_opponents_hand_is_not_hand_disruption() -> None:
