@@ -218,3 +218,16 @@ The `multi-target` definition now says that an attack's printed damage goes to t
 | GPT-6 `low` (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.70s / 1.85s | 100% / 100% | 100% / 100% | $0.106 |
 
 **Every query right on every run**, the same as v15.
+
+## Discard-pile searches, top-of-deck picks, retaliation only (`PARSE_VERSION` v17)
+
+**Date:** 2026-12-09, `PARSE_VERSION` v17. 111 queries (50 standard, 61 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v17-raw.json`.
+
+After [trial 5](trial-5-run.md#after-the-run-the-owners-review-2026-12-06), the search tags name the discard pile, `counter-placement` says counters on the attacker when hit are `retaliation` only, and a new two-tag rule makes taking any cards from the top of your deck `any-card-search` + `draw`. The glossary and the two-tag rules are part of the parse prompt, so this is a new parse version. No queries were added or changed. 334 calls, none failed, $0.04.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low` (production) | 99% / 1.00 / 1.00 | 100% / 1.00 / 0.99 | 1.81s / 1.97s | 99% / 99% | 100% / 100% | $0.109 |
+
+**Two misses in 333 calls, neither on a changed definition.** "supporters from Twilight Masquerade" lost its Supporter filter in 1 of 3 runs. "energy denial" lost `energy-removal` in 1 of 3. A second full run (not saved) got every query right on every run, so both are run-to-run noise. No query gained a tag.
