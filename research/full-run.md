@@ -8,9 +8,9 @@ full database and build the owner-review page. `me06` Delta Reign stays out (own
 `needs_repair`, no `failed`, no Voyage `429` and no re-run. Trials 4 and 5 hold with no tagging miss.
 Every trial 2–3 "miss" is an expectation older than v7 or v12.**
 
-- **Cost:** about **$4.10** for tagging ($0.0013 a card), under the $4.75 estimate.
+- **Cost:** about **$4.10** for tagging ($0.0013 a card) by our estimate, under the $4.75 budget.
 - **Speed:** the tagging batch ended in under 4 minutes. Ingest to `Done.` took about 8 minutes.
-- **Voyage:** 3,095 descriptions in 5 requests. Nowhere near the limit, no `429`.
+- **Voyage:** 3,095 descriptions in about 7 requests. Nowhere near the limit, no `429`.
 - **No tags:** 795 card entities (26%). 429 of them are vanilla Pokémon. The other 366 have effect
   text that no tag covers; they head the review page.
 - **Review page:** [Tag review](https://claude.ai/artifact/CKFPwczZ7jnTpWpXJSvFHv), a private claude.ai
@@ -24,7 +24,17 @@ Every trial 2–3 "miss" is an expectation older than v7 or v12.**
    `localhost` first, so the first launch stopped at once with `password authentication failed`
    (nothing spent). The Docker `db` was given a second host port, 55432, through a compose override
    file kept outside the repo (the `db-data` volume was kept). Every step below used
-   `DATABASE_URL=postgresql+asyncpg://ultraball:ultraball@127.0.0.1:55432/ultraball`.
+   `DATABASE_URL=postgresql+asyncpg://ultraball:ultraball@127.0.0.1:55432/ultraball`. The override:
+
+   ```yaml
+   services:
+     db:
+       ports:
+         - "55432:5432"
+   ```
+
+   Pass it as a second `-f` file to `docker compose`. While the host Postgres runs, the default
+   `DATABASE_URL` (`localhost:5432`) reaches that server, not this data.
 3. `scripts.build_catalog` with no options, started as a detached process with its output going to a
    log file outside the repo. Stamp `(TAXONOMY_VERSION, PROMPT_VERSION)` = `(v7, v14)`,
    `PARSE_VERSION` v17. No TCGdex `503`s.
@@ -48,15 +58,17 @@ Every trial 2–3 "miss" is an expectation older than v7 or v12.**
   on every card. All `completed`.
 - **Embedding.** 3,095 embedded, 0 left.
 - **Not sent, by design:** 16 Basic Energy card entities (both the "Basic Fire Energy" and the
-  "Fire Energy" namings), which live in the Basic-Energy tray, plus textless printings. The corpus
-  is 4,891 printings in 3,095 card entities; 1,162 card entities have more than one printing.
+  "Fire Energy" namings, 48 printings), which live in the Basic-Energy tray. No printing is
+  textless. The corpus is 4,891 printings in 3,095 card entities; 1,162 card entities have more
+  than one printing.
 
 ## Cost
 
 - **Tagging (Claude Sonnet 5.5, Message Batches):** 270,518 input, 4,032 cache write (1h),
-  12,475,008 cache read, 514,275 output tokens. Priced as in trial 5 (batch input $1, 1h cache write
-  $2, output $5 per MTok; cache read $0.10, which reproduces trial 5's $0.165): **$4.10**, or
-  $0.0013 a card. Output per card 78–345 tokens, median 164.
+  12,475,008 cache read, 514,275 output tokens. Priced the way trial 5's $0.165 works out (batch
+  input $1, 1h cache write $2, output $5 per MTok; cache read $0.10, not halved): **about $4.10**,
+  or $0.0013 a card. That's an estimate from token counts; the Console has the billed figure.
+  Output per card 78–345 tokens, median 164.
 - **Embedding (`voyage-4-large`):** about 530k tokens by the client's byte-length estimate, which
   errs high. Not metered here; a few cents at most.
 - **Checks:** the four `trial_check` runs spent a few cents on the parse and query embeddings. The
@@ -67,11 +79,14 @@ Every trial 2–3 "miss" is an expectation older than v7 or v12.**
 The owner's tier: `voyage-4-large` 3M tokens and 2,000 requests a minute (`voyage-4` 8M and
 2,000).
 
-- **What the run sent:** 5 requests of 703, 677, 702, 719 and 294 texts. That's the client packing
-  to its 1,000-text and 120,000-token (estimated) caps per request, about 120k estimated tokens each
-  and 530k in all. All 5 went out within about a minute of the batch ending.
+- **What the run sent (reconstructed, not logged):** the embedding pass takes card entities in
+  `dedupe_key` order and commits 1,000 at a time. The client splits each 1,000 under its
+  120,000-token cap (estimated as bytes plus 16 a text, which errs high). Replayed on the stored
+  descriptions, that gives 7 requests: 703 + 297, 669 + 331, 730 + 270, then 95 texts. Each is at
+  most about 120k estimated tokens, about 530k in all. The run reached `Done.` within about a minute
+  of the batch ending.
 - **Result:** no `429`, no other error, no re-run. Even all in one minute, that is under a fifth of
-  the token limit and 5 of 2,000 requests.
+  the token limit and 7 of 2,000 requests.
 - **What this proves:** the whole catalog fits in one minute's limit on this tier, so the missing
   retry in `HostedEmbeddingClient._embed` doesn't matter at this size. A `429` would still stop the
   run (a re-run resumes). It would take a catalog about 6× this size, or a much lower tier, to hit it.
@@ -137,14 +152,15 @@ rules say. The 324 Pokémon need the owner's review.
 | `tool-removal` | 15 | `deck-manipulation` | 7 |
 | `attack-copy` | 11 (+1 `copy-attack`) | `devolution` | 7 (+1 `devolve`) |
 | `stadium-removal` | 11 (+1 `stadium-disruption`, +1 `tool-stadium-removal`) | `attack-cost-reduction` | 6 (+1 `cost-reduction`) |
-| `hp-boost` | 8 (+1 `hp-modification`) | `retreat-increase` | 6 |
+| `hp-boost` | 8 | `retreat-increase` | 6 |
 | `attack-cost-increase` | 7 (+2 `cost-increase`) | `attack-lock` | 5 |
 | `instant-knockout` | 5 | `delayed-knockout` | 4 |
 | `extra-attack` | 4 | `weakness-change` | 3 (+2 `weakness-modification`, +1 `weakness-removal`) |
 
 The three recurring ones from the trials lead: `tool-removal`, `stadium-removal` and `hp-boost`.
-`attack-copy`, `devolution` and the attack-cost pair are new at this scale. 41 names appear once or
-twice, many of them near-synonyms of the list above. The full list is in the review page's summary.
+`attack-copy`, `devolution` and the attack-cost pair are new at this scale. 48 names appear once or
+twice, many of them near-synonyms of the list above (`hp-modification` isn't one: it's Gravity
+Mountain lowering HP). The full list is in the review page's summary.
 
 ## Trials 2–5 on the full database
 
@@ -176,11 +192,45 @@ Every miss is a card the taxonomy or prompt has since changed on purpose. None i
 - **Trial 3: the kind tags on "any card" searchers (4 printings).** Ciphermaniac's Codebreaking,
   Brilliant Blender and Pidgeot ex got `any-card-search` in place of the three kind search tags, and
   Oinkologne `any-card-recovery` in place of the three kind recovery tags. That's the v7 split.
-  Brilliant Blender: "searches the deck for any cards (no card type named) and puts them into the
-  discard pile, which meets any-card-search since the discard pile is a valid destination". **Right.**
+  The rationales:
+  - Brilliant Blender: "searches the deck for any cards (no card type named) and puts them into the
+    discard pile, which meets any-card-search since the discard pile is a valid destination".
+  - Ciphermaniac's Codebreaking: "searches the deck for any 2 cards with no card type named".
+  - Pidgeot ex: "Quick Search lets you take any card from your deck into your hand with no card type
+    named".
+  - Oinkologne: "Finest Selection takes any cards, with no kind named, from the discard pile into
+    hand".
+
+  **Right.**
 - **Trial 3: evolving from the deck isn't `pokemon-search` (3 printings).** Reuniclus, Finizen and
   Technical Machine: Evolution kept `evolution-accel` and lost `pokemon-search`, by the v12 wording
-  that trial 4 checked. **Right.**
+  that trial 4 checked. The rationales:
+  - Reuniclus: "evolves Benched Pokémon with cards taken straight from the deck … (not
+    pokemon-search, since the cards go onto Pokémon to evolve them)".
+  - Finizen: "It isn't pokemon-search because the card goes onto the Pokémon to evolve it".
+  - TM: Evolution: "putting it onto a Pokémon to evolve isn't pokemon-search per the definition".
+
+  **Right.**
+
+### Changes from the original trial runs
+
+Every trial 4 and 5 sample printing's tags, compared with that trial's own raw file:
+
+- **Trial 4, Ting-Lu ex:** gained `multi-target`, which its expectation asks for. Land Scoop "deals
+  printed damage to the Active and puts damage counters on a Benched Pokémon, which meets
+  bench-reach, multi-target (two Pokémon hit) and counter-placement".
+- **Trial 5, Toxicroak ex:** gained `counter-placement` on top of `any-card-search` +
+  `special-condition`: "the increased Poison damage counters are put directly on the opponent's
+  Pokémon during Checkup, which fits counter-placement". This is the Pecharunt wobble (trials 2–4),
+  which trial 5 had avoided on this card. It's an extra tag, not a `not` tag, and worth a review
+  mark.
+- **Trial 5, Drilbur and Spiky Energy:** fixed by v14 (above).
+- **Suggestions only:** Survival Brace now suggests `survive-knockout`. Team Rocket's Orbeetle
+  suggests `damage-counter-movement`. Luxurious Cape suggests `hp-boost`. Mr. Mime no longer
+  suggests `supporter-copy`.
+- **Unchanged:** every other printing, including the watch cases. Repel still has `gust`, Quaquaval
+  ex `gust` + `switch`, Luxurious Cape `prize-manipulation`, Phantump `evolution-accel`, Jumpluff
+  `damage-prevention`, Meddling Memo `draw` + `hand-disruption`.
 
 The v14 fixes held on the whole catalog:
 - Drilbur `sv05-085` got `energy-search`: "searches the deck for Basic Fighting Energy cards and
@@ -197,7 +247,7 @@ counters (trials 2–4); Festival Grounds and Bubbly Water Energy get `effect-pr
 ### Searches
 
 `trial_check` asks each search for its top 30 results. With 110 cards that was every tag match; with
-3,095 a tag search matches 8 to 200 card entities. So the strict verdicts in the raw files are mostly
+3,095 a tag search matches 2 to 200 card entities. So the strict verdicts in the raw files are mostly
 WRONG for reasons that say nothing about the tags:
 - a wanted card below 30th counts as missing;
 - every catalog card that carries the tag and isn't in the sample counts as wrong.
@@ -229,8 +279,9 @@ same cached parses and query embeddings. The checks were:
 
   With hundreds of tag matches, this is no longer about four sample cards. Wanted cards sit deep in
   large tags: Zekrom is 175th of 176 `recoil` cards, Zapdos ex 183rd of 186 `bench-reach` cards.
-  Inside a tag, meaning decides the order. The rows are in the
-  [raw files](full-run-trial-5-raw.json) and the review page.
+  Inside a tag, meaning decides the order. The committed raw files hold only each search's top 30.
+  The full ranks come from the re-judgement's output, kept outside the repo with its script
+  (`full-run-rejudge.json`, `full-run-rejudge.py`).
 - **The top 3 of each trial 5 tag search (75 cards) all do what the tag says**, judged from their
   card text. Most come from the catalog at large, not the sample: Boss's Orders and Counter Catcher
   for the gust search, Judge for the hand reset, Energy Search and Earthen Vessel for the energy
@@ -238,8 +289,9 @@ same cached parses and query embeddings. The checks were:
   Damp ("lose any Ability that requires the Pokémon using it to Knock Out itself") is 1st for "turn
   off their abilities". The owner's review is what judges every card past the top 3.
 - **The 200-card tag pool is now reached.** "shuffle both players hands and draw new ones" matches
-  `draw` or `hand-disruption` on more cards than `_TAG_MATCH_POOL_CAP` (200). Cards with both tags
-  rank first, so the cap only drops one-tag cards from the end. Still, the cap now does something,
+  `draw` or `hand-disruption` on more cards than `_TAG_MATCH_POOL_CAP` (200). The pool is ordered
+  by tag overlap before the cap, so cards with both tags come first and the cap only drops one-tag
+  cards from the end. Still, the cap now does something,
   where in trials it never did.
 
 ### Trial 2's searches
@@ -263,8 +315,9 @@ written by `scripts.tag_review` from this database, 3.1 MB.
   0.2.109.
 - **Checked on a local copy:** it renders with no console errors; marking a card updates the
   overall and per-filter progress; the "No tags" filter shows 795.
-- **Not checked:** saving a mark in the published artifact's database. The checking browser wasn't
-  signed in to claude.ai, so that is for the owner to try on first use.
+- **The database is live:** listing `marks` on the artifact answers, with no documents yet.
+- **Not checked:** saving a mark from the published page. The checking browser wasn't signed in to
+  claude.ai, so that is for the owner to try on first use.
 
 ## What's next
 
