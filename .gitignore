@@ -4,3 +4,6 @@ __pycache__/
 .env
 .pytest_cache/
 *.egg-info/
+
+# The owner-review page (scripts/tag_review.py), regenerated from the database
+tag-review.html

@@ -41,6 +41,15 @@ uv run python -m scripts.build_catalog --printings-file printings.txt   # whites
 
 The 72-card trial's printing ids are in `research/trial-72-printings.txt`. After a trial run, `uv run python -m scripts.trial_check` compares each sample printing's tags with the previous batch and runs the trial's 18 live searches, as typed and over all formats (results in `research/trial-run.md`).
 
+**Reviewing the tags.** Once the run is done, write the owner-review page from the database:
+
+```
+uv run python -m scripts.tag_review                       # writes tag-review.html (git-ignored)
+uv run python -m scripts.tag_review --out ../tag-review.html
+```
+
+It prints the counts the run write-up quotes (per status, per tag and "No tags", per review priority, `suggested_new_tag`) and writes one self-contained page listing every card entity: its printings, sets, image, the canonical card text the model was given, its tags or a "No tags" marker, rationale, suggestion, status and stamp. Likely problems come first (not done, then no tags despite effect text, then a suggested new tag). The page filters by tag, category, set, status, suggestion, priority and review state, searches name and card text, groups cards by tag, and shows each tag's definition from `TAG_DEFINITIONS`. Each card can be marked Correct / Wrong / Unsure with a note, and the marks exported as JSON or CSV. Published as a claude.ai artifact, it keeps marks in the artifact's database (declare `db`, `user` and `downloads` capabilities on it); opened as a local file, in the browser. Marks are keyed by card entity, so regenerating the page after a re-tag keeps them. A claude.ai artifact can't load remote images, so there each card links to its TCGdex image; opened locally, the thumbnails load in place.
+
 **After a version bump, concept search has a gap until the run finishes.** Submitting a tagging batch clears each re-tagged card's vector, and semantic search ranks only `completed` rows with a vector under the current `(TAXONOMY_VERSION, PROMPT_VERSION)` stamp. So after a bump, concept search returns nothing for re-tagged cards until the runner finishes: semantic-only queries come back empty, mixed queries rank by tags only, and plain filtering and browsing are unaffected. Most of that time is the tagging batch. Deploy order doesn't avoid it, because the app and the runner read the same version constants. The routine is: **bump the version, then run the runner straight away.** The runner prints this reminder whenever it submits a batch.
 
 ## Development
