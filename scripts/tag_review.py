@@ -10,7 +10,7 @@ counts. Run it after `scripts.build_catalog`, and again after any re-tag (issue 
 
 The page lists every card entity: its printings, image, the canonical card text the model was
 given, its tags (or a "No tags" marker), rationale, suggestion, status and stamp. It filters,
-groups by tag, shows each tag's v7 definition (from `TAG_DEFINITIONS`), and lets the owner mark
+groups by tag, shows each tag's definition in the current taxonomy (`TAG_DEFINITIONS`), and lets the owner mark
 each card Correct / Wrong / Unsure with a note, then export the marks as JSON or CSV. Marks are
 keyed by `review_id(dedupe_key)`, so they carry over to a regenerated page. Published as a
 claude.ai artifact, marks are kept in the artifact's database (`db` capability, collection
@@ -106,7 +106,7 @@ class Review:
             embedded=sum(entry.embedded for entry in self.entries),
             on_current_stamp=sum(entry.stamp == CURRENT_STAMP for entry in self.entries),
             per_status=_most_common(entry.status or NOT_TAGGED for entry in self.entries),
-            per_tag=_most_common_tags(tags),
+            per_tag=_sorted_counts(tags),
             suggested_new_tags=_most_common(
                 entry.suggested_new_tag for entry in self.entries if entry.suggested_new_tag
             ),
@@ -115,11 +115,11 @@ class Review:
 
 
 def _most_common(values: Iterable[str]) -> dict[str, int]:
-    """Counts, largest first, ties alphabetical."""
-    return _most_common_tags(Counter(values))
+    return _sorted_counts(Counter(values))
 
 
-def _most_common_tags(counts: Counter[str]) -> dict[str, int]:
+def _sorted_counts(counts: Counter[str]) -> dict[str, int]:
+    """Largest first, ties alphabetical."""
     return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
@@ -136,8 +136,14 @@ async def collect_review(session: AsyncSession) -> Review:
         _entry(list(entity), enrichments.get(key))
         for key, entity in groupby(printings, key=lambda card: card.dedupe_key)
     ]
-    entries.sort(key=lambda entry: (_PRIORITIES.index(entry.priority), entry.name.casefold(), entry.printing_id))
+    entries.sort(key=_review_order)
     return Review(entries=entries)
+
+
+def _review_order(entry: ReviewEntry) -> tuple[int, bool, str, str]:
+    """By priority; within "not done", `needs_repair` and `failed` first; then by name."""
+    failed = entry.status in (status.NEEDS_REPAIR, status.FAILED)
+    return (_PRIORITIES.index(entry.priority), not failed, entry.name.casefold(), entry.printing_id)
 
 
 def _entry(printings: list[Card], enrichment: CardEnrichment | None) -> ReviewEntry:

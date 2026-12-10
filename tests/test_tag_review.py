@@ -135,6 +135,7 @@ async def test_likely_problems_come_first(db_session: AsyncSession) -> None:
         "f needs repair": dict(attacks=with_effect),
         "g untagged": dict(attacks=with_effect),
         "h ability no tags": dict(attacks=vanilla, abilities=[{"name": "Lucky", "effect": "Draw a card."}]),
+        "0 old stamp": dict(attacks=with_effect),
     }
     for number, (key, fields) in enumerate(cards.items()):
         db_session.add(make_card(id=f"sv01-{number}", dedupe_key=key, name=key, **fields))
@@ -147,15 +148,18 @@ async def test_likely_problems_come_first(db_session: AsyncSession) -> None:
             make_enrichment(dedupe_key="e failed", tags=[], status="failed"),
             make_enrichment(dedupe_key="f needs repair", tags=["gust"], status="needs_repair"),
             make_enrichment(dedupe_key="h ability no tags", tags=[]),
+            make_enrichment(dedupe_key="0 old stamp", tags=["gust"], prompt_version="v13"),
         ]
     )
     await db_session.commit()
 
     review = await collect_review(db_session)
 
+    # Names sort within a priority, except that needs_repair and failed lead "not done".
     assert [(entry.name, entry.priority) for entry in review.entries] == [
         ("e failed", "not done"),
         ("f needs repair", "not done"),
+        ("0 old stamp", "not done"),
         ("g untagged", "not done"),
         ("d effect no tags", "no tags, has effect text"),
         ("h ability no tags", "no tags, has effect text"),

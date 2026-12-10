@@ -136,7 +136,8 @@ for (const e of E) e.hay = (e.name + "\n" + e.card_text).toLowerCase();
 
 // ---- marks: the artifact's db when published, else this browser's localStorage ----
 let marks = new Map(), db = null, writing = new Map(), pending = new Map();
-try { marks = new Map(Object.entries(JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}"))); } catch { /* no storage */ }
+// Only marks on card entities still on this page: a regenerated page can drop or re-key some.
+try { marks = new Map(Object.entries(JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}")).filter(([id]) => byId.has(id))); } catch { /* no storage */ }
 const storageLine = (text) => { $("storage").textContent = "Marks: " + text; };
 storageLine(window.claude ? "connecting to the artifact's storage…" : "kept in this browser (opened as a local file).");
 
@@ -170,6 +171,7 @@ if (window.claude && window.claude.use) {
   window.claude.use("db").then((found) => {
     if (!found) { storageLine("kept in this browser only (the artifact's storage isn't available here)."); return; }
     db = found;
+    let first = true;
     const timer = setTimeout(() => storageLine("the artifact's storage can't be reached yet; marks shown may be out of date."), 10000);
     db.collection("marks").onSnapshot((snap) => {
       if (!snap.metadata.fromCache) clearTimeout(timer);
@@ -181,7 +183,10 @@ if (window.claude && window.claude.use) {
       for (const [id, v] of pending) if (v) next.set(id, v); else next.delete(id);  // own unsent edits win
       marks = next;
       storageLine(snap.metadata.fromCache ? "saved in the artifact (syncing…)." : "saved in the artifact, for every visit.");
-      render();
+      // Rebuild the list once, for a review-state filter; after that only update in place, so a
+      // note being typed keeps its focus and open tag groups stay open.
+      if (first) render(); else refreshCounts();
+      first = false;
     }, (err) => { clearTimeout(timer); storageLine("the artifact's storage stopped answering (" + err.code + "); new marks may not be saved."); });
   });
 }
@@ -271,7 +276,7 @@ function tagsView(f) {
   $("list").innerHTML = groups.length ? groups.map(({t, cards}) => {
     const done = cards.filter((e) => marks.get(e.id)?.mark).length;
     return `<details class="group" data-group="${esc(t)}"${groups.length === 1 ? " open" : ""}>
-      <summary><b>${esc(t)}</b><span>${cards.length} card${cards.length === 1 ? "" : "s"}</span><span class="sub">${done} reviewed</span></summary>
+      <summary><b>${esc(t)}</b><span>${cards.length} card${cards.length === 1 ? "" : "s"}</span><span class="sub" data-done>${done} reviewed</span></summary>
       <p class="def">${esc(t === NO_TAGS ? "Card entities the model gave no tag." : DEF[t] || "Not in the current taxonomy.")}</p>
       <div data-body></div></details>`;
   }).join("") : `<p class="empty">No card entity matches these filters.</p>`;
@@ -294,6 +299,11 @@ function refreshCounts(hits) {
     [reviewed, "reviewed"], [per.get("wrong") || 0, "marked wrong"]].map(([n, t]) => `<div class="stat"><b>${n.toLocaleString()}</b><span>${t}</span></div>`).join("");
   const pct = (n) => (100 * n / Math.max(1, E.length)).toFixed(2) + "%";
   $("meter").innerHTML = `<i style="width:${pct(per.get("correct") || 0)};background:var(--green)"></i><i style="width:${pct(per.get("wrong") || 0)};background:var(--red)"></i><i style="width:${pct(per.get("unsure") || 0)};background:var(--amber)"></i>`;
+  for (const d of $("list").querySelectorAll("details.group")) {
+    const t = d.dataset.group, f = F();
+    const done = E.filter((e) => (t === NO_TAGS ? e.tags.length === 0 : e.tags.includes(t)) && matches(e, f, true) && marks.get(e.id)?.mark).length;
+    d.querySelector("[data-done]").textContent = `${done} reviewed`;
+  }
   for (const card of $("list").querySelectorAll(".card")) {
     const m = marks.get(card.dataset.id) || {mark: null, note: ""};
     for (const b of card.querySelectorAll("[data-m]")) b.setAttribute("aria-pressed", String(m.mark === b.dataset.m));
