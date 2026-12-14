@@ -3,7 +3,12 @@ from datetime import date
 import pytest
 
 from app.catalog.projection import CardProjection, project_card
-from tests.factories import make_tcgdex_basic_energy, make_tcgdex_special_energy, make_tcgdex_trainer
+from tests.factories import (
+    make_tcgdex_basic_energy,
+    make_tcgdex_pokemon,
+    make_tcgdex_special_energy,
+    make_tcgdex_trainer,
+)
 
 
 def _raw_pokemon(**overrides: object) -> dict:
@@ -191,3 +196,54 @@ def test_an_energy_outside_the_8_basic_types_is_not_basic(name: str) -> None:
 
 def test_a_non_energy_card_has_no_energy_type() -> None:
     assert _project(make_tcgdex_trainer()).energy_type is None
+
+
+# TCGdex writes some printings' text as HTML (30th Celebration, a few MEP promos): energy symbols
+# as `<span class="energy-symbol ...">Lightning</span>` and reminder text in `<em>`.
+_LUCARIO_CLEAN = {
+    "cost": ["Fighting", "Fighting", "Colorless"],
+    "name": "Aura Sphere",
+    "damage": 100,
+    "effect": "This attack also does 60 damage to 1 of your opponent's Benched Pokémon. "
+    "(Don't apply Weakness and Resistance for Benched Pokémon.)",
+}
+_LUCARIO_MARKUP = dict(
+    _LUCARIO_CLEAN,
+    effect="This attack also does 60 damage to 1 of your opponent's Benched Pokémon. "
+    "<em>(Don't apply Weakness and Resistance for Benched Pokémon.)</em>",
+)
+
+
+def test_html_markup_in_tcgdex_text_is_stripped_so_a_reprint_matches_its_clean_printing() -> None:
+    clean = _project(make_tcgdex_pokemon(id="mep-095", name="Lucario", attacks=[_LUCARIO_CLEAN]))
+    markup = _project(make_tcgdex_pokemon(id="30th-083", name="Lucario", attacks=[_LUCARIO_MARKUP]))
+
+    assert markup.attacks == clean.attacks
+    assert markup.canonical_card_text == clean.canonical_card_text
+    assert markup.dedupe_key == clean.dedupe_key
+
+
+def test_an_energy_symbol_span_keeps_its_word() -> None:
+    attack = {
+        "cost": ["Fire", "Colorless", "Colorless"],
+        "name": "Laser Flame",
+        "damage": "80+",
+        "effect": 'If this Pokémon has any <span class="energy-symbol Lightning" title="Lightning">Lightning</span> '
+        "Energy attached, this attack does 80 more damage.",
+    }
+    card = _project(make_tcgdex_pokemon(id="30th-014", name="Reshiram", attacks=[attack]))
+
+    assert card.attacks[0]["effect"] == (
+        "If this Pokémon has any Lightning Energy attached, this attack does 80 more damage."
+    )
+    assert "<" not in card.canonical_card_text
+
+
+def test_markup_is_stripped_from_abilities_and_trainer_effects_too() -> None:
+    ability = {"type": "Ability", "name": "Shield", "effect": "Prevent all damage <em>(after Weakness)</em>."}
+    pokemon = _project(make_tcgdex_pokemon(abilities=[ability]))
+    trainer = _project(make_tcgdex_trainer(effect="Heal 30 damage from 1 of your <em>Pokémon</em>."))
+
+    assert pokemon.abilities[0]["effect"] == "Prevent all damage (after Weakness)."
+    assert "<" not in pokemon.canonical_card_text
+    assert "<" not in trainer.canonical_card_text

@@ -319,6 +319,43 @@ written by `scripts.tag_review` from this database, 3.1 MB.
 - **Not checked:** saving a mark from the published page. The checking browser wasn't signed in to
   claude.ai, so that is for the owner to try on first use.
 
+## After the run: completeness check and the HTML markup fix (2026-12-14)
+
+**Every card is in.** For each of the 27 Included sets, the database holds exactly the printings
+TCGdex lists, and that equals TCGdex's own `cardCount.total`. Ingest filters nothing. Limitless
+TCG's card database agrees on the size of every Scarlet & Violet and Mega Evolution set. Its 30th
+Celebration count is 29 higher only because it includes the Classic Collection, CC1–CC30, which
+TCGdex files as the separate set `30th-c` and we exclude (issue #146). The two promo lists are
+longer on TCGdex than on Limitless (SVP 226 vs 217, MEP 119 vs 117). Each main set is numbered
+1 to N with no gaps. SVP adds a 500 (Terapagos & Friends). MEP skips 118 and 119, and has 120 plus
+"Museum". MEP 118 is a Mega Rayquaza ex that came out with Delta Reign.
+
+**TCGdex's own gap is card art.** Outside the promos, only Basic Energy has no art: all 24 `sve`
+and all 16 `mee` printings. In the promos, 28 card entities have art on no printing.
+
+**HTML in card text.** TCGdex writes 34 printings' text as HTML: 32 in 30th Celebration, plus
+MEP Enamorus (`mep-113`) and Kyogre (`mep-117`). It marks up energy symbols as
+`<span class="energy-symbol Lightning" …>Lightning</span>` and reminder text in `<em>`. The
+model read through the markup, and the owner's review marked all 29 affected card entities
+correct. But the tags showed up on the review page, and four reprints failed to merge with their
+clean MEP printings: Lucario, Articuno, Greninja ex and Zeraora.
+
+Projection now strips HTML tags from every string in a printing (`app/catalog/projection.py`).
+`raw_cards` keeps TCGdex's own values. The fix's run:
+
+- **No re-tagging.** The model's normalized descriptions, which the vectors embed, contain no
+  markup. So the 25 entities that don't merge kept their tags, rationale and vector, moved onto
+  the new key by hand (`../full-run-markup-rekey.sql`, after a backup to
+  `../ultraball-before-markup-fix.dump`). The runner, limited to the 38 printings
+  (`--printings-file`), re-ingested `mep` and `30th`, removed the 4 duplicate enrichment rows, and
+  found nothing to tag or embed. It cost nothing.
+- **Result:** 3,091 card entities, all completed on (v7, v14) with a vector. No markup is left in
+  `cards`. Each merged reprint keeps the tags of both halves, which were the same, and takes its
+  art from the 30th printing.
+- **The review page** was regenerated and republished. Its card ids are a hash of the entity key,
+  so the 25 re-keyed cards got new ids. Their marks were copied to the new ids, and the old ones
+  were left in place. Every one of the page's 3,091 cards has a mark.
+
 ## What's next
 
 - **The owner's review** of every card, through the page, and the prompt-fix ticket its exported

@@ -1,3 +1,4 @@
+import re
 from collections.abc import Collection, Set
 from dataclasses import dataclass
 from datetime import date
@@ -51,6 +52,7 @@ def project_card(
     official_abbreviation: str | None = None,
     set_name: str = "",
 ) -> CardProjection:
+    raw = _without_markup(raw)
     attacks = raw.get("attacks") or []
     identity = build_card_identity(raw)
     energy_type = derive_energy_type(category=raw["category"], name=raw["name"], effect=raw.get("effect"))
@@ -92,6 +94,23 @@ def project_card(
         ),
         release_date=release_date,
     )
+
+
+# TCGdex writes some printings' text as HTML (issue #168): energy symbols as
+# `<span class="energy-symbol Fire" ...>Fire</span>` and reminder text in `<em>`. The tags go;
+# the words inside stay, so the printing matches its clean reprints.
+_HTML_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
+
+
+def _without_markup(value):
+    """`value` with HTML tags removed from every string in it, at any depth."""
+    if isinstance(value, str):
+        return _HTML_TAG.sub("", value)
+    if isinstance(value, list):
+        return [_without_markup(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _without_markup(item) for key, item in value.items()}
+    return value
 
 
 def _is_textless(*, category: str, has_rules_text: bool) -> bool:
