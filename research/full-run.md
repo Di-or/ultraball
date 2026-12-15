@@ -403,8 +403,19 @@ The two `condition-heal` examples, Ancient Booster Energy Capsule and Therapeuti
 (`30th-046`) instead: the catalog's only card whose one tag is `condition-heal`, though a trial 5
 card. Every prompt example's stored tags now match the glossary.
 
-**Not done here.** The v8 prompts haven't been run on the model, so it's untested whether the
-model follows the new rules on new cards such as `me06`. Trials 4 and 5 stay v7 records. The
+**Live check of the v15 prompt.** The 175 corrected card entities (the 163 noted plus the 12
+follow-ups) were tagged again by the model on (v8, v15). The answers went to
+[`review-v8-live-check-raw.json`](review-v8-live-check-raw.json), and the stored tags weren't
+touched. Batch `msgbatch_01JaD71aQJmMhviHmHegZehS`: all 175 answered, and **all 175 match the
+owner's reviewed tags exactly**, every edit included (68 `damage-boost` removals, 39
+`counter-placement`, 25 `ignore-effects`, 16 `increase-hp` and the rest). These are the cards the
+definitions were rewritten from, so this shows the prompt states the owner's rules clearly. It
+doesn't show how they carry to cards the model hasn't seen. Four cards whose `energy-removal` was
+removed for discarding or shuffling away the opponent's whole Pokémon got a `suggested_new_tag`
+for it instead (Sylveon ex, Team Rocket's Moltres ex, Exploud, Shiftry), so that effect may
+deserve a tag of its own.
+
+**Not done here.** It's untested how the model follows the new rules on new cards such as `me06`. Trials 4 and 5 stay v7 records. The
 parse eval hasn't been re-run on v8 (`PARSE_VERSION` v18).
 
 ## What's next
