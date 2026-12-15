@@ -50,6 +50,10 @@ _Avoid_: set allow-list, supported sets.
 Sets left out of the catalog for good because they are legal in no format (My First Battle, the 30th Celebration Classic Collection). Never ingested, even if listed among the **Included sets**; any of their printings already stored are removed on the next build, along with the enrichment of card entities left with no printings.
 _Avoid_: blocked sets, deny-list.
 
+**Excluded printings**:
+Single printings left out of the catalog for good because they aren't playable cards (Pikachu at the Museum, whose attack searches your real-life collection). Like the **Excluded sets**: never ingested, removed on the next build if already stored, along with the enrichment of card entities left with no printings.
+_Avoid_: blocked cards.
+
 **`sub_category`**:
 The `{ex, mega, ace-spec}` array derived at ingest from a printing's name and rarity. Encodes **mega ⊂ ex in the data itself** — a Mega card carries `["ex", "mega"]` — so the gate filters it with plain array overlap (§ Candidate pool) and never needs special-case logic to make "ex" also match Mega cards.
 _Avoid_: subtype, card tier.
