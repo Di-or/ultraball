@@ -1,0 +1,496 @@
+{
+"sv06-136": [
+"+acceleration"
+],
+"sv07-049": [
+"+counter-placement"
+],
+"me02-057": [
+"-damage-boost"
+],
+"me01-112": [
+"-damage-boost"
+],
+"sv04-091": [
+"+counter-placement"
+],
+"sv08-096": [
+"+counter-placement",
+"+healing"
+],
+"me04-061": [
+"+gust"
+],
+"sv08-180": [
+"+increase-hp"
+],
+"sv03-176": [
+"-damage-boost"
+],
+"sv02-107": [
+"-damage-boost"
+],
+"sv10.5w-039": [
+"-damage-boost"
+],
+"sv02-143": [
+"+counter-placement"
+],
+"sv04.5-065": [
+"-damage-boost"
+],
+"sv10.5w-030": [
+"+ignore-effects"
+],
+"me02.5-077": [
+"-damage-boost"
+],
+"me03-045": [
+"+increase-hp"
+],
+"sv08.5-058": [
+"+ignore-effects"
+],
+"me05-031": [
+"+counter-placement"
+],
+"sv05-099": [
+"+counter-placement"
+],
+"sv06.5-023": [
+"-damage-boost"
+],
+"sv05-140": [
+"+increase-hp"
+],
+"sv02-042": [
+"-damage-boost"
+],
+"me02.5-126": [
+"+stall"
+],
+"sv07-063": [
+"-damage-boost"
+],
+"sv03-036": [
+"-damage-boost"
+],
+"me03-021": [
+"+ignore-effects"
+],
+"me02.5-017": [
+"-damage-boost"
+],
+"sv02-138": [
+"-damage-boost"
+],
+"sv05-139": [
+"+counter-placement"
+],
+"me02.5-040": [
+"+ability-lock"
+],
+"sv03.5-107": [
+"+counter-placement"
+],
+"sv05-021": [
+"+increase-hp"
+],
+"sv03-065": [
+"+gust"
+],
+"sv10-105": [
+"+gust"
+],
+"sv01-193": [
+"+counter-placement"
+],
+"sv04-101": [
+"-damage-boost"
+],
+"me01-087": [
+"+counter-placement"
+],
+"sv01-005": [
+"+counter-placement"
+],
+"sv03-112": [
+"+counter-placement"
+],
+"sv09-017": [
+"-damage-boost"
+],
+"sv01-092": [
+"-damage-boost"
+],
+"sv04-134": [
+"+ignore-effects"
+],
+"sv03.5-056": [
+"-damage-boost"
+],
+"sv04.5-133": [
+"-damage-boost"
+],
+"sv03-149": [
+"-damage-boost"
+],
+"me02.5-146": [
+"+gust"
+],
+"sv03.5-141": [
+"-damage-boost"
+],
+"me05-032": [
+"-energy-removal"
+],
+"sv03-100": [
+"-damage-boost"
+],
+"sv07-041": [
+"-damage-boost"
+],
+"sv04-019": [
+"+counter-placement"
+],
+"me03-017": [
+"-damage-boost"
+],
+"sv08-103": [
+"+ignore-effects"
+],
+"me02-102": [
+"-damage-boost"
+],
+"30th-002": [
+"+increase-hp"
+],
+"me02.5-163": [
+"-damage-boost"
+],
+"sv03-053": [
+"-damage-boost"
+],
+"sv10.5w-071": [
+"+ignore-effects",
+"-damage-boost"
+],
+"me02-031": [
+"-damage-boost"
+],
+"sv08-126": [
+"-damage-boost"
+],
+"me02.5-071": [
+"-damage-boost"
+],
+"me04-075": [
+"+increase-hp"
+],
+"svp-012": [
+"-damage-boost"
+],
+"me02.5-155": [
+"+ignore-effects"
+],
+"sv05-156": [
+"+recoil"
+],
+"sv08.5-041": [
+"-energy-removal"
+],
+"sv02-094": [
+"+stall"
+],
+"sv02-102": [
+"-damage-boost"
+],
+"sv04-008": [
+"-damage-boost"
+],
+"sv04-155": [
+"+damage-scaling",
+"+counter-placement"
+],
+"sv10-012": [
+"+ignore-effects"
+],
+"me02.5-128": [
+"-damage-boost"
+],
+"sv02-126": [
+"+counter-placement"
+],
+"sv10-031": [
+"-energy-removal"
+],
+"sv07-003": [
+"+ignore-effects"
+],
+"sv04.5-062": [
+"-damage-boost"
+],
+"sv08.5-178": [
+"+ignore-effects"
+],
+"svp-003": [
+"-damage-boost"
+],
+"sv05-152": [
+"+increase-hp"
+],
+"me02.5-056": [
+"-damage-boost"
+],
+"sv10-162": [
+"+increase-hp"
+],
+"mep-008": [
+"+ability-lock"
+],
+"sv09-099": [
+"+stall"
+],
+"sv02-014": [
+"+gust"
+],
+"sv08-151": [
+"+counter-placement"
+],
+"sv03.5-061": [
+"-damage-boost"
+],
+"sv04-137": [
+"+ignore-effects"
+],
+"sv06-091": [
+"+stall"
+],
+"sv01-111": [
+"+stall"
+],
+"sv04.5-053": [
+"+ignore-effects"
+],
+"sv10.5w-003": [
+"-damage-boost"
+],
+"sv05-094": [
+"-damage-boost"
+],
+"sv08.5-158": [
+"+ignore-effects"
+],
+"30th-117": [
+"-damage-boost"
+],
+"sv04.5-222": [
+"+increase-hp"
+],
+"sv10.5b-049": [
+"+increase-hp"
+],
+"me02-092": [
+"+counter-placement"
+],
+"sv05-119": [
+"+ignore-effects"
+],
+"mep-007": [
+"+ability-lock"
+],
+"me01-127": [
+"+counter-placement"
+],
+"sv10-099": [
+"-damage-boost"
+],
+"sv10-002": [
+"+gust"
+],
+"me02-024": [
+"-damage-boost"
+],
+"sv08-130": [
+"-damage-reduction"
+],
+"sv04-150": [
+"-energy-removal",
+"-prize-manipulation"
+],
+"me02-084": [
+"+ignore-effects"
+],
+"sv05-005": [
+"-energy-removal"
+],
+"sv02-161": [
+"-damage-boost"
+],
+"sv07-110": [
+"+counter-placement",
+"+damage-scaling"
+],
+"sv04-166": [
+"+increase-hp"
+],
+"sv07-045": [
+"+ignore-effects"
+],
+"sv09-011": [
+"-damage-boost"
+],
+"sv02-117": [
+"+counter-placement"
+],
+"sv01-012": [
+"-damage-boost"
+],
+"sv08-142": [
+"+ignore-effects"
+],
+"sv03-048": [
+"-damage-boost"
+],
+"sv07-020": [
+"-damage-boost"
+],
+"sv08.5-059": [
+"+ignore-effects"
+],
+"sv03-159": [
+"-damage-boost"
+],
+"sv08-149": [
+"-damage-boost"
+],
+"me02.5-036": [
+"-damage-boost"
+],
+"sv02-240": [
+"+ignore-effects"
+],
+"sv03-120": [
+"-damage-boost"
+],
+"sv02-164": [
+"+gust"
+],
+"sv09-037": [
+"+increase-hp"
+],
+"sv10.5b-078": [
+"-damage-boost"
+],
+"sv10-146": [
+"+counter-placement"
+],
+"sv05-065": [
+"-damage-boost"
+],
+"svp-178": [
+"+gust"
+],
+"sv06-031": [
+"-damage-boost"
+],
+"sv08-138": [
+"-damage-boost"
+],
+"me03-059": [
+"+stall"
+],
+"me02.5-135": [
+"+counter-placement"
+],
+"sv07-175": [
+"+increase-hp"
+],
+"sv04-092": [
+"+counter-placement"
+],
+"me05-073": [
+"+counter-placement"
+],
+"me03-086": [
+"+increase-hp"
+],
+"sv09-121": [
+"+ignore-effects"
+],
+"sv10-119": [
+"+counter-placement"
+],
+"30th-102": [
+"+ignore-effects"
+],
+"30th-022": [
+"+counter-placement"
+],
+"sv04.5-118": [
+"+ignore-effects"
+],
+"mep-051": [
+"-damage-boost"
+],
+"me05-024": [
+"+ignore-effects"
+],
+"sv07-134": [
+"+counter-placement"
+],
+"sv08-030": [
+"-damage-boost"
+],
+"sv10.5w-074": [
+"-damage-boost"
+],
+"sv03.5-150": [
+"+counter-placement"
+],
+"sv09-159": [
+"+counter-placement"
+],
+"sv03-111": [
+"-damage-boost"
+],
+"sv08.5-050": [
+"-damage-boost"
+],
+"sv03-078": [
+"+ignore-effects"
+],
+"sv08-049": [
+"+counter-placement"
+],
+"sv08-157": [
+"-damage-boost"
+],
+"sv08-066": [
+"-damage-boost"
+],
+"me02-030": [
+"-damage-boost"
+],
+"sv06-017": [
+"-damage-boost"
+],
+"sv04.5-033": [
+"+counter-placement"
+],
+"sv04.5-166": [
+"+ignore-effects"
+],
+"me02.5-068": [
+"+counter-placement"
+],
+"30th-047": [
+"-damage-boost"
+],
+"sv03.5-062": [
+"-damage-boost"
+],
+"sv10-160": [
+"+gust"
+]
+}

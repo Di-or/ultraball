@@ -1,4 +1,4 @@
-from app.catalog.included_sets import EXCLUDED_SETS, INCLUDED_SETS
+from app.catalog.included_sets import EXCLUDED_PRINTINGS, EXCLUDED_SETS, INCLUDED_SETS
 
 
 def test_included_sets_are_the_scarlet_violet_and_mega_evolution_sets_without_delta_reign_or_excluded_sets() -> None:
@@ -17,3 +17,8 @@ def test_my_first_battle_and_the_30th_classic_collection_are_excluded() -> None:
     # Legal in no format (issue #146).
     assert sorted(EXCLUDED_SETS) == ["30th-c", "mfb"]
     assert not set(EXCLUDED_SETS) & set(INCLUDED_SETS)
+
+
+def test_pikachu_at_the_museum_is_excluded() -> None:
+    # Not a playable card: its second attack searches your real-life collection.
+    assert EXCLUDED_PRINTINGS == ("mep-Museum",)

@@ -45,3 +45,9 @@ EXCLUDED_SETS: tuple[str, ...] = (
     "mfb",  # My First Battle starter decks
     "30th-c",  # 30th Celebration Classic Collection
 )
+# Single printings left out of the catalog for good, because they aren't playable cards. The
+# runner never ingests them, and removes any already in a database, along with the enrichment of
+# card entities left with no printings.
+EXCLUDED_PRINTINGS: tuple[str, ...] = (
+    "mep-Museum",  # Pikachu at the Museum: its attack searches your real-life card collection
+)

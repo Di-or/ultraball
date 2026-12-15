@@ -356,6 +356,53 @@ Projection now strips HTML tags from every string in a printing (`app/catalog/pr
   so the 25 re-keyed cards got new ids. Their marks were copied to the new ids, and the old ones
   were left in place. Every one of the page's 3,091 cards has a mark.
 
+## The owner's review applied: taxonomy v8 (2026-12-14)
+
+The owner reviewed all 3,091 card entities on the review page. They marked 163 *unsure* or
+*wrong*, each with a note naming a tag to add or remove, and asked for Pikachu at the Museum
+(`mep-Museum`) to be removed, since it isn't a playable card. Those notes became taxonomy v8
+([`tag-taxonomy-v8.md`](tag-taxonomy-v8.md)): two new tags, `ignore-effects` and `increase-hp`,
+and the definitions the notes redrew. The biggest changes: retaliation counters are
+`counter-placement` again, and a coin-flip bonus isn't `damage-boost`.
+
+**No model call.** Since the owner had checked every card, the notes were applied to the stored
+tags directly ([`review-v8-edits.json`](review-v8-edits.json), printing id to `+tag`/`-tag`):
+
+| Edit | Cards |
+|---|---|
+| remove `damage-boost` | 67 |
+| add `counter-placement` | 32 (Deluxe Bomb already had it) |
+| add `ignore-effects` | 25 |
+| add `increase-hp` | 14 |
+| add `gust` | 9 |
+| add `stall` | 6 |
+| remove `energy-removal` | 5 |
+| add `ability-lock` | 3 |
+| add `damage-scaling` | 2 |
+| add `acceleration`, `healing`, `recoil`; remove `damage-reduction`, `prize-manipulation` | 1 each |
+
+Every card entity was then re-stamped from (v7, v14) to (v8, v15), so a later run finds nothing
+due. Tags aren't embedded, so every vector stays. Pikachu at the Museum is now an Excluded
+printing (`EXCLUDED_PRINTINGS`): the runner never ingests it and removes it if present. That
+leaves **3,090 card entities**. The database was dumped first, to
+`../ultraball-before-review-v8.dump`.
+
+**Cards the notes didn't reach.** A text search for the new rules found 12 unmarked cards that
+seem to fit them. They are left as they were, for the owner to decide:
+
+- retaliation counters without `counter-placement`: Cacturne (`sv01-006`, also a prompt
+  example), Chesnaught (`me04-007`, also per Grass Energy), Maractus (`sv09-008`), Tremendous
+  Bomb (`me05-082`), Vengeful Punch (`sv03-197`)
+- extra Poison counters: Crobat (`sv06.5-029`), Mega Dragalge ex (`me04-065`)
+- coin-flip `damage-boost`: Flittle (`sv04-079`)
+- +HP: Okidogi (`sv06-111`), Orthworm (`sv02-151`)
+- opponent switches out their Active: Butterfree (`sv03.5-012`)
+- coin flip to attack: Hippopotas (`me03-039`)
+
+**Not done here.** The v8 prompts haven't been run on the model, so it's untested whether the
+model follows the new rules on new cards such as `me06`. Trials 4 and 5 stay v7 records. The
+parse eval hasn't been re-run on v8 (`PARSE_VERSION` v18).
+
 ## What's next
 
 - **The owner's review** of every card, through the page, and the prompt-fix ticket its exported

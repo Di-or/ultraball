@@ -1,23 +1,22 @@
 from dataclasses import dataclass
 
-# The v7 functional-tag taxonomy — 36 effects-only tags across 7 documentation-only
-# families (v6 with "any card" search and recovery split off into tags of their own,
-# evolving from the deck no longer `pokemon-search`, and `hand-disruption` no longer covering a
-# reveal alone). Flat enum in code (Q4): the enricher and the query rewriter share this exact
+# The v8 functional-tag taxonomy — 38 effects-only tags across 7 documentation-only
+# families (v7 plus `ignore-effects` and `increase-hp`, with the definitions the owner's review
+# of the full catalog redrew: research/tag-taxonomy-v8.md). Flat enum in code (Q4): the enricher and the query rewriter share this exact
 # vocabulary. See CONTEXT.md: Functional tag.
-TAXONOMY_VERSION = "v7"
+TAXONOMY_VERSION = "v8"
 
 # Bumping the prompt independently of the taxonomy (a wording fix, a confusion-pair
 # clarification) still forces a re-pass without needing a taxonomy version bump.
-PROMPT_VERSION = "v14"
+PROMPT_VERSION = "v15"
 
 
 @dataclass(frozen=True)
 class TagExample:
     """A real card that carries a tag, cited by its TCGdex id (set id + number).
 
-    `also` names the other tags the card carries; only examples in `BENCH_DAMAGE_TAGS` and the one
-    `any-card-recovery` example have any.
+    `also` names the other tags the card carries; only examples in `BENCH_DAMAGE_TAGS`, the one
+    `any-card-recovery` example and the `retaliation` examples have any.
     """
 
     name: str
@@ -25,7 +24,7 @@ class TagExample:
     also: tuple[str, ...] = ()
 
 
-# One-line definitions, word for word from research/tag-taxonomy-v7.md (a test holds
+# One-line definitions, word for word from research/tag-taxonomy-v8.md (a test holds
 # the two together). The parse prompt renders from this, and the enrichment prompt
 # (#77) is to render from it too, so the enrichment pass and the parser draw the same
 # line between neighbouring tags. Changing a definition or example changes both
@@ -76,7 +75,10 @@ TAG_DEFINITIONS: dict[str, str] = {
     # Energy
     "acceleration": "Attach Energy beyond your one normal manual attachment per turn.",
     "energy-movement": "Move Energy from one Pokémon to another, on either player's side.",
-    "energy-removal": "The *opponent's* Pokémon loses Energy: discard it, or move it off.",
+    "energy-removal": (
+        "The *opponent's* Pokémon loses Energy: discard it, or move it off. Discarding or shuffling "
+        "away a whole Pokémon with all its attached cards isn't energy removal."
+    ),
     # Offense — damage shaping
     "bench-reach": (
         "An attack or Ability can deal damage to, or put damage counters on, "
@@ -89,23 +91,30 @@ TAG_DEFINITIONS: dict[str, str] = {
         "target several times counts too, even if every hit lands on one."
     ),
     "damage-scaling": (
-        "Attack damage grows with a game-state count — Energy attached, damage counters, cards discarded. "
+        "Attack damage, or the damage counters an effect puts on the opponent's Pokémon, grows with "
+        "a game-state count — Energy attached, damage counters, cards discarded, Pokémon in play. "
         "Coin flips aren't a game-state count."
     ),
     "damage-boost": (
         "Make attacks do a fixed amount more damage — from a Tool, Ability, Stadium, Item, Supporter "
         "or Energy, or an attack's own conditional bonus (\"does 100 more damage if…\"). "
-        "A per-count increase is `damage-scaling`."
+        "A per-count increase is `damage-scaling`. A bonus that depends on a coin flip isn't a "
+        "damage boost, and neither is changing how Weakness applies."
     ),
     "recoil": (
-        "An attack or Ability does damage to, puts damage counters on (even as a cost), or Knocks Out "
-        "*your own* Pokémon. Moving damage counters already on your Pokémon doesn't count."
+        "An attack, Ability or Stadium does damage to, puts damage counters on (even as a cost), or "
+        "Knocks Out *your own* Pokémon; an effect that hits both players' Pokémon counts. Moving "
+        "damage counters already on your Pokémon doesn't count."
     ),
     "counter-placement": (
         "Put damage counters directly on the opponent's Pokémon rather than dealing damage, "
         "so Weakness, Resistance and damage-reduction don't apply. "
-        "Counters put on the Attacking Pokémon because your Pokémon was hit are `retaliation` only, "
-        "not `counter-placement`."
+        "Counters put on the Attacking Pokémon because your Pokémon was hit count too, and so do "
+        "extra counters a Special Condition puts on (Poisoned putting 2 counters instead of 1)."
+    ),
+    "ignore-effects": (
+        "An attack's damage isn't affected by any effects on the opponent's Pokémon it hits, so it "
+        "goes through their damage reduction and damage prevention."
     ),
     # Disruption — control
     "hand-disruption": (
@@ -114,12 +123,15 @@ TAG_DEFINITIONS: dict[str, str] = {
         "counts too. Only making them reveal it, with no cards taken from it, isn't hand disruption."
     ),
     "mill": "Make the opponent discard cards from their deck (deck-out pressure).",
-    "ability-lock": "Turn off the opponent's Abilities.",
+    "ability-lock": "Turn off the opponent's Abilities, all of them or only some kinds.",
     "item-lock": "Prevent the opponent from playing Item cards.",
     "special-condition": "Inflict Asleep, Burned, Confused, Paralyzed, or Poisoned.",
     "movement-lock": "Prevent the opponent from retreating or switching.",
     # Tempo & positioning
-    "gust": "Force the opponent to switch — drag a Benched Pokémon into the Active spot.",
+    "gust": (
+        "Force the opponent to switch their Active Pokémon — you drag a Benched Pokémon into the "
+        "Active spot, or they choose the new one."
+    ),
     "switch": (
         "Switch your Active Pokémon with one of your Benched Pokémon. "
         "Not retreating, so it works even when retreat is blocked."
@@ -130,9 +142,12 @@ TAG_DEFINITIONS: dict[str, str] = {
         "straight from your deck."
     ),
     # Defense & survivability
-    "healing": "Remove damage counters from your Pokémon.",
+    "healing": "Remove damage counters from your Pokémon, including moving them onto the opponent's Pokémon.",
     "condition-heal": "Remove Special Conditions from your Pokémon.",
-    "damage-reduction": "Reduce the damage your Pokémon take from the opponent's attacks.",
+    "damage-reduction": (
+        "Reduce the damage your Pokémon take from the opponent's attacks. Removing your Pokémon's "
+        "Weakness isn't damage reduction."
+    ),
     "damage-prevention": (
         "Prevent the damage the opponent's attacks do to your Pokémon, under a condition "
         "(a Benched Pokémon, next turn). Surviving a hit that would Knock Out your Pokémon "
@@ -142,18 +157,21 @@ TAG_DEFINITIONS: dict[str, str] = {
         "Prevent the effects of the opponent's attacks or Abilities on your Pokémon, "
         "including damage counters they place."
     ),
+    "increase-hp": "Give Pokémon more HP — your own, or every Pokémon in play.",
     "retaliation": (
         "When your Pokémon is hit by an attack, punish the Attacking Pokémon — damage, "
-        "damage counters, a Knock Out, or another effect such as a Special Condition or losing Energy, "
+        "damage counters (also `counter-placement`), a Knock Out, or another effect such as a Special Condition or losing Energy, "
         "which carries its own tag too."
     ),
     # Prize & win condition
     "prize-manipulation": (
-        "Change how Prizes are taken — extra Prizes on KO, or denying the opponent Prizes."
+        "Change how Prizes are taken — extra Prizes on KO, or denying the opponent Prizes. "
+        "Discarding the opponent's Pokémon instead of Knocking it Out isn't prize manipulation."
     ),
     "stall": (
         "Stop the opponent from attacking or taking their turn — the Defending Pokémon can't "
-        "attack, they skip a turn."
+        "attack, can't use a chosen attack, or must flip a coin for its attack to happen; they skip "
+        "a turn."
     ),
 }
 
@@ -174,7 +192,7 @@ class TwoTagRule:
 
 
 # Effects whose definitions overlap, so a card (or query) with one carries both tags. The one
-# list both prompts render, word for word from the v7 doc's "Effects that carry two tags" table
+# list both prompts render, word for word from the v8 doc's "Effects that carry two tags" table
 # (a test holds the two together); changing it changes both prompts, as for TAG_DEFINITIONS.
 TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
     TwoTagRule("Both players switch their Active Pokémon", ("gust", "switch")),
@@ -196,6 +214,10 @@ TWO_TAG_RULES: tuple[TwoTagRule, ...] = (
     TwoTagRule(
         "All damage from and effects of attacks are prevented",
         ("damage-prevention", "effect-prevention"),
+    ),
+    TwoTagRule(
+        "Damage counters are put on the Attacking Pokémon because your Pokémon was hit",
+        ("counter-placement", "retaliation"),
     ),
 )
 
@@ -237,6 +259,7 @@ TAG_EXAMPLES: dict[str, tuple[TagExample, ...]] = {
         TagExample("Drifblim", "sv01-090", also=("bench-reach", "multi-target")),
         TagExample("Iron Valiant ex", "sv04-089", also=("bench-reach",)),
     ),
+    "ignore-effects": (TagExample("Staryu", "sv04.5-118"), TagExample("N's Zekrom", "me02.5-155")),
     "hand-disruption": (TagExample("Grabber", "sv03.5-162"), TagExample("Krokorok", "sv10.5b-058")),
     "mill": (TagExample("Zweilous", "sv08-118"),),
     "ability-lock": (TagExample("Klefki", "sv01-096"),),
@@ -261,7 +284,12 @@ TAG_EXAMPLES: dict[str, tuple[TagExample, ...]] = {
     ),
     "damage-prevention": (TagExample("Shaymin", "sv10-010"), TagExample("Glimmet", "sv03-121")),
     "effect-prevention": (TagExample("Mist Energy", "sv05-161"), TagExample("Kakuna", "sv03.5-014")),
-    "retaliation": (TagExample("Rocky Helmet", "sv01-193"), TagExample("Cacturne", "sv01-006")),
+    "increase-hp": (TagExample("Hero's Cape", "sv05-152"), TagExample("Bravery Charm", "sv07-175")),
+    # Since v8, counters put on the Attacking Pokémon are `counter-placement` too, so these name it.
+    "retaliation": (
+        TagExample("Rocky Helmet", "sv01-193", also=("counter-placement",)),
+        TagExample("Cacturne", "sv01-006", also=("counter-placement",)),
+    ),
     "prize-manipulation": (
         TagExample("Iron Hands ex", "sv04-070"),
         TagExample("Legacy Energy", "sv06-167"),

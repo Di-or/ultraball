@@ -53,7 +53,7 @@ def _doc_example(example: TagExample) -> str:
 
 def test_functional_tags_are_derived_from_the_definitions() -> None:
     assert FUNCTIONAL_TAGS == set(TAG_DEFINITIONS)
-    assert len(FUNCTIONAL_TAGS) == 36
+    assert len(FUNCTIONAL_TAGS) == 38
 
 
 def test_v6_splits_search_and_recovery_by_card_kind_and_renames_counter_damage() -> None:
@@ -118,9 +118,24 @@ def test_taking_any_cards_from_the_top_of_the_deck_into_hand_is_draw_too() -> No
     assert "of any card type" in rules[("any-card-search", "draw")]
 
 
-def test_counters_on_the_attacker_when_hit_are_retaliation_only() -> None:
-    # Trial 5: Spiky Energy got `counter-placement` with `retaliation`; Iron Jugulis and Lycanroc ex didn't.
-    assert "are `retaliation` only, not `counter-placement`" in TAG_DEFINITIONS["counter-placement"]
+def test_counters_on_the_attacker_when_hit_are_retaliation_and_counter_placement() -> None:
+    # v8 reverses trial 5's "retaliation only": the owner's review added `counter-placement` back
+    # to Rocky Helmet, Iron Jugulis, Lycanroc ex and the rest.
+    assert "`retaliation` only" not in TAG_DEFINITIONS["counter-placement"]
+    assert "because your Pokémon was hit count too" in TAG_DEFINITIONS["counter-placement"]
+    assert ("counter-placement", "retaliation") in {rule.tags for rule in TWO_TAG_RULES}
+
+
+def test_v8_rules_from_the_owners_review() -> None:
+    assert "coin flip isn't a damage boost" in TAG_DEFINITIONS["damage-boost"]
+    assert "extra counters a Special Condition puts on" in TAG_DEFINITIONS["counter-placement"]
+    assert "or they choose the new one" in TAG_DEFINITIONS["gust"]
+    assert "can't use a chosen attack, or must flip a coin" in TAG_DEFINITIONS["stall"]
+    assert "isn't energy removal" in TAG_DEFINITIONS["energy-removal"]
+    assert "Weakness isn't damage reduction" in TAG_DEFINITIONS["damage-reduction"]
+    assert "the damage counters an effect puts on" in TAG_DEFINITIONS["damage-scaling"]
+    assert "effects on the opponent's Pokémon it hits" in TAG_DEFINITIONS["ignore-effects"]
+    assert "more HP" in TAG_DEFINITIONS["increase-hp"]
 
 
 def test_only_revealing_the_opponents_hand_is_not_hand_disruption() -> None:
@@ -153,7 +168,12 @@ def test_no_card_is_the_example_for_two_tags() -> None:
 
 # Every card in the catalog that takes any card back from the discard pile (Stoutland, and the
 # trial card Oinkologne) also does something else, so this tag's one example names its other tag.
-_EXAMPLES_WITH_ANOTHER_TAG = {("any-card-recovery", "Stoutland"): ("damage-boost",)}
+_EXAMPLES_WITH_ANOTHER_TAG = {
+    ("any-card-recovery", "Stoutland"): ("damage-boost",),
+    # v8: counters put on the Attacking Pokémon are `counter-placement` too.
+    ("retaliation", "Rocky Helmet"): ("counter-placement",),
+    ("retaliation", "Cacturne"): ("counter-placement",),
+}
 
 
 def test_only_the_bench_damage_family_examples_carry_other_tags() -> None:
