@@ -388,16 +388,19 @@ leaves **3,090 card entities**. The database was dumped first, to
 `../ultraball-before-review-v8.dump`.
 
 **Cards the notes didn't reach.** A text search for the new rules found 12 unmarked cards that
-seem to fit them. They are left as they were, for the owner to decide:
+fit them. The owner agreed, and they got the same edits (also in `review-v8-edits.json`):
 
-- retaliation counters without `counter-placement`: Cacturne (`sv01-006`, also a prompt
-  example), Chesnaught (`me04-007`, also per Grass Energy), Maractus (`sv09-008`), Tremendous
-  Bomb (`me05-082`), Vengeful Punch (`sv03-197`)
-- extra Poison counters: Crobat (`sv06.5-029`), Mega Dragalge ex (`me04-065`)
-- coin-flip `damage-boost`: Flittle (`sv04-079`)
-- +HP: Okidogi (`sv06-111`), Orthworm (`sv02-151`)
-- opponent switches out their Active: Butterfree (`sv03.5-012`)
-- coin flip to attack: Hippopotas (`me03-039`)
+- `counter-placement` for retaliation counters: Cacturne (`sv01-006`), Chesnaught (`me04-007`,
+  plus `damage-scaling`: counters per Grass Energy), Maractus (`sv09-008`/`sv09-160`, Exploding
+  Needles), Tremendous Bomb (`me05-082`), Vengeful Punch (`sv03-197`)
+- `counter-placement` for extra Poison counters: Crobat (`sv06.5-029`), Mega Dragalge ex (`me04-065`)
+- no `damage-boost` for a coin-flip bonus: Flittle (`sv04-079`)
+- `increase-hp`: Okidogi (`sv06-111`), Orthworm (`sv02-151`)
+- `gust`: Butterfree (`sv03.5-012`); `stall`: Hippopotas (`me03-039`)
+
+With these, every prompt example's stored tags match the glossary except the two
+`condition-heal` examples. Ancient Booster Energy Capsule and Therapeutic Energy carry
+`effect-prevention` too (and the Capsule now `increase-hp`), which was already the case under v7.
 
 **Not done here.** The v8 prompts haven't been run on the model, so it's untested whether the
 model follows the new rules on new cards such as `me06`. Trials 4 and 5 stay v7 records. The

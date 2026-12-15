@@ -492,5 +492,42 @@
 ],
 "sv10-160": [
 "+gust"
+],
+"sv01-006": [
+"+counter-placement"
+],
+"me04-007": [
+"+counter-placement",
+"+damage-scaling"
+],
+"sv09-008": [
+"+counter-placement"
+],
+"me05-082": [
+"+counter-placement"
+],
+"sv03-197": [
+"+counter-placement"
+],
+"sv06.5-029": [
+"+counter-placement"
+],
+"me04-065": [
+"+counter-placement"
+],
+"sv04-079": [
+"-damage-boost"
+],
+"sv06-111": [
+"+increase-hp"
+],
+"sv02-151": [
+"+increase-hp"
+],
+"sv03.5-012": [
+"+gust"
+],
+"me03-039": [
+"+stall"
 ]
 }
