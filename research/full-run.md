@@ -398,9 +398,10 @@ fit them. The owner agreed, and they got the same edits (also in `review-v8-edit
 - `increase-hp`: Okidogi (`sv06-111`), Orthworm (`sv02-151`)
 - `gust`: Butterfree (`sv03.5-012`); `stall`: Hippopotas (`me03-039`)
 
-With these, every prompt example's stored tags match the glossary except the two
-`condition-heal` examples. Ancient Booster Energy Capsule and Therapeutic Energy carry
-`effect-prevention` too (and the Capsule now `increase-hp`), which was already the case under v7.
+The two `condition-heal` examples, Ancient Booster Energy Capsule and Therapeutic Energy, carried
+`effect-prevention` too (and the Capsule now `increase-hp`), so the owner chose Pikachu
+(`30th-046`) instead: the catalog's only card whose one tag is `condition-heal`, though a trial 5
+card. Every prompt example's stored tags now match the glossary.
 
 **Not done here.** The v8 prompts haven't been run on the model, so it's untested whether the
 model follows the new rules on new cards such as `me06`. Trials 4 and 5 stay v7 records. The

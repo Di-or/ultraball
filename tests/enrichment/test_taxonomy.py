@@ -19,8 +19,9 @@ _TAXONOMY_DOC = Path(__file__).parents[2] / "research" / f"tag-taxonomy-{TAXONOM
 # A tag row in one of the doc's family tables: | `tag` | definition | example |
 _TAG_ROW = re.compile(r"^\| `(?P<tag>[a-z-]+)` \| (?P<definition>.+?) \| (?P<examples>.+?) \|$")
 
-# Main Scarlet & Violet and Mega Evolution sets only (no promos), e.g. sv01-181, sv03.5-108, me02.5-050.
-_SV_OR_ME_CARD_ID = re.compile(r"^(sv\d{2}(\.5[wb]?)?|me\d{2}(\.5)?)-\d{3}$")
+# Main Scarlet & Violet and Mega Evolution sets and 30th Celebration (no promos), e.g. sv01-181,
+# sv03.5-108, me02.5-050, 30th-046.
+_SV_OR_ME_CARD_ID = re.compile(r"^(sv\d{2}(\.5[wb]?)?|me\d{2}(\.5)?|30th)-\d{3}$")
 
 
 # A row in the doc's "Effects that carry two tags" table: | effect | `a` + `b` |

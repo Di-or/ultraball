@@ -274,10 +274,9 @@ TAG_EXAMPLES: dict[str, tuple[TagExample, ...]] = {
     ),
     "evolution-accel": (TagExample("Rare Candy", "sv01-191"), TagExample("Scatterbug", "sv01-008")),
     "healing": (TagExample("Potion", "sv01-188"), TagExample("Cook", "sv06-147")),
-    "condition-heal": (
-        TagExample("Ancient Booster Energy Capsule", "sv04-159"),
-        TagExample("Therapeutic Energy", "sv02-193"),
-    ),
+    # The catalog's only card whose one tag is `condition-heal` (v8). It's a trial 5 card, kept
+    # anyway: trial 5 is a v7 record, and a v8 trial needs a new sample (research/tag-taxonomy-v8.md).
+    "condition-heal": (TagExample("Pikachu", "30th-046"),),
     "damage-reduction": (
         TagExample("Rock Chestplate", "sv01-192"),
         TagExample("Stonjourner", "sv01-121"),

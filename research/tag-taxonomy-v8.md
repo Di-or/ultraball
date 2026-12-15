@@ -74,13 +74,19 @@ Decisions:
 
 **Trial samples.** Trials 4 and 5 stay v7 records; their labels don't follow v8.
 
+**`condition-heal` example.** Ancient Booster Energy Capsule and Therapeutic Energy also carry
+`effect-prevention` (and the Capsule `increase-hp`), so v8 uses Pikachu (`30th-046`, Get Some
+Air), the catalog's only card whose one tag is `condition-heal`. It breaks two example rules on
+purpose: it's a 30th Celebration card, and a trial 5 card. Trial 5 is a v7 record, so a v8 trial
+needs a new sample anyway; that sample should leave Pikachu out.
+
 ## The tags
 
 Families organize this document for humans; they are **not** stored (Q4). Each definition is the
 one-liner the enricher and the query-rewriter share. Definitions and examples are mirrored in
 `app/enrichment/taxonomy.py` (`TAG_DEFINITIONS`, `TAG_EXAMPLES`), and a test keeps the two in step.
-Examples are real Scarlet & Violet–Mega Evolution cards cited by TCGdex id, checked against their
-card text; none come from the gold or hero set or the trial samples. Each example carries only the
+Examples are real Scarlet & Violet–Mega Evolution cards (30th Celebration included) cited by TCGdex id, checked against their
+card text; none come from the gold or hero set or the trial samples, except Pikachu (`30th-046`), a trial 5 card (see [What changed from v7](#what-changed-from-v7)). Each example carries only the
 tag it illustrates, across all of its attacks and Abilities, so the effect is shown in isolation.
 The exception is `bench-reach`, `multi-target` and `counter-placement`, whose examples name the
 others of the three they also carry (see [`tag-taxonomy-v4.md`](tag-taxonomy-v4.md#what-changed-from-v3)),
@@ -194,7 +200,7 @@ Machine: Evolution) and Rare Candy (from your hand) are both `evolution-accel` a
 | tag | definition | example |
 |-----|------------|---------|
 | `healing` | Remove damage counters from your Pokémon, including moving them onto the opponent's Pokémon. | Potion (`sv01-188`), Cook (`sv06-147`) |
-| `condition-heal` | Remove Special Conditions from your Pokémon. | Ancient Booster Energy Capsule (`sv04-159`), Therapeutic Energy (`sv02-193`) |
+| `condition-heal` | Remove Special Conditions from your Pokémon. | Pikachu (`30th-046`) |
 | `damage-reduction` | Reduce the damage your Pokémon take from the opponent's attacks. Removing your Pokémon's Weakness isn't damage reduction. | Rock Chestplate (`sv01-192`), Stonjourner (`sv01-121`) |
 | `damage-prevention` | Prevent the damage the opponent's attacks do to your Pokémon, under a condition (a Benched Pokémon, next turn). Surviving a hit that would Knock Out your Pokémon (left with 10 HP) isn't preventing damage. | Shaymin (`sv10-010`), Glimmet (`sv03-121`) |
 | `effect-prevention` | Prevent the effects of the opponent's attacks or Abilities on your Pokémon, including damage counters they place. | Mist Energy (`sv05-161`), Kakuna (`sv03.5-014`) |
