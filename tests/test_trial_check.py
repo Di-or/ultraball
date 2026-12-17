@@ -146,13 +146,23 @@ def test_trial_3_sample_is_well_formed_under_v6():
     _assert_queries_are_well_formed(sample, ids, _taxonomy_tags("v6"))
 
 
-def test_trial_4_sample_is_trial_3_under_the_current_taxonomy():
-    sample = json.loads(_TRIAL_4_SAMPLE.read_text(encoding="utf-8"))
-    assert sample["taxonomy_version"] == TAXONOMY_VERSION
+# Trials 4 and 5 were labelled under v7 and stay a v7 record: v8's rules (the owner's review of
+# the full catalog, research/tag-taxonomy-v8.md) aren't in their labels.
+_TRIAL_SAMPLES_TAXONOMY = "v7"
+_V7_TAGS = _taxonomy_tags(_TRIAL_SAMPLES_TAXONOMY)
+
+
+def test_v8_adds_two_tags_to_v7():
+    assert FUNCTIONAL_TAGS - _V7_TAGS == {"ignore-effects", "increase-hp"}
     assert _taxonomy_tags(TAXONOMY_VERSION) == FUNCTIONAL_TAGS
 
-    # Same printings as trial 3, judged under the current taxonomy.
-    ids = _assert_sample_is_well_formed(sample, _TRIAL_3_PRINTINGS, set(FUNCTIONAL_TAGS))
+
+def test_trial_4_sample_is_trial_3_under_v7():
+    sample = json.loads(_TRIAL_4_SAMPLE.read_text(encoding="utf-8"))
+    assert sample["taxonomy_version"] == _TRIAL_SAMPLES_TAXONOMY
+
+    # Same printings as trial 3, judged under v7.
+    ids = _assert_sample_is_well_formed(sample, _TRIAL_3_PRINTINGS, _V7_TAGS)
     trial_3 = json.loads(_TRIAL_3_SAMPLE.read_text(encoding="utf-8"))
     assert ids == [p["id"] for p in trial_3["printings"]]
     assert sample["same_entity"] == trial_3["same_entity"]
@@ -163,7 +173,7 @@ def test_trial_4_sample_is_trial_3_under_the_current_taxonomy():
         "search my deck for any card",
         "get any card back from my discard pile",
     ]
-    _assert_queries_are_well_formed(sample, ids, set(FUNCTIONAL_TAGS))
+    _assert_queries_are_well_formed(sample, ids, _V7_TAGS)
     for query in sample["queries"]:
         assert not set(query["want"]) & set(query["ok"]), query["query"]
 
@@ -185,17 +195,17 @@ def test_trial_4_wants_the_tag_matches_v7_gives_and_keeps_half_matches_ok():
     assert "mep-073" in queries["take extra prize cards"]["ok"]  # Mega Gengar ex
 
 
-def test_trial_5_sample_is_new_cards_under_the_current_taxonomy():
+def test_trial_5_sample_is_new_cards_under_v7():
     sample = json.loads(_TRIAL_5_SAMPLE.read_text(encoding="utf-8"))
-    assert sample["taxonomy_version"] == TAXONOMY_VERSION
+    assert sample["taxonomy_version"] == _TRIAL_SAMPLES_TAXONOMY
     ids = [p["id"] for p in sample["printings"]]
     assert ids == _TRIAL_5_PRINTINGS.read_text(encoding="utf-8").split()
     assert len(ids) == len(set(ids))
     for printing in sample["printings"]:
-        assert set(printing["expect"]) | set(printing["not"]) <= FUNCTIONAL_TAGS, printing["id"]
+        assert set(printing["expect"]) | set(printing["not"]) <= _V7_TAGS, printing["id"]
         assert not set(printing["expect"]) & set(printing["not"]), printing["id"]
     # Every tag but `any-card-recovery`: its only catalog cards are a prompt example and a trial 3 card.
-    assert {t for p in sample["printings"] for t in p["expect"]} == FUNCTIONAL_TAGS - {"any-card-recovery"}
+    assert {t for p in sample["printings"] for t in p["expect"]} == _V7_TAGS - {"any-card-recovery"}
     assert all(i in ids for group in sample["same_entity"] for i in group)
 
     # No printing from an earlier trial.
@@ -203,7 +213,7 @@ def test_trial_5_sample_is_new_cards_under_the_current_taxonomy():
     for name in earlier:
         assert not set(ids) & set((_RESEARCH / name).read_text(encoding="utf-8").split()), name
 
-    _assert_queries_are_well_formed(sample, ids, set(FUNCTIONAL_TAGS))
+    _assert_queries_are_well_formed(sample, ids, _V7_TAGS)
     expect = {p["id"]: set(p["expect"]) for p in sample["printings"]}
     for query in sample["queries"]:
         assert not set(query["want"]) & set(query["ok"]), query["query"]

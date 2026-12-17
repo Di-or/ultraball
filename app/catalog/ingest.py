@@ -20,6 +20,7 @@ async def run_ingest(
     standard_legal_marks: Collection[str] = STANDARD_LEGAL_MARKS,
     banned_dedupe_keys: Set[str] = BANNED_DEDUPE_KEYS,
     overrides: CatalogOverrides | None = None,
+    excluded_printings: Collection[str] = (),
 ) -> list[OverrideCheck]:
     """Crawl one set and project it into `raw_cards` + `cards`.
 
@@ -28,7 +29,7 @@ async def run_ingest(
 
     Catalog overrides (by default the hand-kept file) are laid over each printing before
     projection; `raw_cards` keeps TCGdex's own values. Returns the report of overrides whose
-    field TCGdex now supplies, each marked `same` or `differs`.
+    field TCGdex now supplies, each marked `same` or `differs`. `excluded_printings` are skipped.
     """
     if overrides is None:
         overrides = load_catalog_overrides()
@@ -36,6 +37,8 @@ async def run_ingest(
     report: list[OverrideCheck] = []
 
     for raw in snapshot.cards:
+        if raw["id"] in excluded_printings:
+            continue
         await session.execute(
             insert(RawCard)
             .values(id=raw["id"], set_id=snapshot.set_id, raw=raw)

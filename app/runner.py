@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import delete, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.catalog.included_sets import EXCLUDED_SETS, INCLUDED_SETS
+from app.catalog.included_sets import EXCLUDED_PRINTINGS, EXCLUDED_SETS, INCLUDED_SETS
 from app.catalog.ingest import run_ingest
 from app.catalog.models import Card, RawCard
 from app.catalog.overrides import CatalogOverrides, OverrideCheck
@@ -64,13 +64,14 @@ async def run_catalog_build(
     set_ids: Sequence[str] = INCLUDED_SETS,
     printing_ids: Collection[str] | None = None,
     overrides: CatalogOverrides | None = None,
+    excluded_printings: Collection[str] = EXCLUDED_PRINTINGS,
     poll_interval_seconds: float = 60,
     say: Say = print,
 ) -> RunReport:
     """Ingest `set_ids`, tag every entity that is due, wait for the batches, then embed.
 
-    The Excluded sets are never ingested, even if listed in `set_ids`; any of their printings
-    already in the database are removed, and so is the enrichment of every card entity left with
+    The Excluded sets and `excluded_printings` are never ingested, even if listed in `set_ids`;
+    any of their printings already in the database are removed, and so is the enrichment of every card entity left with
     no printings. `printing_ids` limits the run to those printings' sets, and tagging and
     embedding to their card entities. Every printing must belong to one of `set_ids`. `overrides` defaults to the
     hand-kept Catalog overrides file. Progress and a summary of each step go to `say`.
@@ -82,10 +83,14 @@ async def run_catalog_build(
     say(f"1. Ingest ({len(set_ids)} sets)")
     if removed := await _remove_printings_of_sets(session, EXCLUDED_SETS):
         say(f"   Removed {removed} printings of excluded sets ({', '.join(EXCLUDED_SETS)})")
+    if removed := await _remove_printings(session, excluded_printings):
+        say(f"   Removed {removed} excluded printings ({', '.join(excluded_printings)})")
     printings_ingested: dict[str, int] = {}
     override_report: list[OverrideCheck] = []
     for set_id in set_ids:
-        override_report.extend(await run_ingest(session, catalog_client, set_id, overrides=overrides))
+        override_report.extend(await run_ingest(
+            session, catalog_client, set_id, overrides=overrides, excluded_printings=excluded_printings
+        ))
         printings_ingested[set_id] = await session.scalar(
             select(func.count()).select_from(Card).where(Card.set_id == set_id)
         ) or 0
@@ -181,6 +186,14 @@ async def _remove_printings_of_sets(session: AsyncSession, set_ids: Collection[s
     """Deletes every printing of `set_ids` from `cards` and `raw_cards`; returns how many."""
     removed = await session.execute(delete(Card).where(Card.set_id.in_(set_ids)))
     await session.execute(delete(RawCard).where(RawCard.set_id.in_(set_ids)))
+    await session.commit()
+    return removed.rowcount
+
+
+async def _remove_printings(session: AsyncSession, printing_ids: Collection[str]) -> int:
+    """Deletes `printing_ids` from `cards` and `raw_cards`; returns how many."""
+    removed = await session.execute(delete(Card).where(Card.id.in_(printing_ids)))
+    await session.execute(delete(RawCard).where(RawCard.id.in_(printing_ids)))
     await session.commit()
     return removed.rowcount
 

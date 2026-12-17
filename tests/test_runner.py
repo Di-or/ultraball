@@ -272,6 +272,23 @@ async def test_a_run_removes_excluded_sets_already_in_the_catalog_and_their_orph
     assert any("Removed 2 printings of excluded sets" in line for line in lines)
 
 
+async def test_an_excluded_printing_is_removed_and_never_ingested_again(db_session: AsyncSession) -> None:
+    # A database from before the exclusion: Vulpix was ingested and tagged.
+    await _run(db_session, StubEnrichmentClient(_ANSWERS))
+    assert _key(_VULPIX) in await _enrichments(db_session)
+
+    lines: list[str] = []
+    report = await _run(
+        db_session, StubEnrichmentClient(_ANSWERS), excluded_printings=("sv01-012",), say=lines.append
+    )
+
+    assert await db_session.get(Card, "sv01-012") is None
+    assert await db_session.get(RawCard, "sv01-012") is None
+    assert _key(_VULPIX) not in await _enrichments(db_session)
+    assert report.printings_ingested == {"sv01": 1, "sv02": 1}
+    assert any("Removed 1 excluded printings (sv01-012)" in line for line in lines)
+
+
 async def test_an_excluded_entity_staked_by_a_crashed_runs_batch_is_still_removed(db_session: AsyncSession) -> None:
     enrichment_client = StubEnrichmentClient({**_ANSWERS, _key(_MFB_ONLY): _answer(_MFB_ONLY)})
     for set_id in (*_SNAPSHOTS, "mfb"):

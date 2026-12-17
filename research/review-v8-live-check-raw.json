@@ -1,0 +1,2783 @@
+{
+ "stamp": [
+  "v8",
+  "v15"
+ ],
+ "batch_id": "msgbatch_01JaD71aQJmMhviHmHegZehS",
+ "cards": [
+  {
+   "printing_id": "sv06-136",
+   "name": "Snorlax",
+   "text": "Snorlax\nAttack: But First, Food [Colorless] - Attach an Energy card from your hand to this Pokémon. If you do, heal 60 damage from this Pokémon.\nAttack: Heavy Impact [Colorless/Colorless/Colorless/Colorless/Colorless] 160 -",
+   "reviewed_tags": [
+    "healing",
+    "acceleration"
+   ],
+   "edits": [
+    "+acceleration"
+   ],
+   "model_tags": [
+    "acceleration",
+    "healing"
+   ],
+   "rationale": "But First, Food attaches an Energy from hand, which is the normal manual attachment in effect but done via attack, so it goes beyond the one per turn and meets acceleration; it also heals damage from this Pokémon, meeting healing. Heavy Impact is vanilla damage with no tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-049",
+   "name": "Lanturn",
+   "text": "Lanturn\nAttack: Disorienting Flash [Colorless/Colorless] - Your opponent's Active Pokémon is now Confused. Put 8 damage counters instead of 3 on that Pokémon for this Special Condition.\nAttack: Thunderous Bolt [Lightning/Colorless/Colorless] 140 - During your next turn, this Pokémon can't attack.",
+   "reviewed_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "Disorienting Flash inflicts Confused, meeting special-condition, and raises the counters from the Special Condition, which counts as counter-placement per the definition. Thunderous Bolt's self-lock on attacking is a drawback, not stall on the opponent, and not recoil since no damage hits own Pokémon.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02-057",
+   "name": "Murkrow",
+   "text": "Murkrow\nAttack: Ambush [Darkness] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus of damage that depends on a coin flip, which the damage-boost definition explicitly excludes, and a coin flip is not a game-state count for damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me01-112",
+   "name": "Bewear",
+   "text": "Bewear\nAttack: Knuckle Punch [Colorless/Colorless] 50 -\nAttack: Hyper Lariat [Colorless/Colorless/Colorless] 100+ - Flip 2 coins. If both of them are heads, this attack does 100 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Knuckle Punch is vanilla damage. Hyper Lariat's bonus depends on a coin flip, which the damage-boost definition excludes, and it isn't a game-state count for damage-scaling, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-091",
+   "name": "Gligar",
+   "text": "Gligar\nAttack: Toxic [Colorless] - Flip a coin. If heads, your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, put 2 damage counters on that Pokémon instead of 1.",
+   "reviewed_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "The attack can Poison the opponent's Active Pokémon, which meets special-condition. The Poison puts 2 damage counters instead of 1, and the definition of counter-placement explicitly includes extra counters a Special Condition puts on.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-096",
+   "name": "Flutter Mane",
+   "text": "Flutter Mane\nAttack: Perplexing Transfer [Colorless/Colorless] - Move all damage counters from 1 of your Benched Ancient Pokémon to your opponent's Active Pokémon.\nAttack: Moonblast [Psychic/Psychic] 70 - During your opponent's next turn, attacks used by the Defending Pokémon do 30 less damage (before applying Weakness and Resistance).",
+   "reviewed_tags": [
+    "damage-reduction",
+    "counter-placement",
+    "healing"
+   ],
+   "edits": [
+    "+counter-placement",
+    "+healing"
+   ],
+   "model_tags": [
+    "healing",
+    "counter-placement",
+    "damage-reduction"
+   ],
+   "rationale": "Perplexing Transfer moves damage counters from your Bench onto the opponent's Active Pokémon, which removes damage from your Pokémon (healing, since it includes moving them onto the opponent) and places counters directly on the opponent (counter-placement). Moonblast reduces the damage the Defending Pokémon's attacks do next turn, which is damage-reduction. Moving counters off your own Pokémon isn't recoil.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me04-061",
+   "name": "Metagross",
+   "text": "Metagross\nAttack: Bounce Back [Metal] 60 - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)\nAttack: Metallic Hammer [Metal/Metal/Metal/Colorless] 150+ - You may discard 3 Metal Energy from this Pokémon and have this attack do 150 more damage.",
+   "reviewed_tags": [
+    "damage-boost",
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust",
+    "damage-boost"
+   ],
+   "rationale": "Bounce Back switches the opponent's Active Pokémon out and they choose the replacement, which meets the gust definition. Metallic Hammer's optional discard of its own Energy for a fixed damage bonus is a conditional damage-boost; discarding Energy from itself is not recoil (not damage to Pokémon) and not scaling since the bonus is fixed.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-180",
+   "name": "Lively Stadium",
+   "text": "Lively Stadium\nEach Basic Pokémon in play (both yours and your opponent's) gets +30 HP.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "The Stadium raises the HP of every Basic Pokémon in play for both players, which meets the increase-hp definition (your own, or every Pokémon in play). No other effect is present.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-176",
+   "name": "Yungoos",
+   "text": "Yungoos\nAttack: Knock Away [Colorless] 10+ - Flip a coin. If heads, this attack does 10 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip bonus of extra damage, which the damage-boost definition explicitly excludes, and it is not a game-state count, so damage-scaling does not apply either. No tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-107",
+   "name": "Primeape",
+   "text": "Primeape\nAttack: Low Kick [Fighting] 30 -\nAttack: Pummel [Fighting/Colorless] 60+ - Flip a coin. If heads, this attack does 60 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Low Kick is plain damage. Pummel's extra damage depends on a coin flip, which the damage-boost definition excludes, and it isn't a game-state count, so damage-scaling doesn't apply either. No tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5w-039",
+   "name": "Yamask",
+   "text": "Yamask\nAttack: Focused Wish [Psychic/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip-dependent damage bonus, which the damage-boost definition explicitly excludes, and it is not a game-state count, so damage-scaling does not apply either; no other tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-143",
+   "name": "Mabosstiff",
+   "text": "Mabosstiff\nAttack: Comeuppance [Colorless/Colorless] 20 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put damage counters on the Attacking Pokémon equal to the damage done to this Pokémon.\nAttack: Darkness Fang [Darkness/Colorless/Colorless] 100 -",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Comeuppance puts damage counters on the Attacking Pokémon when this Pokémon is hit, which meets retaliation and counter-placement (counters on the attacker because it hit us). Darkness Fang is a vanilla damage attack with no tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-065",
+   "name": "Revavroom",
+   "text": "Revavroom\nAbility: Rumbling Engine - You must discard an Energy card from your hand in order to use this Ability. Once during your turn, you may draw cards until you have 6 cards in your hand.\nAttack: Knock Away [Metal/Colorless/Colorless/Colorless] 90+ - Flip a coin. If heads, this attack does 90 more damage.",
+   "reviewed_tags": [
+    "draw"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "draw"
+   ],
+   "rationale": "Rumbling Engine draws cards until hand size is 6, which meets draw. Knock Away's bonus damage depends on a coin flip, so it is not damage-boost or damage-scaling; discarding Energy from your own hand is a cost, not energy-removal.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5w-030",
+   "name": "Keldeo ex",
+   "text": "Keldeo ex\nAttack: Gale Thrust [Water/Colorless] 30+ - If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 90 more damage.\nAttack: Sonic Edge [Water/Colorless/Colorless] 120 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "rationale": "Gale Thrust has a fixed conditional bonus of extra damage if this Pokémon moved from the Bench to the Active Spot, which meets damage-boost. Sonic Edge's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-077",
+   "name": "Team Rocket's Exeggcute",
+   "text": "Team Rocket's Exeggcute\nAttack: Focused Wish [Psychic] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip-dependent damage bonus, which the damage-boost definition explicitly excludes, and it is not a game-state count so it is not damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me03-045",
+   "name": "Tyrantrum",
+   "text": "Tyrantrum\nAbility: Tyrannically Gutsy - If this Pokémon has any Special Energy attached, it gets +150 HP.\nAttack: Wreak Havoc [Fighting/Colorless] 160 - Flip a coin until you get tails. For each heads, discard the top card of your opponent's deck.",
+   "reviewed_tags": [
+    "mill",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp",
+    "mill"
+   ],
+   "rationale": "The Ability gives this Pokémon extra HP when it has Special Energy attached, which meets increase-hp. The attack discards cards from the opponent's deck per heads, which meets mill; the coin flips only determine how many cards, so damage-scaling does not apply since damage is fixed.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08.5-058",
+   "name": "Cornerstone Mask Ogerpon ex",
+   "text": "Cornerstone Mask Ogerpon ex\nAbility: Cornerstone Stance - Prevent all damage from attacks done to this Pokémon by your opponent's Pokémon that have an Ability.\nAttack: Demolish [Fighting/Colorless/Colorless] 140 - This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "rationale": "The Ability prevents all attack damage from opposing Pokémon that have an Ability, which is conditional damage-prevention. Demolish's damage isn't affected by effects on the opponent's Active Pokémon, which meets ignore-effects. It doesn't prevent attack effects, so effect-prevention doesn't apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me05-031",
+   "name": "Mega Slowbro ex",
+   "text": "Mega Slowbro ex\nAttack: Shellnado Spin [Psychic/Psychic/Psychic] 180 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if this Pokémon is Knocked Out), place 12 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The attack sets up a retaliation effect: when this Pokémon is damaged by an attack, damage counters are put on the Attacking Pokémon, which meets both `retaliation` and `counter-placement` (counters on the Attacker because your Pokémon was hit). It does not touch the opponent's Bench, so there is no bench-reach or multi-target.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-099",
+   "name": "Iron Boulder ex",
+   "text": "Iron Boulder ex\nAttack: Repulsor Axe [Fighting/Colorless] 60 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put 8 damage counters on the Attacking Pokémon.\nAttack: Power Stomp [Fighting/Fighting/Colorless] 200 - Discard 2 Energy from this Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Repulsor Axe puts damage counters on the Attacking Pokémon when this Pokémon is hit, meeting retaliation and counter-placement (counters placed on the attacker because it was hit). Power Stomp discards Energy from the user's own Pokémon, which is a cost, not opponent energy removal, and not damage to own Pokémon, so no recoil.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv06.5-023",
+   "name": "Croagunk",
+   "text": "Croagunk\nAttack: Light Punch [Fighting] 10 -\nAttack: Frog Hop [Fighting/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Light Punch is plain damage. Frog Hop's bonus damage depends on a coin flip, which the damage-boost definition excludes, and it is not a game-state count for damage-scaling. No tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-140",
+   "name": "Ancient Booster Energy Capsule",
+   "text": "Ancient Booster Energy Capsule\nThe Ancient Pokémon this card is attached to gets +60 HP, recovers from all Special Conditions, and can't be affected by any Special Conditions.",
+   "reviewed_tags": [
+    "condition-heal",
+    "effect-prevention",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp",
+    "condition-heal",
+    "effect-prevention"
+   ],
+   "rationale": "The Tool gives +60 HP to the Ancient Pokémon, which meets increase-hp. It removes all Special Conditions, which meets condition-heal, and stops it from being affected by Special Conditions, which meets effect-prevention.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-042",
+   "name": "Magikarp",
+   "text": "Magikarp\nAttack: Expert Splasher [Water] 10+ - Flip 2 coins. If both of them are heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The attack's bonus damage requires both of two coin flips to be heads; per the definitions, a bonus that depends on a coin flip isn't a damage boost, and a coin flip isn't a game-state count for damage-scaling. No other effects apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-126",
+   "name": "Team Rocket's Murkrow",
+   "text": "Team Rocket's Murkrow\nAttack: Deceit [Colorless] - Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck.\nAttack: Torment [Darkness/Colorless] 30 - Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.",
+   "reviewed_tags": [
+    "trainer-search",
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "trainer-search",
+    "stall"
+   ],
+   "rationale": "Deceit searches the deck for a Supporter card, a Trainer card, so it meets trainer-search. Torment stops the Defending Pokémon from using a chosen attack, which meets the stall definition (can't use a chosen attack).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-063",
+   "name": "Comfey",
+   "text": "Comfey\nAttack: Flower Shower [Psychic] - Each player draws 3 cards.\nAttack: Play Rough [Psychic] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [
+    "draw"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "draw"
+   ],
+   "rationale": "Flower Shower makes you draw cards, which meets the draw definition (the opponent drawing too does not change that). Play Rough's bonus damage depends on a coin flip, so it is not damage-boost and not damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-036",
+   "name": "Litwick",
+   "text": "Litwick\nAttack: Firebreathing [Fire] 10+ - Flip a coin. If heads, this attack does 10 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip-dependent damage bonus; per the damage-boost definition, a bonus that depends on a coin flip isn't a damage boost, and coin flips aren't a game-state count for damage-scaling. No tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me03-021",
+   "name": "Mega Starmie ex",
+   "text": "Mega Starmie ex\nAttack: Jetting Blow [Water] 120 - This attack also does 50 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)\nAttack: Nebula Beam [Colorless/Colorless/Colorless] 210 - This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "bench-reach",
+    "multi-target",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "bench-reach",
+    "multi-target",
+    "ignore-effects"
+   ],
+   "rationale": "Jetting Blow hits the Active Pokémon plus 1 Benched Pokémon, which meets bench-reach and multi-target. Nebula Beam's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-017",
+   "name": "Grubbin",
+   "text": "Grubbin\nAttack: Ambush [Colorless/Colorless] 10+ - Flip a coin. If heads, this attack does 30 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip-dependent damage bonus, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other tag's definition is met.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-138",
+   "name": "Deino",
+   "text": "Deino\nAttack: Ambush [Darkness/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The attack's bonus damage depends solely on a coin flip, which the damage-boost definition excludes and which isn't a game-state count for damage-scaling, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-139",
+   "name": "Iron Jugulis",
+   "text": "Iron Jugulis\nAbility: Automated Combat - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.\nAttack: Blasting Wind [Colorless/Colorless/Colorless] 110 -",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Automated Combat punishes the Attacking Pokémon with damage counters when this Pokémon is hit, meeting retaliation and counter-placement (counters put on the Attacker because the Pokémon was hit). The attack is plain damage with no effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-040",
+   "name": "Golduck",
+   "text": "Golduck\nAbility: Damp - Pokémon in play (both yours and your opponent's) lose any Ability that requires the Pokémon using it to Knock Out itself.\nAttack: Hydro Pump [Colorless/Colorless/Colorless] 60+ - This attack does 20 more damage for each Water Energy attached to this Pokémon.",
+   "reviewed_tags": [
+    "damage-scaling",
+    "ability-lock"
+   ],
+   "edits": [
+    "+ability-lock"
+   ],
+   "model_tags": [
+    "ability-lock",
+    "damage-scaling"
+   ],
+   "rationale": "Damp turns off only self-Knock-Out Abilities for both players, so it counts as ability-lock (some kinds of Abilities). Hydro Pump's damage grows with the count of attached Water Energy, which meets damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-107",
+   "name": "Hitmonchan",
+   "text": "Hitmonchan\nAbility: Counterattack - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.\nAttack: Excited Punch [Fighting/Fighting] 60 - During your next turn, this Pokémon's Excited Punch attack does 60 more damage (before applying Weakness and Resistance).",
+   "reviewed_tags": [
+    "retaliation",
+    "damage-boost",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "damage-boost"
+   ],
+   "rationale": "Counterattack puts damage counters on the Attacker when this Pokémon is hit, which meets retaliation and counter-placement. Excited Punch's attack makes the same attack do a fixed amount more damage next turn, which is a conditional damage-boost; it is not a per-count scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-021",
+   "name": "Brambleghast",
+   "text": "Brambleghast\nAbility: Resilient Soul - This Pokémon gets +50 HP for each Prize card your opponent has taken.\nAttack: Powerful Needles [Grass/Colorless/Colorless] 80× - Flip a coin for each Energy attached to this Pokémon. This attack does 80 damage for each heads.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "Resilient Soul gives this Pokémon extra HP scaled by the opponent's taken Prizes, which meets increase-hp. The attack's damage depends on coin flips per Energy, and coin flips are not a game-state count, so damage-scaling does not apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-065",
+   "name": "Magnezone",
+   "text": "Magnezone\nAttack: Magnetic Repulsion [Lightning] 50 - You may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)\nAttack: Thunder [Lightning/Colorless/Colorless] 180 - This Pokémon also does 30 damage to itself.",
+   "reviewed_tags": [
+    "recoil",
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust",
+    "recoil"
+   ],
+   "rationale": "Magnetic Repulsion forces the opponent to switch their Active Pokémon (opponent chooses the new one), meeting gust. Thunder deals damage to this Pokémon itself, meeting recoil.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-105",
+   "name": "Hippopotas",
+   "text": "Hippopotas\nAttack: Push Down [Fighting] 10 - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "The attack Push Down switches out the opponent's Active Pokémon and the opponent chooses the new Active, which meets the gust definition (they choose the new one). It does not affect the user's own Pokémon, so no switch tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv01-193",
+   "name": "Rocky Helmet",
+   "text": "Rocky Helmet\nIf the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out), put 2 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Punishes the Attacking Pokémon with damage counters when the holder is hit, meeting retaliation; the counters placed directly on the attacker meet counter-placement, which the definition pairs with retaliation.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-101",
+   "name": "Nacli",
+   "text": "Nacli\nAttack: Rock Throw [Fighting] 10 -\nAttack: Stone Edge [Fighting/Fighting] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Rock Throw is vanilla damage. Stone Edge's bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and a coin flip is not a game-state count for damage-scaling, so no tags apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me01-087",
+   "name": "Spiritomb",
+   "text": "Spiritomb\nAbility: Spiteful Swirl - If your Active Darkness Pokémon is damaged by an attack from your opponent's Pokémon (even if your Active Darkness Pokémon is Knocked Out), place 1 damage counter on the Attacking Pokémon.\nAttack: Mountain Breaker [Darkness] 10 - Discard the top card of your opponent's deck.",
+   "reviewed_tags": [
+    "retaliation",
+    "mill",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "mill"
+   ],
+   "rationale": "The Ability puts a damage counter on the Attacker when your Darkness Pokémon is hit, meeting retaliation and counter-placement. The attack discards the top card of the opponent's deck, meeting mill.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv01-005",
+   "name": "Cacnea",
+   "text": "Cacnea\nAbility: Counterattack Quills - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.\nAttack: Light Punch [Colorless/Colorless] 30 -",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The Ability puts damage counters on the Attacking Pokémon when this Pokémon is hit, which is retaliation and counter-placement as the definition pairs them. The attack is plain damage with no other effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-112",
+   "name": "Stunfisk",
+   "text": "Stunfisk\nAbility: Custom Trap - If this Pokémon is in the Active Spot, has a Pokémon Tool attached, and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 5 damage counters on the Attacking Pokémon.\nAttack: Rumble [Fighting] 30 - During your opponent's next turn, the Defending Pokémon can't retreat.",
+   "reviewed_tags": [
+    "retaliation",
+    "movement-lock",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "movement-lock"
+   ],
+   "rationale": "Custom Trap puts damage counters on the Attacking Pokémon when this one is hit, which is retaliation and counter-placement. Rumble stops the Defending Pokémon from retreating, which is movement-lock.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-017",
+   "name": "Floragato",
+   "text": "Floragato\nAttack: Magical Leaf [Colorless/Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage, and heal 30 damage from this Pokémon.",
+   "reviewed_tags": [
+    "healing"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "healing"
+   ],
+   "rationale": "The bonus damage depends on a coin flip, so it is not a damage-boost. On heads the attack also removes damage counters from this Pokémon, which meets healing.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv01-092",
+   "name": "Floette",
+   "text": "Floette\nAttack: Magical Leaf [Psychic/Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage, and heal 30 damage from this Pokémon.",
+   "reviewed_tags": [
+    "healing"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "healing"
+   ],
+   "rationale": "The extra damage depends on a coin flip, so it is not a damage-boost under the definition. On heads it also removes damage from the user's own Pokémon, which meets healing.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-134",
+   "name": "Aegislash",
+   "text": "Aegislash\nAbility: Mysterious Shield - Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex and Pokémon V.\nAttack: Hard Bashing [Metal/Colorless] 120 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "rationale": "Mysterious Shield prevents all damage from the opponent's ex and V Pokémon attacks under a condition, which meets damage-prevention. Hard Bashing's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-056",
+   "name": "Mankey",
+   "text": "Mankey\nAttack: Thrash [Fighting] 20+ - Flip a coin. If tails, this Pokémon also does 20 damage to itself. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [
+    "recoil"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "recoil"
+   ],
+   "rationale": "Tails makes the attacker damage itself, which meets recoil. The heads bonus damage depends on a coin flip, so it is not damage-boost and not damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-133",
+   "name": "Voltorb",
+   "text": "Voltorb\nAttack: Tumbling Attack [Lightning] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus damage amount that depends on a coin flip; per the damage-boost definition, a coin-flip-dependent bonus is not a damage boost, and it is not a game-state count so it is not damage-scaling either. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-149",
+   "name": "Bisharp",
+   "text": "Bisharp\nAttack: Metal Claw [Metal] 20 -\nAttack: Fury Cutter [Metal/Colorless] 50+ - Flip 3 coins. If 1 of them is heads, this attack does 20 more damage. If 2 of them are heads, this attack does 60 more damage. If all of them are heads, this attack does 120 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Fury Cutter's bonus damage depends entirely on coin flips, which the damage-boost definition excludes, and damage-scaling excludes coin flips as a game-state count. Metal Claw is vanilla damage. No tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-146",
+   "name": "Pawniard",
+   "text": "Pawniard\nAttack: Push Down [Metal] 10 - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "The attack makes the opponent switch their Active Pokémon to the Bench and they choose the replacement, which meets the gust definition (opponent chooses the new Active is included). It does not switch the user's own Pokémon, so no switch tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-141",
+   "name": "Kabutops",
+   "text": "Kabutops\nAbility: Ancient Way - Apply Weakness for your opponent's Active Pokémon as ×4 instead.\nAttack: Draining Blade [Fighting/Colorless/Colorless] 100 - Heal 30 damage from this Pokémon.",
+   "reviewed_tags": [
+    "healing"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "healing"
+   ],
+   "rationale": "Draining Blade heals damage from this Pokémon, which meets healing. Ancient Way changes how Weakness applies (a larger multiplier), and the damage-boost definition explicitly excludes changing how Weakness applies, so it gets no tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me05-032",
+   "name": "Jynx",
+   "text": "Jynx\nAttack: Intense Kiss [Psychic] - At the end of your opponent's next turn, discard the Defending Pokémon and all attached cards.\nAttack: Psy Bolt [Psychic/Colorless] 50 - Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+   "reviewed_tags": [
+    "special-condition"
+   ],
+   "edits": [
+    "-energy-removal"
+   ],
+   "model_tags": [
+    "special-condition"
+   ],
+   "rationale": "Psy Bolt inflicts Paralyzed on a coin flip, which meets special-condition. Intense Kiss discards the Defending Pokémon and its attached cards, which is not energy-removal (whole Pokémon discard) and not prize manipulation (it is a discard rather than a Knock Out, which the definition excludes from prize-manipulation), so no tag applies to it.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-100",
+   "name": "Greavard",
+   "text": "Greavard\nAttack: Play Rough [Colorless/Colorless/Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a count-based scaling. No other tag's definition is met.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-041",
+   "name": "Greninja ex",
+   "text": "Greninja ex\nAttack: Shifting Shuriken [Water/Colorless] 100+ - Flip a coin. If heads, this attack does 100 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only bonus damage depends on a coin flip, which the damage-boost definition excludes, and it is not a game-state count so it is not damage-scaling. No other effect is present, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-019",
+   "name": "Magby",
+   "text": "Magby\nAttack: Scorching Heater [] - During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put 6 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The attack punishes the opponent's Attacking Pokémon when this Pokémon is damaged, which meets retaliation; the effect puts damage counters directly on the attacker, so it also gets counter-placement.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me03-017",
+   "name": "Turtonator",
+   "text": "Turtonator\nAbility: Shell Spikes - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), discard an Energy from the Attacking Pokémon.\nAttack: Heat Breath [Fire/Fire/Colorless] 80+ - Flip a coin. If heads, this attack does 80 more damage.",
+   "reviewed_tags": [
+    "retaliation",
+    "energy-removal"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "retaliation",
+    "energy-removal"
+   ],
+   "rationale": "Shell Spikes punishes the Attacking Pokémon by discarding its Energy when this Pokémon is hit, meeting retaliation and energy-removal (opponent's Pokémon loses Energy). Heat Breath's bonus depends on a coin flip, so it is not damage-boost.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-103",
+   "name": "Donphan",
+   "text": "Donphan\nAttack: Knock Flat [Fighting] 40 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.\nAttack: Guarded Rolling [Fighting/Colorless/Colorless] 120 - Discard 2 Energy from this Pokémon. During your opponent's next turn, this Pokémon takes 100 less damage from attacks (after applying Weakness and Resistance).",
+   "reviewed_tags": [
+    "damage-reduction",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects",
+    "damage-reduction"
+   ],
+   "rationale": "Knock Flat's damage isn't affected by effects on the opponent's Active Pokémon, which meets ignore-effects. Guarded Rolling reduces damage this Pokémon takes during the opponent's next turn, which meets damage-reduction. Discarding its own Energy is a cost, not damage to own Pokémon, so recoil doesn't apply, and it isn't energy-removal because it hits only the user's own Energy.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02-102",
+   "name": "Paldean Wooper",
+   "text": "Paldean Wooper\nAttack: Trip Over [Darkness] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a count-based scaling. No other tag effect applies; the example listing for trainer-search does not reflect this card's text.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "30th-002",
+   "name": "Alolan Exeggutor",
+   "text": "Alolan Exeggutor\nAbility: Scale Up - If this Pokémon has 6 or more Grass Energy attached, it gets +250 HP.\nAttack: Mega Drain [Grass/Colorless/Colorless/Colorless] 150 - Heal 50 damage from this Pokémon.",
+   "reviewed_tags": [
+    "healing",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp",
+    "healing"
+   ],
+   "rationale": "Scale Up gives this Pokémon extra HP under a condition, meeting increase-hp. Mega Drain removes damage from this Pokémon, meeting healing. No other effects apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-163",
+   "name": "Larry's Dunsparce",
+   "text": "Larry's Dunsparce\nAttack: Rising Lunge [Colorless] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip bonus of 20 more damage. The damage-boost definition excludes bonuses that depend on a coin flip, and damage-scaling excludes coin flips, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-053",
+   "name": "Cubchoo",
+   "text": "Cubchoo\nAttack: Smash Kick [Water] 10 -\nAttack: Trip Over [Water/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Smash Kick is vanilla damage. Trip Over's bonus damage depends on a coin flip, which the damage-boost definition excludes, and a coin flip isn't a game-state count for damage-scaling. No tags apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5w-071",
+   "name": "Druddigon",
+   "text": "Druddigon\nAttack: Shred [Colorless] 40 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.\nAttack: Ambush [Fire/Water/Colorless] 90+ - Flip a coin. If heads, this attack does 60 more damage.",
+   "reviewed_tags": [
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects",
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "ignore-effects"
+   ],
+   "rationale": "Shred's damage isn't affected by any effects on the opponent's Active Pokémon, meeting ignore-effects. Ambush's bonus depends on a coin flip, so it isn't damage-boost or damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02-031",
+   "name": "Boltund",
+   "text": "Boltund\nAttack: Electric Run [Lightning/Colorless] 70+ - Flip a coin. If heads, this attack does 70 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip; per the damage-boost definition, a coin-flip-dependent bonus is not a damage boost, and it is not a game-state count, so damage-scaling does not apply either.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-126",
+   "name": "Bronzor",
+   "text": "Bronzor\nAttack: Shield Attack [Metal/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only bonus damage depends on a coin flip, which the damage-boost definition excludes and which isn't a game-state count for damage-scaling, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-071",
+   "name": "Iono's Wattrel",
+   "text": "Iono's Wattrel\nAttack: Quick Attack [Lightning] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me04-075",
+   "name": "Ange Floette",
+   "text": "Ange Floette\nYou can put this card into play only if you discard a Prism Tower in play, and you can put this card into play during the same turn you play Prism Tower.\nEach Mega Floette ex in play (both yours and your opponent's) gets +150 HP.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "The card gives extra HP to every Mega Floette ex in play for both players, which meets increase-hp (own or every Pokémon in play). The play restriction involving discarding a Stadium is not an evolution, search, or recovery effect, so no other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "svp-012",
+   "name": "Dondozo",
+   "text": "Dondozo\nAttack: Hammer In [Water/Colorless/Colorless] 60 -\nAttack: Dangerous Wave [Water/Colorless/Colorless/Colorless] 100+ - Flip 2 coins. If both of them are heads, this attack does 100 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Hammer In is vanilla damage. Dangerous Wave's bonus damage depends on a coin flip, which is explicitly not a damage-boost, and there is no game-state count, so damage-scaling does not apply. No tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-155",
+   "name": "N's Zekrom",
+   "text": "N's Zekrom\nAttack: Shred [Colorless/Colorless/Colorless] 70 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.\nAttack: Rampaging Thunder [Fire/Lightning/Lightning/Colorless] 250 - During your next turn, this Pokémon can't use attacks.",
+   "reviewed_tags": [
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects"
+   ],
+   "rationale": "Shred's damage ignores effects on the opponent's Active Pokémon, meeting the ignore-effects definition. Rampaging Thunder only restricts the user's own attacks next turn, which is a self-drawback, not stall (that applies to the opponent) and not recoil (no damage to own Pokémon).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-156",
+   "name": "Perilous Jungle",
+   "text": "Perilous Jungle\nDuring Pokémon Checkup, put 2 more damage counters on each Poisoned non-Darkness Pokémon (both yours and your opponent's).",
+   "reviewed_tags": [
+    "counter-placement",
+    "recoil"
+   ],
+   "edits": [
+    "+recoil"
+   ],
+   "model_tags": [
+    "counter-placement",
+    "recoil"
+   ],
+   "rationale": "Poisoned non-Darkness Pokémon of both players get 2 extra damage counters at Checkup, which is counter-placement (extra counters from a Special Condition). It also hits your own Pokémon, so it meets recoil (an effect that hits both players' Pokémon counts). It does not inflict Poison itself, so no special-condition tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08.5-041",
+   "name": "Sylveon ex",
+   "text": "Sylveon ex\nAttack: Magical Charm [Psychic/Colorless/Colorless] 160 - During your opponent's next turn, attacks used by the Defending Pokémon do 100 less damage (before applying Weakness and Resistance).\nAttack: Angelite [Water/Lightning/Psychic] - Choose 2 of your opponent's Benched Pokémon. Shuffle those Pokémon and all attached cards into your opponent's deck. If 1 of your Pokémon used Angelite during your last turn, this attack can't be used.",
+   "reviewed_tags": [
+    "damage-reduction"
+   ],
+   "edits": [
+    "-energy-removal"
+   ],
+   "model_tags": [
+    "damage-reduction"
+   ],
+   "rationale": "Magical Charm reduces the damage the Defending Pokémon's attacks do next turn, which meets damage-reduction. Angelite shuffles Benched Pokémon and attached cards into the deck; this is not energy-removal (whole Pokémon shuffled away), not a gust, not damage to the Bench, and not hand disruption, so no other tag applies.",
+   "suggested_new_tag": "bench-removal"
+  },
+  {
+   "printing_id": "sv02-094",
+   "name": "Oranguru",
+   "text": "Oranguru\nAttack: Plotter's Command [Psychic/Colorless] 30 - Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.\nAttack: Super Psy Bolt [Psychic/Colorless/Colorless] 80 -",
+   "reviewed_tags": [
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "stall"
+   ],
+   "rationale": "Plotter's Command stops the Defending Pokémon from using a chosen attack next turn, which meets the stall definition ('can't use a chosen attack'). Super Psy Bolt is plain damage with no other effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-102",
+   "name": "Tinkatink",
+   "text": "Tinkatink\nAttack: Brutal Swing [Psychic] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip bonus to damage, which the damage-boost definition explicitly excludes, and it is not a game-state count, so damage-scaling does not apply either; no other tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-008",
+   "name": "Bounsweet",
+   "text": "Bounsweet\nAttack: Quick Blow [Grass] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other effects, so no tags apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-155",
+   "name": "Maushold ex",
+   "text": "Maushold ex\nAbility: Solidarity - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon for each of your Tandemaus, Maushold, and Maushold ex in play.\nAttack: Nom-Nom-Nom Incisors [Colorless/Colorless] 120 - Draw 2 cards.",
+   "reviewed_tags": [
+    "retaliation",
+    "draw",
+    "damage-scaling",
+    "counter-placement"
+   ],
+   "edits": [
+    "+damage-scaling",
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "damage-scaling",
+    "draw"
+   ],
+   "rationale": "Solidarity puts damage counters on the Attacking Pokémon when this Pokémon is hit, which is retaliation and counter-placement (scaling with the number of your Tandemaus/Maushold in play, so damage-scaling). The attack draws 2 cards, meeting draw.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-012",
+   "name": "Crustle",
+   "text": "Crustle\nAbility: Mysterious Rock Inn - Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex.\nAttack: Superb Scissors [Grass/Colorless/Colorless] 120 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "rationale": "The Ability prevents all damage from the opponent's Pokémon ex attacks, which meets damage-prevention (a conditional prevention). The attack's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-128",
+   "name": "Poochyena",
+   "text": "Poochyena\nAttack: Gnaw Off [Darkness/Colorless] 30+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus of extra damage that depends on a coin flip. The damage-boost definition excludes bonuses that depend on a coin flip, and damage-scaling excludes coin flips, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-126",
+   "name": "Glimmora",
+   "text": "Glimmora\nAbility: Shattering Crystal - When this Pokémon is Knocked Out, flip a coin. If heads, your opponent can't take any Prize cards for it.\nAttack: Poison Petals [Fighting] - Your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, put 6 damage counters on that Pokémon instead of 1.",
+   "reviewed_tags": [
+    "prize-manipulation",
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "prize-manipulation",
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "The Ability denies the opponent Prizes on a coin flip, which is prize-manipulation. The attack inflicts Poisoned (special-condition) and makes Poison put extra damage counters, which counts as counter-placement.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-031",
+   "name": "Team Rocket's Moltres ex",
+   "text": "Team Rocket's Moltres ex\nAttack: Flame Screen [Fire/Colorless/Colorless] 110 - During your opponent's next turn, this Pokémon takes 50 less damage from attacks (after applying Weakness and Resistance).\nAttack: Evil Incineration [Fire/Colorless/Colorless/Colorless] - Discard a Team Rocket's Energy from this Pokémon. If you do, discard your opponent's Active Pokémon and all attached cards.",
+   "reviewed_tags": [
+    "damage-reduction"
+   ],
+   "edits": [
+    "-energy-removal"
+   ],
+   "model_tags": [
+    "damage-reduction"
+   ],
+   "rationale": "Flame Screen reduces damage this Pokémon takes during the opponent's next turn, which meets damage-reduction. Evil Incineration discards the opponent's Active Pokémon with all attached cards rather than Knocking it Out; this is not energy-removal (whole Pokémon discard excluded) and not prize-manipulation (discarding instead of KO excluded), and discarding our own Energy is a cost, not damage to our Pokémon, so no recoil.",
+   "suggested_new_tag": "instant-discard-ko"
+  },
+  {
+   "printing_id": "sv07-003",
+   "name": "Ledian",
+   "text": "Ledian\nAbility: Glittering Star Pattern - When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may switch in 1 of your opponent's Benched Pokémon that has 90 HP or less remaining to the Active Spot.\nAttack: Swift [Colorless/Colorless] 70 - This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "gust",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "gust",
+    "ignore-effects"
+   ],
+   "rationale": "The Ability drags an opponent's Benched Pokémon to the Active Spot, which meets gust. The attack ignores Weakness, Resistance and effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-062",
+   "name": "Maschiff",
+   "text": "Maschiff\nAttack: Ambush [Darkness] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip damage bonus, which the damage-boost definition explicitly excludes, and it is not a game-state count, so damage-scaling does not apply. No other tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08.5-178",
+   "name": "Walking Wake ex",
+   "text": "Walking Wake ex\nAbility: Azure Seas - Damage from attacks used by this Pokémon isn't affected by any effects on your opponent's Active Pokémon.\nAttack: Catharsis Roar [Water/Colorless/Colorless] 120+ - If your opponent's Active Pokémon is affected by a Special Condition, this attack does 120 more damage.",
+   "reviewed_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects",
+    "damage-boost"
+   ],
+   "rationale": "The Ability makes attack damage ignore effects on the opponent's Active Pokémon, meeting ignore-effects. The attack's conditional bonus of fixed extra damage if the Defending Pokémon has a Special Condition meets damage-boost; it does not inflict a condition itself, so no special-condition tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "svp-003",
+   "name": "Quaxly",
+   "text": "Quaxly\nAttack: Water Splash [Water/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus of damage that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count so it is not damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-152",
+   "name": "Hero's Cape",
+   "text": "Hero's Cape\nThe Pokémon this card is attached to gets +100 HP.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "The Tool gives the attached Pokémon extra HP, which meets the increase-hp definition; no other effect is present.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-056",
+   "name": "Raichu",
+   "text": "Raichu\nAttack: Quick Blow [Lightning] 20+ - Flip a coin. If heads, this attack does 50 more damage.\nAttack: Strong Volt [Lightning/Lightning/Colorless] 150 - Discard a Lightning Energy from this Pokémon.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Quick Blow's extra damage depends on a coin flip, so it is not damage-boost per the definition. Strong Volt discards an Energy from the user's own Pokémon as a cost, which is not opponent energy-removal and is not damage to the user's Pokémon, so no recoil or other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-162",
+   "name": "Cynthia's Power Weight",
+   "text": "Cynthia's Power Weight\nThe Cynthia's Pokémon this card is attached to gets +70 HP.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "The Tool raises the HP of the Pokémon it is attached to, which meets the increase-hp definition; it has no other effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "mep-008",
+   "name": "Golduck",
+   "text": "Golduck\nAbility: Damp - Pokémon in play (both yours and your opponent's) lose all Abilities that require those Pokémon to be Knocked Out.\nAttack: Hydro Pump [Colorless/Colorless/Colorless] 60+ - This attack does 20 more damage for each Water Energy attached to this Pokémon.",
+   "reviewed_tags": [
+    "damage-scaling",
+    "ability-lock"
+   ],
+   "edits": [
+    "+ability-lock"
+   ],
+   "model_tags": [
+    "ability-lock",
+    "damage-scaling"
+   ],
+   "rationale": "Damp turns off only a narrow kind of Abilities (those triggered by being Knocked Out) for the opponent too, which falls under ability-lock since it disables some kinds of the opponent's Abilities. Hydro Pump's damage grows with the number of Water Energy attached, which meets damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-099",
+   "name": "Pangoro",
+   "text": "Pangoro\nAttack: Torment [Darkness] 30 - Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.\nAttack: Power Tackle [Darkness/Darkness/Colorless] 160 - During your next turn, this Pokémon can't attack.",
+   "reviewed_tags": [
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "stall"
+   ],
+   "rationale": "Torment stops the Defending Pokémon from using a chosen attack, which meets the stall definition (can't use a chosen attack). Power Tackle's self-restriction on attacking is a drawback, not recoil (no damage to own Pokémon) and not a tagged effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-014",
+   "name": "Floragato",
+   "text": "Floragato\nAttack: Seed Bomb [Grass] 30 -\nAttack: Magic Whip [Colorless/Colorless] 50 - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "Magic Whip switches out the opponent's Active Pokémon to the Bench, with the opponent choosing the replacement, which meets the gust definition. Seed Bomb is plain damage with no extra effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-151",
+   "name": "Bouffalant",
+   "text": "Bouffalant\nAttack: Ready to Ram [Colorless/Colorless] 40 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if this Pokémon is Knocked Out), put 6 damage counters on the Attacking Pokémon.\nAttack: Smashing Headbutt [Colorless/Colorless/Colorless/Colorless] 150 - Discard 2 Energy from this Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Ready to Ram puts damage counters on the Attacking Pokémon when this Pokémon is hit, meeting retaliation and counter-placement. Smashing Headbutt discards Energy from this Pokémon itself, which is a self-cost but not damage to own Pokémon, so no recoil and no energy-removal (which targets the opponent).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-061",
+   "name": "Poliwhirl",
+   "text": "Poliwhirl\nAttack: Wave Splash [Water] 20 -\nAttack: Frog Hop [Water/Colorless] 30+ - Flip a coin. If heads, this attack does 60 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Wave Splash is a vanilla attack. Frog Hop's bonus damage depends on a coin flip, which the damage-boost definition excludes, and it is not a game-state count, so damage-scaling does not apply either.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-137",
+   "name": "Skeledirge ex",
+   "text": "Skeledirge ex\nAbility: Incendiary Song - Once during your turn, you may discard a Basic Fire Energy card from your hand in order to use this Ability. During this turn, attacks used by your Pokémon do 60 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).\nAttack: Luster Burn [Fire/Fire] 160 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "rationale": "Incendiary Song gives a fixed bonus to attack damage, which meets damage-boost. Luster Burn's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects. Discarding the Energy from hand is a cost, not energy removal or search.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv06-091",
+   "name": "Sandygast",
+   "text": "Sandygast\nAttack: Sand Attack [Psychic] 10 - During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen.\nAttack: Spooky Shot [Psychic/Colorless/Colorless] 30 -",
+   "reviewed_tags": [
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "stall"
+   ],
+   "rationale": "Sand Attack forces the opponent to flip a coin for the Defending Pokémon's attack to happen, which meets the stall definition. Spooky Shot is a vanilla damage attack with no tag-worthy effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv01-111",
+   "name": "Medicham",
+   "text": "Medicham\nAttack: Acu-Punch-Ture [Fighting] 30 - Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.\nAttack: Kick Shot [Fighting] 90 - Flip a coin. If tails, this attack does nothing.",
+   "reviewed_tags": [
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "stall"
+   ],
+   "rationale": "Acu-Punch-Ture stops the Defending Pokémon from using a chosen attack next turn, which meets the stall definition (can't use a chosen attack). Kick Shot is just a coin-flip-based damage attack with no other effect, so no tag applies to it.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-053",
+   "name": "Great Tusk ex",
+   "text": "Great Tusk ex\nAbility: Quaking Demolition - Once at the end of your turn (after your attack), if this Pokémon is in the Active Spot, you must discard the top 5 cards of your deck.\nAttack: Great Bash [Fighting/Colorless/Colorless/Colorless] 260 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects"
+   ],
+   "rationale": "The attack's damage ignores effects on the opponent's Active Pokémon, meeting ignore-effects. The Ability discards cards from your own deck, not the opponent's, so it is not mill, and it is not recoil since it does not damage Pokémon.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5w-003",
+   "name": "Leavanny",
+   "text": "Leavanny\nAttack: Healing Wrapping [Colorless] - Heal 100 damage from each of your Basic Pokémon.\nAttack: X-Scissor [Grass/Colorless] 90+ - Flip a coin. If heads, this attack does 40 more damage.",
+   "reviewed_tags": [
+    "healing"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "healing"
+   ],
+   "rationale": "Healing Wrapping removes damage counters from your own Pokémon (multiple Basic Pokémon), meeting healing. X-Scissor's bonus depends on a coin flip, so it is not damage-boost.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-094",
+   "name": "Carkol",
+   "text": "Carkol\nAttack: Knock Away [Fighting] 20+ - Flip a coin. If heads, this attack does 40 more damage.\nAttack: Boulder Crush [Fighting/Colorless/Colorless/Colorless] 80 -",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Knock Away's bonus damage depends on a coin flip, which the damage-boost definition excludes, and it is not a game-state count so damage-scaling does not apply. Boulder Crush is vanilla damage, so no tag is earned.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08.5-158",
+   "name": "Iron Crown ex",
+   "text": "Iron Crown ex\nAbility: Cobalt Command - Attacks used by your Future Pokémon, except any Iron Crown ex, do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).\nAttack: Twin Shotels [Psychic/Colorless/Colorless] - This attack does 50 damage to 2 of your opponent's Pokémon. This attack's damage isn't affected by Weakness or Resistance, or by any effects on those Pokémon.",
+   "reviewed_tags": [
+    "damage-boost",
+    "multi-target",
+    "bench-reach",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-boost",
+    "multi-target",
+    "bench-reach",
+    "ignore-effects"
+   ],
+   "rationale": "Cobalt Command gives a fixed damage bonus to Future Pokémon's attacks, so damage-boost. Twin Shotels hits 2 of the opponent's Pokémon, so multi-target, and since it can choose Benched Pokémon, bench-reach. Its damage isn't affected by effects on the targets, so ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "30th-117",
+   "name": "Eevee",
+   "text": "Eevee\nAttack: Quick Attack [Colorless/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip damage bonus; the damage-boost definition excludes bonuses that depend on a coin flip, and damage-scaling excludes coin flips, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-222",
+   "name": "Wigglytuff ex",
+   "text": "Wigglytuff ex\nAbility: Expanding Body - If this Pokémon has any Special Energy attached, it gets +100 HP.\nAttack: Friend Tackle [Colorless/Colorless/Colorless] 90+ - If you played a Supporter card from your hand during this turn, this attack does 90 more damage.",
+   "reviewed_tags": [
+    "damage-boost",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp",
+    "damage-boost"
+   ],
+   "rationale": "Expanding Body gives this Pokémon extra HP when Special Energy is attached, meeting increase-hp. Friend Tackle does a fixed bonus amount of damage if a Supporter was played this turn, a conditional bonus meeting damage-boost (not a per-count scaling).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5b-049",
+   "name": "Conkeldurr",
+   "text": "Conkeldurr\nAbility: Craftsmanship - This Pokémon gets +40 HP for each Fighting Energy attached to it.\nAttack: Swing Around [Fighting/Colorless/Colorless/Colorless] 100+ - Flip 2 coins. This attack does 50 more damage for each heads.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "Craftsmanship gives this Pokémon more HP based on attached Fighting Energy, which meets increase-hp. Swing Around's bonus damage depends on coin flips, so it is neither damage-boost nor damage-scaling (coin flips aren't a game-state count).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02-092",
+   "name": "Punk Helmet",
+   "text": "Punk Helmet\nIf the Darkness Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 4 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "When the holder is damaged by an attack, it places damage counters on the Attacking Pokémon, which meets retaliation and counter-placement (the counters go on the attacker because the holder was hit). It does not affect the holder's damage taken, HP or anything else.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-119",
+   "name": "Koraidon",
+   "text": "Koraidon\nAttack: Primordial Beatdown [Fighting/Colorless] 30× - This attack does 30 damage for each of your Ancient Pokémon in play.\nAttack: Shred [Fire/Fighting/Colorless] 130 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-scaling",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-scaling",
+    "ignore-effects"
+   ],
+   "rationale": "Primordial Beatdown's damage grows with the count of Ancient Pokémon in play, meeting damage-scaling. Shred ignores effects on the opponent's Active Pokémon, meeting ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "mep-007",
+   "name": "Psyduck",
+   "text": "Psyduck\nAbility: Damp - Pokémon in play (both yours and your opponent's) lose all Abilities that require those Pokémon to be Knocked Out.\nAttack: Collision [Colorless/Colorless] 20 -",
+   "reviewed_tags": [
+    "ability-lock"
+   ],
+   "edits": [
+    "+ability-lock"
+   ],
+   "model_tags": [
+    "ability-lock"
+   ],
+   "rationale": "Damp turns off a specific kind of Ability (those triggered by the Pokémon being Knocked Out) for both players, which meets ability-lock since it covers only some kinds of Abilities. The attack is plain damage with no other effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me01-127",
+   "name": "Risky Ruins",
+   "text": "Risky Ruins\nWhenever any player puts a Basic non-Darkness Pokémon onto their Bench during their turn, place 2 damage counters on that Pokémon.",
+   "reviewed_tags": [
+    "recoil",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "counter-placement",
+    "recoil"
+   ],
+   "rationale": "The Stadium puts damage counters on Basic non-Darkness Pokémon benched by either player, so it hits the opponent's Pokémon (counter-placement) and also your own (recoil, since an effect hitting both players' Pokémon counts). It only affects Benched Pokémon as they arrive, not an attack, so bench-reach and multi-target do not apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-099",
+   "name": "Meditite",
+   "text": "Meditite\nAttack: Steady Punch [Fighting] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and a coin flip is not a game-state count for damage-scaling. No other effect on the card meets a tag definition.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-002",
+   "name": "Yanma",
+   "text": "Yanma\nAttack: Whirlwind [Colorless] - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)\nAttack: Razor Wing [Grass/Colorless] 30 -",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "Whirlwind switches out the opponent's Active Pokémon and they choose the replacement, which meets the gust definition. Razor Wing is plain damage with no extra effect, so it earns no tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02-024",
+   "name": "Piloswine",
+   "text": "Piloswine\nAttack: Rising Lunge [Colorless/Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage.\nAttack: Frost Smash [Water/Colorless/Colorless] 70 -",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Rising Lunge's bonus damage depends on a coin flip, which the damage-boost definition excludes, and it is not a game-state count so damage-scaling does not apply. Frost Smash is plain damage, so no tags apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-130",
+   "name": "Archaludon ex",
+   "text": "Archaludon ex\nAbility: Assemble Alloy - When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may attach up to 2 Basic Metal Energy cards from your discard pile to your Metal Pokémon in any way you like.\nAttack: Metal Defender [Metal/Metal/Metal] 220 - During your opponent's next turn, this Pokémon has no Weakness.",
+   "reviewed_tags": [
+    "acceleration",
+    "energy-recovery"
+   ],
+   "edits": [
+    "-damage-reduction"
+   ],
+   "model_tags": [
+    "acceleration",
+    "energy-recovery"
+   ],
+   "rationale": "The Ability attaches Energy from the discard pile beyond the normal attachment, meeting acceleration plus energy-recovery. The attack's removal of Weakness is not damage-reduction by definition, so no tag applies for it.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-150",
+   "name": "Exploud",
+   "text": "Exploud\nAttack: Sudden Shout [Colorless] - Discard your opponent's Active Pokémon and all attached cards. If this Pokémon didn't evolve from Loudred during this turn, this attack does nothing.\nAttack: Headbang [Colorless/Colorless/Colorless] 140 -",
+   "reviewed_tags": [],
+   "edits": [
+    "-energy-removal",
+    "-prize-manipulation"
+   ],
+   "model_tags": [],
+   "rationale": "Sudden Shout discards the opponent's Active Pokémon and all its attached cards instead of Knocking it Out; discarding a whole Pokémon with its cards isn't energy-removal, and it isn't prize-manipulation either. Headbang is vanilla damage, so no tags apply.",
+   "suggested_new_tag": "instant-discard"
+  },
+  {
+   "printing_id": "me02-084",
+   "name": "Mega Lopunny ex",
+   "text": "Mega Lopunny ex\nAttack: Gale Thrust [Colorless] 60+ - If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 170 more damage.\nAttack: Spiky Hopper [Colorless/Colorless] 160 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-boost",
+    "ignore-effects"
+   ],
+   "rationale": "Gale Thrust has a conditional fixed damage bonus (moved from Bench to Active this turn), which meets damage-boost. Spiky Hopper's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-005",
+   "name": "Shiftry",
+   "text": "Shiftry\nAttack: Expelling Tornado [Grass] - Choose 3 of your opponent's Benched Pokémon. If you do, shuffle all of your opponent's Benched Pokémon that you didn't choose, and all cards attached to those Pokémon, into their deck.\nAttack: Energy Loop [Colorless/Colorless] 140 - Put an Energy attached to this Pokémon into your hand.",
+   "reviewed_tags": [],
+   "edits": [
+    "-energy-removal"
+   ],
+   "model_tags": [],
+   "rationale": "Expelling Tornado removes the opponent's Benched Pokémon by shuffling them away with attached cards, which is neither energy-removal (whole Pokémon shuffled), hand-disruption, nor gust, so no tag fits. Energy Loop returns an attached Energy to your hand, which is not taken from the discard pile or deck, so it is not energy-recovery or search, and it is not acceleration.",
+   "suggested_new_tag": "bench-disruption"
+  },
+  {
+   "printing_id": "sv02-161",
+   "name": "Vigoroth",
+   "text": "Vigoroth\nAttack: Confront [Colorless/Colorless] 40 -\nAttack: Sharp Claws [Colorless/Colorless/Colorless] 60+ - Flip a coin. If heads, this attack does 60 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Confront is vanilla damage. Sharp Claws gains bonus damage only on a coin flip, which the damage-boost definition excludes, and it is not a game-state count for damage-scaling. No tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-110",
+   "name": "Orthworm ex",
+   "text": "Orthworm ex\nAbility: Pummeling Payback - If this Pokémon is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon for each Metal Energy attached to this Pokémon.\nAttack: Rock Tomb [Colorless/Colorless/Colorless/Colorless] 150 - During your opponent's next turn, the Defending Pokémon can't retreat.",
+   "reviewed_tags": [
+    "retaliation",
+    "movement-lock",
+    "counter-placement",
+    "damage-scaling"
+   ],
+   "edits": [
+    "+counter-placement",
+    "+damage-scaling"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "damage-scaling",
+    "movement-lock"
+   ],
+   "rationale": "Pummeling Payback puts damage counters on the Attacking Pokémon when this Pokémon is hit, which is retaliation plus counter-placement, and the number scales with attached Metal Energy, so damage-scaling applies. Rock Tomb stops the Defending Pokémon from retreating, which is movement-lock.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-166",
+   "name": "Luxurious Cape",
+   "text": "Luxurious Cape\nIf the Pokémon this card is attached to doesn't have a Rule Box, it gets +100 HP, and if it is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 more Prize card. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
+   "reviewed_tags": [
+    "prize-manipulation",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp",
+    "prize-manipulation"
+   ],
+   "rationale": "The Tool gives the attached non-Rule Box Pokémon extra HP, meeting increase-hp. It also gives the opponent an extra Prize card when the Pokémon is Knocked Out, which changes how Prizes are taken, so prize-manipulation applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-045",
+   "name": "Veluza",
+   "text": "Veluza\nAbility: Food Prep - Attacks used by this Pokémon cost Colorless less for each Kofu card in your discard pile.\nAttack: Sonic Edge [Colorless/Colorless/Colorless/Colorless] 110 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects"
+   ],
+   "rationale": "Sonic Edge's damage ignores effects on the opponent's Active Pokémon, meeting ignore-effects. Food Prep reduces only attack costs, which is not attaching Energy (acceleration) or retreat reduction, so no tag applies for it.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-011",
+   "name": "Amoonguss ex",
+   "text": "Amoonguss ex\nAttack: Spore Ball [Grass] 30 - Your opponent's Active Pokémon is now Asleep.\nAttack: Champignon's Swing [Grass/Colorless] 100+ - Flip a coin. If heads, this attack does 80 more damage.",
+   "reviewed_tags": [
+    "special-condition"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "special-condition"
+   ],
+   "rationale": "Spore Ball inflicts Asleep on the opponent's Active Pokémon, meeting special-condition. Champignon's Swing's bonus depends on a coin flip, which is not a damage-boost or damage-scaling, so no tag applies for it.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-117",
+   "name": "Lycanroc ex",
+   "text": "Lycanroc ex\nAttack: Rock Throw [Fighting] 40 -\nAttack: Scary Fangs [Fighting/Colorless/Colorless] 140 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put 10 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Scary Fangs punishes the Attacking Pokémon when this Pokémon is hit by putting damage counters on it, meeting retaliation and counter-placement (counters on the attacker because it was hit). Rock Throw is a vanilla attack with no effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv01-012",
+   "name": "Gogoat",
+   "text": "Gogoat\nAttack: Rising Lunge [Colorless/Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage.\nAttack: Solar Beam [Grass/Colorless/Colorless] 110 -",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Rising Lunge's bonus damage depends on a coin flip, which the damage-boost definition excludes, and it is not a game-state count so it is not damage-scaling. Solar Beam is plain damage with no effect. No tags apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-142",
+   "name": "Tatsugiri ex",
+   "text": "Tatsugiri ex\nAttack: Surprise Pump [Fire/Water] 100 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.\nAttack: Cinnabar Lure [Fire/Water/Darkness] - Look at the top 10 cards of your deck. You may put any number of Pokémon you find there onto your Bench. Shuffle the other cards back into your deck.",
+   "reviewed_tags": [
+    "pokemon-search",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects",
+    "pokemon-search"
+   ],
+   "rationale": "Surprise Pump's damage ignores effects on the opponent's Active Pokémon, meeting ignore-effects. Cinnabar Lure looks at the top cards of the deck and puts Pokémon onto the Bench, meeting pokemon-search.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-048",
+   "name": "Buizel",
+   "text": "Buizel\nAttack: Quick Attack [Colorless] 10+ - Flip a coin. If heads, this attack does 10 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-020",
+   "name": "Rapidash",
+   "text": "Rapidash\nAttack: Burning Run [Fire/Colorless] 60+ - Flip a coin. If heads, this attack does 60 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip, which the damage-boost definition explicitly excludes, and a coin flip isn't a game-state count for damage-scaling. No other tag's definition is met.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08.5-059",
+   "name": "Umbreon",
+   "text": "Umbreon\nAttack: Feint Attack [Darkness] - This attack does 50 damage to 1 of your opponent's Pokémon. This attack's damage isn't affected by Weakness or Resistance, or by any effects on that Pokémon.\nAttack: Pitch-Black Blade [Darkness/Colorless/Colorless] 140 - During your next turn, this Pokémon can't attack.",
+   "reviewed_tags": [
+    "bench-reach",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "bench-reach",
+    "ignore-effects"
+   ],
+   "rationale": "Feint Attack can hit any of the opponent's Pokémon, including Benched ones, so it meets bench-reach, and it ignores effects on the target, so it meets ignore-effects. It hits only one Pokémon per use, so it is not multi-target. Pitch-Black Blade only stops the Pokémon from attacking next turn; this is a drawback on your own Pokémon, not recoil, damage to your own Pokémon, or a stall on the opponent.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-159",
+   "name": "Dragonite ex",
+   "text": "Dragonite ex\nAttack: Wing Attack [Colorless] 70 -\nAttack: Mighty Meteor [Water/Lightning] 140+ - Flip a coin. If heads, this attack does 140 more damage. If tails, during your next turn, this Pokémon can't attack.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The bonus damage depends on a coin flip, so it is not damage-boost. The tails drawback only stops this Pokémon from attacking on my own next turn, which is not recoil and not stall, since stall is about the opponent's Pokémon. No tag's definition is met.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-149",
+   "name": "Zangoose",
+   "text": "Zangoose\nAttack: Fury Cutter [Colorless] 10+ - Flip 3 coins. If 1 of them is heads, this attack does 20 more damage. If 2 of them are heads, this attack does 50 more damage. If all of them are heads, this attack does 80 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The attack's extra damage depends entirely on coin flip results. Coin flips aren't a game-state count, so this isn't damage-scaling, and a coin-flip-dependent bonus isn't a damage-boost, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-036",
+   "name": "Scorbunny",
+   "text": "Scorbunny\nAttack: Quick Attack [Colorless] 10+ - Flip a coin. If heads, this attack does 10 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and a coin flip is not a game-state count for damage-scaling. No other effects are present.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-240",
+   "name": "Tinkaton ex",
+   "text": "Tinkaton ex\nAttack: Big Hammer [Colorless/Colorless] 30× - This attack does 30 damage for each card in your hand.\nAttack: Pulverizing Press [Psychic/Colorless/Colorless] 140 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-scaling",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-scaling",
+    "ignore-effects"
+   ],
+   "rationale": "Big Hammer's damage grows with the number of cards in your hand, a game-state count, so it is damage-scaling. Pulverizing Press ignores effects on the opponent's Active Pokémon, so it meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-120",
+   "name": "Klawf ex",
+   "text": "Klawf ex\nAbility: Counterattacking Pincer - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), discard an Energy from the Attacking Pokémon.\nAttack: Falling Press [Fighting/Colorless/Colorless] 100+ - Flip a coin. If heads, this attack does 80 more damage.",
+   "reviewed_tags": [
+    "retaliation",
+    "energy-removal"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "retaliation",
+    "energy-removal"
+   ],
+   "rationale": "The Ability punishes the Attacking Pokémon by discarding its Energy when this Pokémon is hit, which meets retaliation, and the Energy discard from the opponent's Pokémon also meets energy-removal. The coin-flip bonus damage is not a damage-boost, as that tag excludes coin-flip-dependent bonuses.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-164",
+   "name": "Rookidee",
+   "text": "Rookidee\nAttack: Send Back [Colorless] 10 - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "The attack switches out the opponent's Active Pokémon and lets them choose the replacement, which meets the gust definition (forcing the opponent to switch). It does not affect the user's own Pokémon, so switch does not apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-037",
+   "name": "Ludicolo",
+   "text": "Ludicolo\nAbility: Vibrant Dance - All of your Pokémon in play get +40 HP. The effect of Vibrant Dance doesn't stack.\nAttack: Hydro Splash [Water/Water/Colorless] 130 -",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "Vibrant Dance gives all of your Pokémon in play extra HP, which meets increase-hp. Hydro Splash is a plain damage attack with no extra effect, so it earns no tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5b-078",
+   "name": "Braviary",
+   "text": "Braviary\nAttack: Aerial Ace [Colorless] 40+ - Flip a coin. If heads, this attack does 40 more damage.\nAttack: Speed Wing [Colorless/Colorless/Colorless/Colorless] 130 -",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Aerial Ace's bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count so it is not damage-scaling. Speed Wing is vanilla damage with no effect. No tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-146",
+   "name": "Zamazenta",
+   "text": "Zamazenta\nAttack: Strong Bash [Metal/Metal/Colorless] 70 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if this Pokémon is Knocked Out), put damage counters on the Attacking Pokémon equal to the damage done to this Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The attack sets up a retaliation effect: when this Pokémon is hit during the opponent's next turn, it puts damage counters on the Attacker equal to the damage taken, meeting retaliation and counter-placement (counters on the Attacking Pokémon because it was hit).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv05-065",
+   "name": "Azumarill",
+   "text": "Azumarill\nAttack: Play Rough [Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage.\nAttack: Power Tackle [Psychic/Colorless/Colorless] 140 - During your next turn, this Pokémon can't attack.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Play Rough's extra damage depends on a coin flip, so it is not damage-boost. Power Tackle only stops this Pokémon from attacking next turn, which is a drawback on the user, not damage to own Pokémon (no recoil) and not a stall on the opponent.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "svp-178",
+   "name": "Kyogre ex",
+   "text": "Kyogre ex\nAttack: Winding Waves [Water/Colorless/Colorless] 80 - You may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)\nAttack: Tidal Surge [Water/Water/Colorless/Colorless] 230 - Discard 2 Energy from this Pokémon.",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "Winding Waves may switch out the opponent's Active Pokémon, with the opponent choosing the replacement, which meets the gust definition. Tidal Surge discards Energy from the attacker itself, which is an attack cost on own Pokémon rather than opponent energy removal, and is not recoil damage, so neither tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv06-031",
+   "name": "Chimchar",
+   "text": "Chimchar\nAttack: Firebreathing [Fire/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus damage amount that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count so it is not damage-scaling either. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-138",
+   "name": "Applin",
+   "text": "Applin\nAttack: Nutrients [Colorless] - Heal 30 damage from 1 of your Pokémon.\nAttack: Trip Over [Grass/Fire] 20+ - Flip a coin. If heads, this attack does 30 more damage.",
+   "reviewed_tags": [
+    "healing"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "healing"
+   ],
+   "rationale": "Nutrients removes damage counters from one of your Pokémon, which meets healing. Trip Over's bonus damage depends on a coin flip, so it is not damage-boost and not damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me03-059",
+   "name": "Klefki",
+   "text": "Klefki\nAttack: Memory Lock [Metal] 30 - Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.",
+   "reviewed_tags": [
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "stall"
+   ],
+   "rationale": "The attack stops the Defending Pokémon from using a chosen attack next turn, which meets the stall definition (can't use a chosen attack). It doesn't turn off Abilities, so no ability-lock.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-135",
+   "name": "Mega Scrafty ex",
+   "text": "Mega Scrafty ex\nAbility: Counterattacking Crest - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 5 damage counters on the Attacking Pokémon.\nAttack: Outlaw Leg [Darkness/Darkness/Colorless] 160 - Discard a random card from your opponent's hand. Discard the top card of your opponent's deck.",
+   "reviewed_tags": [
+    "retaliation",
+    "hand-disruption",
+    "mill",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "hand-disruption",
+    "mill"
+   ],
+   "rationale": "The Ability puts damage counters on the Attacking Pokémon when this Pokémon is hit, which meets retaliation and counter-placement. The attack discards a random card from the opponent's hand (hand-disruption) and discards the top card of their deck (mill).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-175",
+   "name": "Bravery Charm",
+   "text": "Bravery Charm\nThe Basic Pokémon this card is attached to gets +50 HP.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "The Tool raises the HP of the Basic Pokémon it is attached to, which meets the increase-hp definition. It has no other effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-092",
+   "name": "Gliscor",
+   "text": "Gliscor\nAttack: Pierce [Colorless] 40 -\nAttack: Toxic Sting [Colorless/Colorless/Colorless] 80 - Flip a coin. If heads, your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, put 2 damage counters on that Pokémon instead of 1.",
+   "reviewed_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "Toxic Sting can Poison the opponent's Active Pokémon on heads, meeting special-condition. The Poison puts 2 damage counters instead of 1 at Pokémon Checkup, which counts as counter-placement. Pierce is a vanilla attack.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me05-073",
+   "name": "Antique Skull Fossil",
+   "text": "Antique Skull Fossil\nAbility: Spiny Skull - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 3 damage counters on the Attacking Pokémon.\nPlay this card as if it were a 60-HP Basic Colorless Pokémon. This card can't be affected by any Special Conditions and can't retreat.\n\nAt any time during your turn, you may discard this card from play.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Spiny Skull places damage counters on the Attacking Pokémon when this Pokémon is damaged, which is retaliation plus counter-placement. It is immune to Special Conditions, which is not condition-heal and not effect-prevention of attacks/Abilities as defined (it only covers Special Conditions, but that is a prevention of attack effects on this Pokémon, so effect-prevention is a plausible near-miss); I keep to the clear retaliation effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me03-086",
+   "name": "Growing Grass Energy",
+   "text": "Growing Grass Energy\nAs long as this card is attached to a Pokémon, it provides Grass Energy.\nThe Grass Pokémon this card is attached to gets +20 HP.",
+   "reviewed_tags": [
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp"
+   ],
+   "rationale": "The Energy gives the attached Grass Pokémon +20 HP, which meets increase-hp. It provides Energy normally with no extra attachment, so there is no acceleration, and it has no other effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-121",
+   "name": "Dudunsparce ex",
+   "text": "Dudunsparce ex\nAttack: Tenacious Tail [Colorless] 60× - This attack does 60 damage for each of your opponent's Pokémon ex in play.\nAttack: Destructive Drill [Colorless/Colorless/Colorless] 150 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-scaling",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-scaling",
+    "ignore-effects"
+   ],
+   "rationale": "Tenacious Tail scales damage with the count of opponent's Pokémon ex in play, meeting damage-scaling. Destructive Drill ignores effects on the opponent's Active Pokémon, meeting ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-119",
+   "name": "Team Rocket's Nidoking ex",
+   "text": "Team Rocket's Nidoking ex\nAttack: Tainted Horn [Darkness/Darkness/Colorless] 100 - Your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, put 8 damage counters on that Pokémon instead of 1.\nAttack: Kingly Impact [Darkness/Darkness/Darkness/Colorless] 240 -",
+   "reviewed_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "Tainted Horn inflicts Poisoned, meeting special-condition, and makes Poison put extra damage counters on the opponent's Pokémon, meeting counter-placement (extra counters from a Special Condition). Kingly Impact is a plain damage attack with no effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "30th-102",
+   "name": "Jirachi ex",
+   "text": "Jirachi ex\nAttack: Wish Granter [Colorless] - Draw cards until you have 7 cards in your hand.\nAttack: Swift [Colorless/Colorless/Colorless] 150 - This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "draw",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "draw",
+    "ignore-effects"
+   ],
+   "rationale": "Wish Granter draws cards until a hand size is reached, meeting draw. Swift's damage ignores Weakness, Resistance and any effects on the opponent's Active Pokémon, so it goes through damage reduction and prevention, meeting ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "30th-022",
+   "name": "Wishiwashi",
+   "text": "Wishiwashi\nAbility: Counterattack Grouping - If your Wishiwashi or Wishiwashi ex is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if your Pokémon\t\tis Knocked Out), place 3 damage counters on the Attacking Pokémon.\nAttack: Surprise Attack [Water] 30 - Flip a coin. If tails, this attack does nothing.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The Ability punishes the Attacking Pokémon with damage counters when hit, meeting retaliation and counter-placement. The attack's coin flip makes it do nothing on tails, but that is not forcing the opponent to flip, so it is not stall; it only affects its own attack.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-118",
+   "name": "Staryu",
+   "text": "Staryu\nAttack: Swift [Water/Colorless] 30 - This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects"
+   ],
+   "rationale": "Swift's damage ignores any effects on the opponent's Active Pokémon, so it bypasses damage reduction and prevention, which meets the ignore-effects definition. It has no other effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "mep-051",
+   "name": "Oshawott",
+   "text": "Oshawott\nAttack: Razor Shell [Water/Colorless] 10+ - Flip a coin. If heads, this attack does 30 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus of extra damage that depends on a coin flip. The damage-boost definition excludes coin-flip bonuses, and damage-scaling excludes coin flips, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me05-024",
+   "name": "Manectric",
+   "text": "Manectric\nAttack: Flashing Barrier [Lightning/Lightning] 50 - During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Evolution Pokémon.\nAttack: Sonic Edge [Lightning/Lightning/Lightning] 110 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "rationale": "Flashing Barrier prevents damage from a condition (Evolution attackers) during the opponent's next turn, which meets damage-prevention; it does not prevent effects, so not effect-prevention. Sonic Edge's damage ignores effects on the opponent's Active Pokémon, which meets ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv07-134",
+   "name": "Deluxe Bomb",
+   "text": "Deluxe Bomb\nIf the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The Tool punishes the Attacking Pokémon by putting damage counters on it when the holder is hit, which meets retaliation and counter-placement (counters placed on the Attacker because your Pokémon was hit). It does not hit the opponent's Bench, so no bench-reach or multi-target.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-030",
+   "name": "Crocalor",
+   "text": "Crocalor\nAttack: Heat Breath [Fire/Colorless] 30+ - Flip a coin. If heads, this attack does 50 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip bonus to damage; per the damage-boost definition, a bonus that depends on a coin flip isn't a damage boost, and it isn't a game-state count for damage-scaling either, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10.5w-074",
+   "name": "Lillipup",
+   "text": "Lillipup\nAttack: Play Rough [Colorless] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count, so no tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-150",
+   "name": "Mewtwo",
+   "text": "Mewtwo\nAttack: Reflective Barrier [Colorless/Colorless] 20 - During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put damage counters on the Attacking Pokémon equal to the damage done to this Pokémon.\nAttack: Psyslash [Psychic/Psychic/Colorless] 130 - Discard 2 Energy from this Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "Reflective Barrier puts damage counters on the Attacking Pokémon when this Pokémon is hit, meeting retaliation and counter-placement (both tags together). Psyslash discards Energy from this Pokémon as a cost, which is not opponent energy removal and not damage to own Pokémon, so no tag.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-159",
+   "name": "Spiky Energy",
+   "text": "Spiky Energy\nAs long as this card is attached to a Pokémon, it provides Colorless Energy.\n\nIf the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "When the holder is hit in the Active Spot, damage counters go on the Attacking Pokémon, which is punishing the attacker (retaliation) and placing counters directly (counter-placement). No other tag's definition is met.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-111",
+   "name": "Drilbur",
+   "text": "Drilbur\nAttack: Rising Lunge [Colorless] 10+ - Flip a coin. If heads, this attack does 10 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip bonus of extra damage. A bonus that depends on a coin flip isn't a damage boost by definition, and it isn't a game-state count, so no tags apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08.5-050",
+   "name": "Riolu",
+   "text": "Riolu\nAttack: Quick Attack [Fighting] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "Quick Attack's bonus damage depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other effect applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-078",
+   "name": "Bellibolt",
+   "text": "Bellibolt\nAbility: Insulator - Prevent all damage done to this Pokémon by attacks from your opponent's Lightning Pokémon.\nAttack: Thunderous Edge [Lightning/Colorless/Colorless] 100 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "damage-prevention",
+    "ignore-effects"
+   ],
+   "rationale": "Insulator prevents damage from attacks under a condition (opponent's Lightning Pokémon), meeting damage-prevention. Thunderous Edge's damage ignores effects on the opponent's Active Pokémon, meeting ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-049",
+   "name": "Bruxish",
+   "text": "Bruxish\nAbility: Counterattack - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.\nAttack: Big Bite [Water/Colorless] 50 - During your opponent's next turn, the Defending Pokémon can't retreat.",
+   "reviewed_tags": [
+    "retaliation",
+    "movement-lock",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "movement-lock"
+   ],
+   "rationale": "Counterattack puts damage counters on the Attacking Pokémon when this Pokémon is hit, meeting retaliation and counter-placement (both tags together). Big Bite stops the Defending Pokémon from retreating next turn, meeting movement-lock.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-157",
+   "name": "Tandemaus",
+   "text": "Tandemaus\nAttack: Play Rough [Colorless] 10+ - Flip a coin. If heads, this attack does 10 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a count-based scaling effect either. No tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv08-066",
+   "name": "Wattrel",
+   "text": "Wattrel\nAttack: Aerial Ace [Lightning] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect bonus is dependent on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02-030",
+   "name": "Yamper",
+   "text": "Yamper\nAttack: Play Rough [Lightning/Colorless] 20+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect bonus is dependent on a coin flip, which the damage-boost definition explicitly excludes, and it isn't a game-state count, so damage-scaling doesn't apply either. No other tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv06-017",
+   "name": "Applin",
+   "text": "Applin\nAttack: Tumbling Attack [Grass] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip-dependent damage bonus, which the damage-boost definition explicitly excludes, and it is not a game-state count, so damage-scaling does not apply either. No other tag fits.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-033",
+   "name": "Swoobat",
+   "text": "Swoobat\nAttack: Attraction Wave [Psychic] 30 - Your opponent's Active Pokémon is now Confused. Put 6 damage counters instead of 3 on that Pokémon for this Special Condition.",
+   "reviewed_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "The attack inflicts Confused, which meets special-condition. It also changes the Special Condition so it puts extra damage counters on the Pokémon, which meets the counter-placement note about extra counters from a Special Condition.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04.5-166",
+   "name": "Tinkatuff",
+   "text": "Tinkatuff\nAttack: Play Rough [Colorless/Colorless] 30+ - Flip a coin. If heads, this attack does 30 more damage.\nAttack: Pulverizing Press [Psychic/Colorless/Colorless] 60 - This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+   "reviewed_tags": [
+    "ignore-effects"
+   ],
+   "edits": [
+    "+ignore-effects"
+   ],
+   "model_tags": [
+    "ignore-effects"
+   ],
+   "rationale": "Play Rough's bonus depends on a coin flip, so it is not damage-boost. Pulverizing Press ignores effects on the opponent's Active Pokémon, meeting ignore-effects.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me02.5-068",
+   "name": "Hop's Pincurchin ex",
+   "text": "Hop's Pincurchin ex\nAbility: Counterattack Quills - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 3 damage counters on the Attacking Pokémon.\nAttack: Spiky Thunder [Lightning/Lightning/Colorless] 120 - Draw 2 cards.",
+   "reviewed_tags": [
+    "retaliation",
+    "draw",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "draw"
+   ],
+   "rationale": "Counterattack Quills puts damage counters on the Attacking Pokémon when this one is hit, meeting retaliation and counter-placement (both tags together). Spiky Thunder draws 2 cards, meeting draw.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "30th-047",
+   "name": "Pikachu",
+   "text": "Pikachu\nAttack: Play Rough [Colorless] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a bonus that depends on a coin flip, which the damage-boost definition explicitly excludes, and it is not a game-state count for damage-scaling. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-062",
+   "name": "Poliwrath",
+   "text": "Poliwrath\nAttack: Bubble Beam [Water] 50 - Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.\nAttack: Heroic Punch [Water/Colorless/Colorless] 100+ - Flip a coin. If heads, this attack does 150 more damage.",
+   "reviewed_tags": [
+    "special-condition"
+   ],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [
+    "special-condition"
+   ],
+   "rationale": "Bubble Beam can inflict Paralyzed on the opponent's Active Pokémon, which meets special-condition. Heroic Punch's bonus damage depends on a coin flip, so it is not damage-boost, and it is not a game-state count, so not damage-scaling.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv10-160",
+   "name": "Squawkabilly",
+   "text": "Squawkabilly\nAttack: Push Down [Colorless] 20 - You may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "The attack optionally forces the opponent to switch their Active Pokémon out to the Bench (they choose the replacement), which meets the gust definition. No other effects apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv01-006",
+   "name": "Cacturne",
+   "text": "Cacturne\nAbility: Counterattack Quills - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.\nAttack: Spike Shot [Colorless/Colorless/Colorless] 110 -",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "The Ability puts damage counters on the Attacking Pokémon when this Pokémon is hit, which meets retaliation and counter-placement (counters put on the attacker because your Pokémon was hit). The attack is plain damage with no other effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me04-007",
+   "name": "Chesnaught",
+   "text": "Chesnaught\nAbility: Needly Armor - If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 3 damage counters on the Attacking Pokémon for each Grass Energy attached to this Pokémon.\nAttack: Impound [Grass/Grass/Colorless] 160 - During your opponent's next turn, the Defending Pokémon can't retreat.",
+   "reviewed_tags": [
+    "retaliation",
+    "movement-lock",
+    "counter-placement",
+    "damage-scaling"
+   ],
+   "edits": [
+    "+counter-placement",
+    "+damage-scaling"
+   ],
+   "model_tags": [
+    "counter-placement",
+    "retaliation",
+    "damage-scaling",
+    "movement-lock"
+   ],
+   "rationale": "Needly Armor puts damage counters on the Attacking Pokémon when this Pokémon is hit, meeting counter-placement and retaliation (the paired rule); counters scale with attached Grass Energy, meeting damage-scaling. Impound stops the Defending Pokémon from retreating, meeting movement-lock.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv09-008",
+   "name": "Maractus",
+   "text": "Maractus\nAbility: Exploding Needles - If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, put 6 damage counters on the Attacking Pokémon.\nAttack: Corner [Colorless] 20 - During your opponent's next turn, the Defending Pokémon can't retreat.",
+   "reviewed_tags": [
+    "retaliation",
+    "movement-lock",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement",
+    "movement-lock"
+   ],
+   "rationale": "Exploding Needles puts damage counters on the Attacking Pokémon when this Pokémon is KO'd, which is retaliation and counter-placement. Corner stops the Defending Pokémon from retreating next turn, meeting movement-lock.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me05-082",
+   "name": "Tremendous Bomb",
+   "text": "Tremendous Bomb\nIf the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, is in the Active Spot, and takes 240 or more damage from an attack from your opponent's Mega Evolution Pokémon ex (even if this Pokémon is Knocked Out), place 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "counter-placement",
+    "retaliation"
+   ],
+   "rationale": "When the holder is hit by the opponent's attack, it puts damage counters on the Attacking Pokémon, which meets counter-placement (counters on the attacker because your Pokémon was hit) and retaliation. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03-197",
+   "name": "Vengeful Punch",
+   "text": "Vengeful Punch\nIf the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, put 4 damage counters on the Attacking Pokémon.",
+   "reviewed_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "retaliation",
+    "counter-placement"
+   ],
+   "rationale": "When the holder is Knocked Out by an opponent's attack, it punishes the Attacking Pokémon by putting damage counters on it, which meets retaliation and counter-placement (counters placed on the attacker because your Pokémon was hit).",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv06.5-029",
+   "name": "Crobat",
+   "text": "Crobat\nAbility: Shadowy Envoy - Once during your turn, if you played Janine's Secret Art from your hand this turn, you may draw cards until you have 8 cards in your hand.\nAttack: Poison Fang [Darkness/Colorless] 120 - Your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, put 2 damage counters on that Pokémon instead of 1.",
+   "reviewed_tags": [
+    "draw",
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "draw",
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "The Ability draws cards up to a hand size, meeting draw. The attack Poisons the Defending Pokémon, meeting special-condition, and Poison puts 2 counters instead of 1, which the counter-placement definition explicitly counts.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me04-065",
+   "name": "Mega Dragalge ex",
+   "text": "Mega Dragalge ex\nAttack: Corrosive Liquid [Colorless/Colorless] - Discard all Pokémon Tools and Special Energy from all of your opponent's Pokémon.\nAttack: Pernicious Poison [Water/Darkness] - Your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, place 16 damage counters on that Pokémon instead of 1.",
+   "reviewed_tags": [
+    "energy-removal",
+    "special-condition",
+    "counter-placement"
+   ],
+   "edits": [
+    "+counter-placement"
+   ],
+   "model_tags": [
+    "energy-removal",
+    "special-condition",
+    "counter-placement"
+   ],
+   "rationale": "Corrosive Liquid discards Special Energy from all of the opponent's Pokémon, which meets energy-removal, and it hits every opposing Pokémon with that discard, though that is not damage. Pernicious Poison inflicts Poisoned (special-condition) and makes Poison place extra damage counters, which meets counter-placement.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv04-079",
+   "name": "Flittle",
+   "text": "Flittle\nAttack: Quick Attack [Psychic] 10+ - Flip a coin. If heads, this attack does 20 more damage.",
+   "reviewed_tags": [],
+   "edits": [
+    "-damage-boost"
+   ],
+   "model_tags": [],
+   "rationale": "The only effect is a coin-flip bonus to damage, and the damage-boost definition excludes bonuses that depend on a coin flip. No other tag applies.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv06-111",
+   "name": "Okidogi",
+   "text": "Okidogi\nAbility: Adrena-Power - If this Pokémon has any Darkness Energy attached, it gets +100 HP, and the attacks it uses do 100 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).\nAttack: Good Punch [Fighting/Fighting] 70 -",
+   "reviewed_tags": [
+    "damage-boost",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "damage-boost",
+    "increase-hp"
+   ],
+   "rationale": "The Ability gives a fixed +damage bonus to its attacks when a Darkness Energy is attached, which meets damage-boost, and also grants extra HP to itself, which meets increase-hp. The attack is plain damage with no other effect.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv02-151",
+   "name": "Orthworm",
+   "text": "Orthworm\nAbility: Nutritional Iron - If this Pokémon has 3 or more Metal Energy attached, it gets +100 HP.\nAttack: Shoot Through [Colorless/Colorless/Colorless/Colorless] 100 - This attack also does 30 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+   "reviewed_tags": [
+    "bench-reach",
+    "multi-target",
+    "increase-hp"
+   ],
+   "edits": [
+    "+increase-hp"
+   ],
+   "model_tags": [
+    "increase-hp",
+    "bench-reach",
+    "multi-target"
+   ],
+   "rationale": "The Ability gives this Pokémon extra HP under a condition, which meets increase-hp. The attack hits the Active Pokémon and also 1 Benched Pokémon, which meets bench-reach and multi-target.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "sv03.5-012",
+   "name": "Butterfree",
+   "text": "Butterfree\nAttack: Whirlwind [Grass] 60 - Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)\nAttack: Bye-Bye Flight [Colorless/Colorless] - Choose 1 of your opponent's Benched Pokémon. Shuffle that Pokémon and all attached cards into their deck, and then shuffle this Pokémon and all attached cards into your deck. If your opponent has no Benched Pokémon, this attack does nothing.",
+   "reviewed_tags": [
+    "gust"
+   ],
+   "edits": [
+    "+gust"
+   ],
+   "model_tags": [
+    "gust"
+   ],
+   "rationale": "Whirlwind makes the opponent switch their Active Pokémon, meeting gust. Bye-Bye Flight shuffles the opponent's Benched Pokémon away and also shuffles your own Pokémon into your deck, but it is not a Knock Out, damage, or energy discard, so recoil, energy-removal, and prize-manipulation do not apply.",
+   "suggested_new_tag": null
+  },
+  {
+   "printing_id": "me03-039",
+   "name": "Hippopotas",
+   "text": "Hippopotas\nAttack: Sand Attack [Fighting] 10 - During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen.\nAttack: Bite [Fighting/Colorless/Colorless] 60 -",
+   "reviewed_tags": [
+    "stall"
+   ],
+   "edits": [
+    "+stall"
+   ],
+   "model_tags": [
+    "stall"
+   ],
+   "rationale": "Sand Attack makes the opponent flip a coin for the Defending Pokémon's attack to happen, which meets the stall definition (must flip a coin for its attack to happen). Bite is a vanilla damage attack with no extra effect.",
+   "suggested_new_tag": null
+  }
+ ]
+}
