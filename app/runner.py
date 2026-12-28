@@ -27,12 +27,13 @@ from app.enrichment.pipeline import poll_and_apply_batch, submit_enrichment_batc
 from app.enrichment.queries import InFlightBatch, get_in_flight_batches
 from app.enrichment.taxonomy import PROMPT_VERSION, TAXONOMY_VERSION
 
-# Since #115 a re-tagged card has no vector until the embedding step, and semantic search only
-# ranks cards with a current vector. The app and the runner read the same version constants,
-# so deploy order can't hide the gap; only finishing this run closes it.
+# Since #115 a re-tagged card has no tags or vector until this run finishes: a judged search can only
+# pick it by its effects, and the fallback ranking's semantic search can't rank it at all. The app
+# and the runner read the same version constants, so deploy order can't hide the gap; only finishing
+# this run closes it.
 REMINDER_AFTER_SUBMIT = (
-    "Reminder: concept search returns nothing for these cards until this run finishes. "
-    "Semantic-only queries come back empty for them and mixed queries rank them by tags only; "
+    "Reminder: until this run finishes, concept search finds these cards only by the meaning of their "
+    "effects, not by their tags, and not at all when the judge is unavailable; "
     "filtering and browsing are unaffected. The routine is: bump the version, then run the runner "
     "straight away, and let it finish."
 )

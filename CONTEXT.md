@@ -102,6 +102,10 @@ _Avoid_: content hash, cache key.
 The per-unique-text state table keyed by `dedupe_key`: `tags`, `normalized_description`, `suggested_new_tag`, `rationale`, the version stamps, `status`/`batch_id` (resumability), and the `vector(1024)` embedding. Separate from `cards` because enrichment is once-per-text while `cards` is once-per-printing.
 _Avoid_: tags table, embeddings table.
 
+**Effect vectors**:
+One `voyage-4-large` embedding per distinct *sentence* of the catalog's effects (`effect_sentence_vector`), which the judged search compares a query with. An effect is one line of the canonical card text after the name with at least 20 characters of its own; its sentences leave out the attack/Ability header and reminder text in brackets. An effect is as close as its closest sentence, a card as its closest effect. Built from card text alone, so they don't depend on tagging. Separate from the one `card_enrichment` vector per card, which embeds the normalized description.
+_Avoid_: card embedding, chunk vectors.
+
 ### Quality validation
 
 **Gold set**:
@@ -109,7 +113,7 @@ The ~120-card, human-hand-labeled, hard-case-stratified reference set — the gr
 _Avoid_: test set, sample.
 
 **LLM-as-judge**:
-An independent, cross-family model (an OpenAI flagship reasoning model) that re-tags every unique text and rubric-grades the descriptions, feeding the disagreement queue. Cross-family so its errors decorrelate from the Claude Sonnet 5.5 taggee; itself validated against the gold set before being trusted at scale.
+(Checks the *tags*, offline. The model that reads cards during a search is the **search judge**, § Retrieval.) An independent, cross-family model (an OpenAI flagship reasoning model) that re-tags every unique text and rubric-grades the descriptions, feeding the disagreement queue. Cross-family so its errors decorrelate from the Claude Sonnet 5.5 taggee; itself validated against the gold set before being trusted at scale.
 _Avoid_: validator, grader, second model.
 
 **Hero set**:
@@ -131,27 +135,43 @@ _Avoid_: error pair.
 ### Retrieval
 
 **Parse object**:
-The `{filters, concept, concept_rewritten, tags}` output of the single parse call. `filters` = the closed, enum-enforced hard-gate zone; `concept` = residual natural-language intent (kept for fall-through logging + cache); `concept_rewritten` = the mechanical, card-text-register string that gets embedded; `tags` = query-side functional tags for the tag-match path.
+The `{filters, concept, concept_rewritten, tags}` output of the single parse call. `filters` = the closed, enum-enforced hard-gate zone; `concept` = residual natural-language intent (kept for fall-through logging + cache); `concept_rewritten` = the mechanical, card-text-register string that gets embedded; `tags` = query-side functional tags, which pick cards for the search judge and drive the tag-match path.
 _Avoid_: query object, parsed query.
 
 **Query/passage asymmetry**:
-Passages (card descriptions) are embedded `input_type=document` offline; queries are embedded `input_type=query` on the request path. Passages use `voyage-4-large` and queries `voyage-4`; the voyage-4 series share one embedding space and are retrieval-tuned to land the two in the same neighborhood — the mechanism that makes a rewritten concept match real card text.
+Passages (card descriptions and effect sentences) are embedded `input_type=document` offline; queries are embedded `input_type=query` on the request path. Passages use `voyage-4-large` and queries `voyage-4`; the voyage-4 series share one embedding space and are retrieval-tuned to land the two in the same neighborhood — the mechanism that makes a rewritten concept match real card text.
 _Avoid_: query encoding.
 
 **Candidate pool**:
-The gated set (`WITH gated`) — the shared universe both retrieval paths rank within. Materialized once from the hard gate so semantic and tag-match see the same admitted cards (RRF is only well-defined over a shared candidate set).
+The gated set — every card entity the filters and facets admit. The judged search picks the cards to read from it, and in the fallback ranking both paths rank within it (RRF is only well-defined over a shared candidate set).
 _Avoid_: result set, filtered set.
 
+**Judged search**:
+How a query with a `concept_rewritten` is ranked. The likeliest cards of the candidate pool go to the search judge in rounds, and its scores decide what is shown and in what order; a card scoring under 0.2, or never read, is hidden and not counted in `total`. With a tag, the opening round is the cards of the 30 closest effects plus every card carrying a query tag (and, for a Pokémon, Energy or Trainer search, every `any-card-search` card), and it is the only round unless three clear matches (0.9 and up) lack the tag. Otherwise **shifted rounds** follow: 30 unread cards at a time, closest to the query vector moved toward the matches and away from the misses, until two weak rounds in a row or 300 cards. The whole list is cached, so another page never judges again. If the opening round or the query embedding fails, the search uses the **fallback ranking** (semantic search, tag-match path, RRF merge) instead, which has no Exact or Partly.
+_Avoid_: reranking, AI search.
+
+**Search judge**:
+Gemini Decision 2, reading two whole cards per question during a search. A card's score is its chance of doing what the player asked: P(both) + P(that card). Not the LLM-as-judge that validates tags.
+_Avoid_: reranker, grader.
+
+**Exact / Partly**:
+The two groups a judged search shows: Exact from a score of 0.85, Partly from 0.2. Only a label on the score; the 0.9 that steers shifted rounds is separate.
+_Avoid_: tiers, confidence levels.
+
+**Semantic search**:
+The fallback path that ranks pool cards by cosine distance between the query vector and each card's `card_enrichment` vector (its normalized mechanical description). The judged search uses effect vectors instead.
+_Avoid_: vector search.
+
 **Tag-match path**:
-The retrieval path that ranks pool cards by query-tag overlap count (any-of, require ≥ 1), not Jaccard (which would penalize richly-tagged staples). Precise on anticipated concepts; goes quiet on un-tagged ones, letting semantic carry them.
+The fallback path that ranks pool cards by query-tag overlap count (any-of, require ≥ 1), not Jaccard (which would penalize richly-tagged staples). Precise on anticipated concepts; goes quiet on un-tagged ones, letting semantic carry them. Also how a search with tags but no concept is ranked. The judged search uses tags only to pick cards to read, not to rank them.
 _Avoid_: tag search, tag filter.
 
 **RRF merge**:
-Combines the semantic and tag-match paths. Cards are grouped by how many query tags they carry, most first, so a full tag match always outranks a partial one and a partial one outranks a card with none. Within a group: equal-weight Reciprocal Rank Fusion (`score = Σ 1/(60 + rank)`) by rank position only — no score normalization across the two incomparable scales. Cards in one group share a tag rank, so meaning decides their order, not release date. Final tie-break: cosine distance ascending, then `dedupe_key`.
+The fallback ranking for a query with both a concept and tags: combines the semantic and tag-match paths. Cards are grouped by how many query tags they carry, most first, so a full tag match always outranks a partial one and a partial one outranks a card with none. Within a group: equal-weight Reciprocal Rank Fusion (`score = Σ 1/(60 + rank)`) by rank position only — no score normalization across the two incomparable scales. Cards in one group share a tag rank, so meaning decides their order, not release date. Final tie-break: cosine distance ascending, then `dedupe_key`.
 _Avoid_: score blending, weighted merge.
 
 **Matched signals**:
-The per-result structural provenance exposed to the UI — `matched.tags` (which query tags the card carries) and `matched.semantic` (whether the vector path surfaced it). Nearly free from the merge; makes conceptual search legible. Not the cut per-result LLM "why it matched" explanation.
+The per-result structural provenance exposed to the UI — `matched.tags` (which query tags the card carries) and `matched.semantic` (whether closeness of meaning surfaced it: in a judged search, the card was among the closest effects or in a shifted round). They say why a card was considered; Exact / Partly says how well it fits. Nearly free; makes conceptual search legible. Not the cut per-result LLM "why it matched" explanation.
 _Avoid_: match reason, explanation.
 
 **Faceted mode**:
@@ -165,7 +185,7 @@ The standing, always-usable structured-filter controls, across the top of the ma
 _Avoid_: sidebar, facets panel.
 
 **Concept indicator**:
-The distinct, removable UI element for the semantic/tag component of a query — the part no structured control can express. Removing it drops semantic ranking and falls back to pure filter/browse; pairs with the per-result matched-signals chip.
+The distinct, removable UI element for the semantic/tag component of a query — the part no structured control can express. Removing it drops the judged ranking and falls back to pure filter/browse; pairs with the per-result matched-signals chip.
 _Avoid_: search chip, concept tag.
 
 **Deck panel**:
