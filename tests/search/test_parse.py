@@ -1,5 +1,7 @@
+import pytest
+
 from app.search.models import AttackFilter, IntRange
-from app.search.parse import enforce_filters, normalize_query
+from app.search.parse import add_kind_tags, enforce_filters, normalize_query
 
 
 def test_normalize_query_lowercases_and_collapses_whitespace() -> None:
@@ -79,3 +81,55 @@ def test_enforce_filters_drops_an_invalid_element_in_a_list_field() -> None:
     filters = enforce_filters({"sub_category": ["ex", "not-a-sub-category"]})
 
     assert filters.sub_category is None
+
+
+_SEARCH_KINDS = ["pokemon-search", "energy-search", "trainer-search"]
+_RECOVERY_KINDS = ["pokemon-recovery", "energy-recovery", "trainer-recovery"]
+
+
+@pytest.mark.parametrize(
+    ("query", "tags", "widened"),
+    [
+        ("abilities that search my deck", ["any-card-search"], ["any-card-search", *_SEARCH_KINDS]),
+        ("items that recover stuff from my discard", ["any-card-recovery"], ["any-card-recovery", *_RECOVERY_KINDS]),
+        # Each any-card tag is widened on its own, and other tags are kept.
+        ("heals and searches my deck", ["healing", "any-card-search"], ["healing", "any-card-search", *_SEARCH_KINDS]),
+        (
+            "search my deck and my discard pile",
+            ["any-card-search", "any-card-recovery"],
+            ["any-card-search", "any-card-recovery", *_SEARCH_KINDS, *_RECOVERY_KINDS],
+        ),
+        (
+            "get a pokemon back and search my deck",
+            ["pokemon-recovery", "any-card-search"],
+            ["pokemon-recovery", "any-card-search", *_SEARCH_KINDS],
+        ),
+        # Only a whole word means "any card".
+        ("search my deck for many cards", ["any-card-search"], ["any-card-search", *_SEARCH_KINDS]),
+    ],
+)
+def test_a_search_that_names_no_kind_of_card_gets_the_tags_for_every_kind(
+    query: str, tags: list[str], widened: list[str]
+) -> None:
+    assert add_kind_tags(query, tags) == widened
+
+
+@pytest.mark.parametrize(
+    ("query", "tags"),
+    [
+        *[
+            (f"search my deck for {word} card", ["any-card-search"])
+            for word in ("any", "anything", "whatever", "whichever", "every", "specific", "exact", "ANY", "any-type")
+        ],
+        ("get any card back from my discard pile", ["any-card-recovery"]),
+        ("search my deck for a pokemon", ["any-card-search", "pokemon-search"]),
+        ("search my deck for energy", ["energy-search", "any-card-search"]),
+        ("search my deck for a supporter", ["any-card-search", "trainer-search"]),
+        ("get energy back from the discard", ["any-card-recovery", "energy-recovery"]),
+        ("search my deck for a supporter", ["trainer-search"]),
+        ("draw cards", ["draw"]),
+        ("something nice", []),
+    ],
+)
+def test_a_search_that_asks_for_any_card_or_names_a_kind_keeps_its_tags(query: str, tags: list[str]) -> None:
+    assert add_kind_tags(query, tags) == tags

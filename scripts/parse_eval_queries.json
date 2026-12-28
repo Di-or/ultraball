@@ -121,5 +121,13 @@
   {"difficulty": "hard", "group": "attack box: damage that isn't an attack's own", "query": "take 30 less damage", "filters": {}, "tags": ["damage-reduction"]},
   {"difficulty": "hard", "group": "attack box: damage that isn't an attack's own", "query": "put 6 damage counters on their pokemon", "filters": {}, "tags": ["counter-placement"]},
   {"difficulty": "hard", "group": "attack box: damage that isn't an attack's own", "query": "does 30 damage to one of their benched pokemon", "filters": {}, "tags": ["bench-reach"]},
-  {"difficulty": "hard", "group": "attack box: damage that isn't an attack's own", "query": "attacks that do 50 damage to themselves", "filters": {}, "filters_also": [{"category": "Pokemon"}], "tags": ["recoil"]}
+  {"difficulty": "hard", "group": "attack box: damage that isn't an attack's own", "query": "attacks that do 50 damage to themselves", "filters": {}, "filters_also": [{"category": "Pokemon"}], "tags": ["recoil"]},
+  {"difficulty": "hard", "group": "own drawback", "query": "attackers that can't attack again next turn", "filters": {}, "filters_also": [{"category": "Pokemon"}], "tags": [], "note": "The card's own limit, so no tag that limits the opponent (#172)."},
+  {"difficulty": "hard", "group": "own drawback", "query": "stuck in the active spot after it attacks", "filters": {}, "filters_also": [{"category": "Pokemon"}], "tags": []},
+  {"difficulty": "hard", "group": "own drawback", "query": "attacks that lose all their energy", "filters": {}, "filters_also": [{"category": "Pokemon"}], "tags": []},
+  {"difficulty": "hard", "group": "aimed at the opponent", "query": "prevent attacking next turn", "filters": {}, "tags": ["stall"], "note": "Harmful with no side named, so meant for the opponent (#172)."},
+  {"difficulty": "hard", "group": "aimed at the opponent", "query": "stop the opponent from retreating", "filters": {}, "tags": ["movement-lock"]},
+  {"group": "type names", "query": "dark pokemon", "filters": {"category": "Pokemon", "types": ["Darkness"]}, "tags": [], "note": "Players' nicknames for a type must come back as the stored name (#172)."},
+  {"group": "type names", "query": "steel pokemon", "filters": {"category": "Pokemon", "types": ["Metal"]}, "tags": []},
+  {"group": "type names", "query": "normal type pokemon", "filters": {"category": "Pokemon", "types": ["Colorless"]}, "tags": []}
 ]

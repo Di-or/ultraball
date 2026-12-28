@@ -1,8 +1,11 @@
 import logging
+import re
+from collections.abc import Sequence
 from typing import Any
 
 from pydantic import ValidationError
 
+from app.enrichment.taxonomy import KIND_TAGS
 from app.search.models import Filters
 
 logger = logging.getLogger(__name__)
@@ -10,12 +13,32 @@ logger = logging.getLogger(__name__)
 # Bumped whenever the filters schema or the parse prompt changes (a new enum value, a new
 # field, new tag definitions) — invalidates the lexical parse cache without an explicit
 # flush (CONTEXT.md: Parse cache).
-PARSE_VERSION = "v19"
+PARSE_VERSION = "v20"
 
 
 def normalize_query(query: str) -> str:
     """Lowercase, whitespace-collapsed form used as the parse-cache key basis."""
     return " ".join(query.strip().lower().split())
+
+
+# A search with one of these words does mean "any card". English only: in another language it is widened.
+_ASKS_FOR_ANY_CARD = re.compile(r"\b(any|anything|whatever|whichever|every|specific|exact)\b", re.IGNORECASE)
+
+
+def add_kind_tags(query: str, tags: Sequence[str]) -> list[str]:
+    """The parsed tags, plus every one-kind tag when the player named no kind of card.
+
+    The parse reads "items that recover stuff from my discard" as `any-card-recovery` alone, which
+    misses the cards that take one kind. This is code because parse-prompt wordings that did the
+    same broke unrelated searches (#172).
+    """
+    widened = list(tags)
+    if _ASKS_FOR_ANY_CARD.search(query):
+        return widened
+    for any_card_tag, kind_tags in KIND_TAGS.items():
+        if any_card_tag in tags and not set(kind_tags) & set(tags):
+            widened += kind_tags
+    return widened
 
 
 def enforce_filters(raw_filters: dict[str, Any]) -> Filters:

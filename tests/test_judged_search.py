@@ -315,6 +315,107 @@ async def test_only_cards_inside_the_filters_are_read(db_session: AsyncSession, 
     assert _groups(body) == {"item": "exact"}
 
 
+# ---------------------------------------------------------------- no kind of card named
+
+
+_NAMES_NO_KIND = "Items that search my deck"
+_EVERY_SEARCH_TAG = ("any-card-search", "pokemon-search", "energy-search", "trainer-search")
+
+
+async def test_a_search_that_names_no_kind_reads_and_credits_cards_that_take_one_kind(
+    db_session: AsyncSession, open_search
+) -> None:
+    await _seed(db_session, _cards("near", 30, 0.9), _card("ball", 0.1, tags=("pokemon-search",)))
+    judge = StubJudgeClient({"ball": 1.0})
+
+    async with open_search(judge, tags=("any-card-search",)) as search:
+        body = await search(_NAMES_NO_KIND)
+
+    assert [result["name"] for result in body["results"]] == ["ball"]
+    assert body["results"][0]["matched"] == {"tags": ["pokemon-search"], "semantic": False}
+
+
+async def test_a_search_that_names_no_kind_does_not_go_on_when_its_matches_carry_an_added_tag(
+    db_session: AsyncSession, open_search
+) -> None:
+    await _seed(db_session, _cards("ball", 3, 0.95, tags=("pokemon-search",)), _cards("near", 60, 0.9))
+    judge = StubJudgeClient(dict.fromkeys(_names("ball", range(3)), 1.0))
+
+    async with open_search(judge, tags=("any-card-search",)) as search:
+        await search(_NAMES_NO_KIND)
+
+    assert len(judge.rounds) == 1
+
+
+@pytest.mark.parametrize(
+    ("query", "tags", "judge_tags", "judge_meaning"),
+    [
+        (_NAMES_NO_KIND, ("any-card-search",), _EVERY_SEARCH_TAG, _NAMES_NO_KIND),
+        ("search my deck for any card", ("any-card-search",), ("any-card-search",), "Search your deck for any card."),
+        ("search my deck for a supporter", ("trainer-search",), ("trainer-search",), "Search your deck for any card."),
+    ],
+)
+async def test_the_judge_reads_the_player_s_words_only_when_tags_were_added_and_the_embedding_never_does(
+    db_session: AsyncSession,
+    open_search,
+    query: str,
+    tags: tuple[str, ...],
+    judge_tags: tuple[str, ...],
+    judge_meaning: str,
+) -> None:
+    class _RecordingEmbeddingClient(_QueryEmbeddingClient):
+        embedded: list[str] = []
+
+        async def embed_query(self, text: str) -> list[float]:
+            self.embedded.append(text)
+            return await super().embed_query(text)
+
+    await _seed(db_session, _card("a", 0.9))
+    judge = StubJudgeClient({"a": 1.0})
+    embedding_client = _RecordingEmbeddingClient()
+
+    async with open_search(
+        judge, tags=tags, concept="Search your deck for any card.", embedding_client=embedding_client
+    ) as search:
+        await search(query)
+
+    assert judge.requests == [JudgeRequest(query, judge_meaning, judge_tags)]
+    assert embedding_client.embedded == ["Search your deck for any card."]
+
+
+async def test_the_parse_cache_keeps_the_raw_reading_and_a_cached_search_is_widened_too(
+    db_session: AsyncSession, open_search
+) -> None:
+    await _seed(db_session, _card("a", 0.9), _card("b", 0.9, rarity="Common"))
+    judge = StubJudgeClient({"a": 1.0, "b": 1.0})
+
+    async with open_search(judge, tags=("any-card-search",), concept="any card") as search:
+        await search(_NAMES_NO_KIND)
+        # Other facets, so the judge is asked again and shows what the cached reading gave it.
+        await search(_NAMES_NO_KIND, facets={"rarity": ["Common"]})
+
+    [cached] = await db_session.scalars(select(ParseCacheEntry))
+    assert (cached.tags, cached.concept_rewritten) == (["any-card-search"], "any card")
+    assert judge.requests == [JudgeRequest(_NAMES_NO_KIND, _NAMES_NO_KIND, _EVERY_SEARCH_TAG)] * 2
+
+
+async def test_two_searches_with_the_same_reading_are_judged_apart_and_other_casing_is_not(
+    db_session: AsyncSession, open_search
+) -> None:
+    await _seed(db_session, _card("a", 0.9))
+    judge = StubJudgeClient({"a": 1.0})
+
+    async with open_search(judge, tags=("any-card-search",)) as search:
+        await search("items that search my deck")
+        await search("ITEMS that search my deck")
+        await search("items that look through my deck")
+
+    assert [request.query for request in judge.requests] == [
+        "items that search my deck",
+        "items that look through my deck",
+    ]
+
+
 # ---------------------------------------------------------------- what is shown
 
 

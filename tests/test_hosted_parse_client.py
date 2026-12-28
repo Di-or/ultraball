@@ -3,6 +3,7 @@ import json
 import httpx
 import pytest
 
+from app.catalog.card_types import CARD_TYPES
 from app.catalog.set_models import CatalogSet
 from app.clients import parse_client
 from app.clients.parse_client import HostedParseClient, build_parse_json_schema, build_system_prompt
@@ -148,6 +149,18 @@ def test_system_prompt_carries_the_parse_rules_the_eval_trialled_after_the_tag_g
     assert "Tag only effects the query describes" in instructions
 
 
+def test_system_prompt_ends_with_the_rule_for_whose_side_an_effect_falls_on() -> None:
+    # Word for word as tested (#172): three other wordings each broke other searches.
+    assert build_system_prompt(()).endswith(
+        """
+- Whose side an effect falls on: a limit or cost that a card's own attack or Ability puts on the card itself \
+("has to sit out a turn once it hits", "stuck in the Active Spot after it swings") is that card's own drawback. \
+Don't use a tag defined as limiting the opponent for it, and don't turn it into an effect on the opponent in \
+`concept_rewritten`. When the query asks to do something harmful without saying to whom ("stop attacks", \
+"strip Energy"), it is meant for the opponent, and gets the tag for that."""
+    )
+
+
 def test_system_prompt_maps_bench_queries_onto_the_v4_bench_damage_tags() -> None:
     # v4 (#101): each of the three tags answers one question, so a query gets one per thing it asks.
     instructions = build_system_prompt(())
@@ -216,6 +229,16 @@ def test_schema_limits_energy_type_to_special_plus_null() -> None:
     schema = build_parse_json_schema(_SETS)
 
     assert schema["properties"]["filters"]["properties"]["energy_type"]["enum"] == ["Special", None]
+
+
+def test_schema_limits_types_to_the_ten_stored_names() -> None:
+    # Free text let "dark pokemon" come back as `Dark`, which no card is stored as (#172).
+    types = build_parse_json_schema(_SETS)["properties"]["filters"]["properties"]["types"]
+
+    assert types["items"]["enum"] == list(CARD_TYPES)
+    assert set(CARD_TYPES) == {
+        "Colorless", "Darkness", "Dragon", "Fighting", "Fire", "Grass", "Lightning", "Metal", "Psychic", "Water",
+    }  # fmt: skip
 
 
 def test_schema_nests_strict_cost_and_damage_ranges_in_attack() -> None:

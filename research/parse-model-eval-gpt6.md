@@ -249,3 +249,18 @@ After [trial 5](trial-5-run.md#after-the-run-the-owners-review-2026-12-06), the 
 **One miss in 369 calls, on a query the change doesn't touch.** "find a specific card in my deck" lost `any-card-search` once. Repeated 40 times, v18 lost it once too, so it reads as run-to-run noise.
 
 **The first wording did cost accuracy.** It listed the damage that isn't an attack's own next to the `attack` description, and "cards like Boss's Orders" then lost `gust` in 7 of 80 calls, against 0 of 80 on v18. With that list moved to the "Further rules", it was 0 of 80. Three runs per query are too few to tell a slip like that from noise, so repeat any query that starts to miss.
+
+## Own drawbacks and type names (`PARSE_VERSION` v20)
+
+**Date:** 2026-12-28, `PARSE_VERSION` v20. 131 queries (55 standard, 76 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v20-raw.json`. This run sent the same requests 12 at a time, as v19's did.
+
+[#172](https://github.com/Di-or/ultraball/issues/172) added one line to the "Further rules" (whose side an effect falls on) and limited `types` to the ten stored names. Eight queries were added: three own drawbacks, two effects aimed at the opponent, and three type nicknames. 394 calls, none failed, $0.05.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low`, v20 (production) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.72s / 1.87s | 100% / 100% | 100% / 100% | $0.114 |
+
+**Every query right on every run**, the eight new ones included.
+
+**"Retreat for free" slips a little more often.** It was repeated because it was the first to break with other wordings. v20 read it as `switch` (alone or with `retreat-reduction`) in 7 of 133 calls: 0 of 3 in the eval, 2 of 10 in the first repeat, and 5 of 120 run side by side with v19, which missed 0 of 120. The wordings #172 rejected got 3 or 4 of 10 right. The line was kept as tested.
