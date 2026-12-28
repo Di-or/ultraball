@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ResultsGrid } from "./ResultsGrid";
 import type { SearchResult } from "../lib/types";
@@ -19,6 +19,7 @@ const CHARIZARD: SearchResult = {
   is_standard_legal: false,
   image: "https://assets.tcgdex.net/en/swsh/swsh4/25/low.webp",
   matched: null,
+  group: null,
 };
 
 function renderGrid(results: SearchResult[]) {
@@ -50,5 +51,31 @@ describe("ResultsGrid", () => {
     // A tile is the whole card (all its printings), so no one set code and number is meant.
     expect(screen.getByRole("img", { name: "Charizard (no image)" })).toHaveTextContent(/^Charizard$/);
     expect(screen.queryByRole("img", { name: "Charizard" })).not.toBeInTheDocument();
+  });
+
+  it("shows Exact and Partly results under their own headings", () => {
+    renderGrid([
+      { ...CHARIZARD, group: "exact" },
+      { ...CHARIZARD, printing_id: "sv1-1", name: "Sprigatito", group: "partly" },
+    ]);
+
+    expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Exact", "Partly"]);
+    expect(within(screen.getByRole("list", { name: "Exact" })).getByText("Charizard")).toBeInTheDocument();
+    const partly = within(screen.getByRole("list", { name: "Partly" }));
+    expect(partly.getByText("Sprigatito")).toBeInTheDocument();
+    expect(partly.queryByText("Charizard")).not.toBeInTheDocument();
+  });
+
+  it("leaves out the heading of a group with no cards on the page", () => {
+    renderGrid([{ ...CHARIZARD, group: "partly" }]);
+
+    expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Partly"]);
+  });
+
+  it("shows one list without headings when the results have no groups", () => {
+    renderGrid([CHARIZARD]);
+
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Search results" })).toBeInTheDocument();
   });
 });

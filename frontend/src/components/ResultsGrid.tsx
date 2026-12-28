@@ -1,6 +1,13 @@
 import { CardPlaceholder } from "./CardPlaceholder";
 import { MatchedChips } from "./MatchedChips";
-import type { SearchResult } from "../lib/types";
+import type { ResultGroup, SearchResult } from "../lib/types";
+
+// In the order the backend ranks them: every Exact result comes before the first Partly one.
+const GROUPS: { group: ResultGroup | null; heading: string | null }[] = [
+  { group: "exact", heading: "Exact" },
+  { group: "partly", heading: "Partly" },
+  { group: null, heading: null },
+];
 
 interface ResultsGridProps {
   results: SearchResult[];
@@ -34,30 +41,39 @@ export function ResultsGrid({
   return (
     <div>
       <p className="results-count">{total} cards</p>
-      <ul className="results-grid" aria-label="Search results">
-        {results.map((card) => (
-          <li key={card.printing_id}>
-            <button type="button" className="card-tile" onClick={() => onSelectCard(card)}>
-              {card.image ? (
-                <img src={card.image} alt={card.name} className="card-image" loading="lazy" />
-              ) : (
-                <CardPlaceholder name={card.name} />
-              )}
-              <div className="card-name">{card.name}</div>
-              <div className="card-meta">
-                {card.category}
-                {card.stage ? ` · ${card.stage}` : ""}
-                {card.hp != null ? ` · ${card.hp} HP` : ""}
-              </div>
-              {card.types.length > 0 && <div className="card-types">{card.types.join(", ")}</div>}
-              <MatchedChips matched={card.matched} />
-            </button>
-            <button type="button" className="add-to-deck" onClick={() => onAddToDeck(card)}>
-              Add to deck
-            </button>
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map(({ group, heading }) => {
+        const cards = results.filter((card) => card.group === group);
+        if (cards.length === 0) return null;
+        return (
+          <section key={heading}>
+            {heading && <h2>{heading}</h2>}
+            <ul className="results-grid" aria-label={heading ?? "Search results"}>
+              {cards.map((card) => (
+                <li key={card.printing_id}>
+                  <button type="button" className="card-tile" onClick={() => onSelectCard(card)}>
+                    {card.image ? (
+                      <img src={card.image} alt={card.name} className="card-image" loading="lazy" />
+                    ) : (
+                      <CardPlaceholder name={card.name} />
+                    )}
+                    <div className="card-name">{card.name}</div>
+                    <div className="card-meta">
+                      {card.category}
+                      {card.stage ? ` · ${card.stage}` : ""}
+                      {card.hp != null ? ` · ${card.hp} HP` : ""}
+                    </div>
+                    {card.types.length > 0 && <div className="card-types">{card.types.join(", ")}</div>}
+                    <MatchedChips matched={card.matched} />
+                  </button>
+                  <button type="button" className="add-to-deck" onClick={() => onAddToDeck(card)}>
+                    Add to deck
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

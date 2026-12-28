@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.catalog.models import Base as CatalogBase
 from app.enrichment.models import Base as EnrichmentBase
 from app.search.embedding_cache import Base as QueryEmbeddingCacheBase
+from app.search.judged_cache import Base as JudgedCacheBase
 from app.search.parse_cache import Base as ParseCacheBase
 
 
@@ -22,3 +23,4 @@ async def create_schema(engine: AsyncEngine) -> None:
         await conn.run_sync(EnrichmentBase.metadata.create_all)
         await conn.run_sync(ParseCacheBase.metadata.create_all)
         await conn.run_sync(QueryEmbeddingCacheBase.metadata.create_all)
+        await conn.run_sync(JudgedCacheBase.metadata.create_all)

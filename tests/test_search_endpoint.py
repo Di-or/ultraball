@@ -17,7 +17,7 @@ from app.search.parse import PARSE_VERSION
 from app.search.parse_cache import ParseCacheEntry, make_cache_key
 from tests.factories import make_card as _card
 from tests.factories import make_enrichment as _enrichment
-from tests.stubs import StubEmbeddingClient, StubParseClient
+from tests.stubs import StubEmbeddingClient, StubJudgeClient, StubParseClient
 
 
 class _CountingParseClient(ParseClient):
@@ -67,7 +67,7 @@ async def _client_with_parse_client(
     postgres_container: PostgresContainer, parse_client: ParseClient
 ) -> AsyncIterator[AsyncClient]:
     settings = Settings(database_url=postgres_container.get_connection_url())
-    app = create_app(settings, parse_client=parse_client)
+    app = create_app(settings, parse_client=parse_client, judge_client=StubJudgeClient())
 
     async with app.router.lifespan_context(app):
         transport = ASGITransport(app=app)
@@ -82,7 +82,9 @@ async def _client_with_clients(
     embedding_client: EmbeddingClient,
 ) -> AsyncIterator[AsyncClient]:
     settings = Settings(database_url=postgres_container.get_connection_url())
-    app = create_app(settings, parse_client=parse_client, embedding_client=embedding_client)
+    app = create_app(
+        settings, parse_client=parse_client, embedding_client=embedding_client, judge_client=StubJudgeClient()
+    )
 
     async with app.router.lifespan_context(app):
         transport = ASGITransport(app=app)
@@ -124,6 +126,7 @@ async def test_search_returns_the_gated_output_contract(client: AsyncClient, db_
         "is_standard_legal",
         "image",
         "matched",
+        "group",
     }
 
 

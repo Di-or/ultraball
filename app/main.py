@@ -27,6 +27,7 @@ from app.catalog.queries import (
 )
 from app.catalog.set_models import SetSummary
 from app.clients.embedding_client import EmbeddingClient, HostedEmbeddingClient
+from app.clients.judge_client import HostedJudgeClient, JudgeClient, JudgeRequest
 from app.clients.parse_client import HostedParseClient, ParseClient
 from app.config import Settings
 from app.db import make_engine, make_session_factory
@@ -34,7 +35,8 @@ from app.enrichment import status as enrichment_status
 from app.enrichment.models import CardEnrichment
 from app.schema import create_schema
 from app.search.gate import resolve_search_gate
-from app.search.models import Matched, SearchRequest, SearchResponse, SearchResult
+from app.search.judged import run_judged_search
+from app.search.models import Matched, ResultGroup, SearchRequest, SearchResponse, SearchResult
 from app.search.queries import run_rrf_search, run_search, run_semantic_search, run_tag_match_search
 
 
@@ -43,10 +45,12 @@ def create_app(
     *,
     parse_client: ParseClient | None = None,
     embedding_client: EmbeddingClient | None = None,
+    judge_client: JudgeClient | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
     parse_client = parse_client or HostedParseClient(api_key=settings.openai_api_key or "")
     embedding_client = embedding_client or HostedEmbeddingClient(api_key=settings.voyage_api_key or "")
+    judge_client = judge_client or HostedJudgeClient(api_key=settings.gemini_api_key or "")
     engine = make_engine(settings.database_url)
     session_factory = make_session_factory(engine)
 
@@ -80,8 +84,28 @@ def create_app(
             session, parse_client, embedding_client, request.query, request.filters, app.state.set_list
         )
 
+        # A search with a concept is ranked by the judge; without one, or if it can't be judged, by
+        # the routes below it (CONTEXT.md: Judged search).
+        judged = None
+        if request.query and gate.concept_rewritten and gate.query_vector is not None:
+            judged = await run_judged_search(
+                session,
+                judge_client,
+                JudgeRequest(request.query, gate.concept_rewritten, tuple(gate.tags)),
+                gate.query_vector,
+                gate.filters,
+                request.facets,
+                limit=request.limit,
+                offset=request.offset,
+            )
+
         page: list[tuple[Card, Matched | None]]
-        if gate.tags and gate.query_vector is not None:
+        groups: dict[str, ResultGroup] = {}
+        if judged is not None:
+            total = judged.total
+            page = [(result.card, result.matched) for result in judged.results]
+            groups = {result.card.dedupe_key: result.group for result in judged.results}
+        elif gate.tags and gate.query_vector is not None:
             ranked, total = await run_rrf_search(
                 session,
                 gate.filters,
@@ -129,7 +153,7 @@ def create_app(
         # A tile shows its entity's art, as card detail does (issue #144).
         printings = await get_printings_by_entity(session, {card.dedupe_key for card, _ in page})
         results = [
-            SearchResult.from_card(card, printings=printings[card.dedupe_key], matched=matched)
+            SearchResult.from_card(card, printings=printings[card.dedupe_key], matched=matched, group=groups.get(card.dedupe_key))
             for card, matched in page
         ]
 

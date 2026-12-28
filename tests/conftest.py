@@ -9,13 +9,15 @@ from testcontainers.community.postgres import PostgresContainer
 
 from app.catalog.models import Base as CatalogBase
 from app.clients.embedding_client import EmbeddingClient
+from app.clients.judge_client import JudgeClient
 from app.clients.parse_client import ParseClient
 from app.config import Settings
 from app.enrichment.models import Base as EnrichmentBase
 from app.main import create_app
 from app.search.embedding_cache import Base as QueryEmbeddingCacheBase
+from app.search.judged_cache import Base as JudgedCacheBase
 from app.search.parse_cache import Base as ParseCacheBase
-from tests.stubs import StubEmbeddingClient, StubParseClient
+from tests.stubs import StubEmbeddingClient, StubJudgeClient, StubParseClient
 
 _ALL_TABLE_NAMES = [
     table.name
@@ -24,6 +26,7 @@ _ALL_TABLE_NAMES = [
         *EnrichmentBase.metadata.sorted_tables,
         *ParseCacheBase.metadata.sorted_tables,
         *QueryEmbeddingCacheBase.metadata.sorted_tables,
+        *JudgedCacheBase.metadata.sorted_tables,
     )
 ]
 
@@ -46,12 +49,23 @@ def embedding_client() -> EmbeddingClient:
     return StubEmbeddingClient()
 
 
+@pytest.fixture
+def judge_client() -> JudgeClient:
+    """Default stub: always fails, so concept searches use the ranking without a judge."""
+    return StubJudgeClient()
+
+
 @pytest_asyncio.fixture
 async def client(
-    postgres_container: PostgresContainer, parse_client: ParseClient, embedding_client: EmbeddingClient
+    postgres_container: PostgresContainer,
+    parse_client: ParseClient,
+    embedding_client: EmbeddingClient,
+    judge_client: JudgeClient,
 ) -> AsyncIterator[AsyncClient]:
     settings = Settings(database_url=postgres_container.get_connection_url())
-    app = create_app(settings, parse_client=parse_client, embedding_client=embedding_client)
+    app = create_app(
+        settings, parse_client=parse_client, embedding_client=embedding_client, judge_client=judge_client
+    )
 
     async with app.router.lifespan_context(app):
         transport = ASGITransport(app=app)

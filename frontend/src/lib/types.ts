@@ -49,6 +49,8 @@ export interface Matched {
   semantic: boolean;
 }
 
+export type ResultGroup = "exact" | "partly";
+
 export interface SearchResult {
   printing_id: string;
   name: string;
@@ -65,6 +67,7 @@ export interface SearchResult {
   is_standard_legal: boolean;
   image: string | null; // the entity's art, low size
   matched: Matched | null;
+  group: ResultGroup | null; // null when no judge ranked the results
 }
 
 export interface SearchResponse {
