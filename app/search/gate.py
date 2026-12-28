@@ -28,6 +28,7 @@ class ResolvedGate:
     keyword: str | None = None
     tags: list[str] = field(default_factory=list)
     query_vector: list[float] | None = None
+    concept_rewritten: str = ""
 
 
 async def _resolve_query_vector(
@@ -94,4 +95,5 @@ async def resolve_search_gate(
         filters=enforce_filters(parsed.filters),
         tags=list(parsed.tags),
         query_vector=query_vector,
+        concept_rewritten=parsed.concept_rewritten,
     )

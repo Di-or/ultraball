@@ -20,9 +20,13 @@ uv run python -m scripts.seed_dummy
 
 It connects to Postgres on `localhost:5432` (the port `docker compose` publishes) unless `DATABASE_URL` says otherwise. Safe to run more than once, but it refuses to run if the database already holds real (non-dummy) sets. To go back to real data only, reset the volume with `docker compose down -v`. Search results from the fake data aren't meaningful.
 
+## Hosted models
+
+Copy `.env.example` to `.env` and fill in the keys. Search uses three: `OPENAI_API_KEY` (parses the query), `VOYAGE_API_KEY` (embeds it) and `GEMINI_API_KEY` (the search judge, which reads cards and sorts them into Exact and Partly). Judging takes about 9,000 Gemini tokens a search; the result is stored, so paging or repeating a search costs nothing. Without `GEMINI_API_KEY`, or when Gemini fails, concept search still works on the fallback ranking (tags and meaning), without the two groups. `ANTHROPIC_API_KEY` is only for building the catalog.
+
 ## Building the catalog
 
-The runner builds the real catalog from TCGdex: it ingests every **Included set** (`app/catalog/included_sets.py`), removes any printings of the **Excluded sets** and any **Excluded printings** (and the enrichment of card entities left with no printings), and prints the Catalog override report, then submits tagging batches for new, changed, failed and `needs_repair` card entities, waits for them and applies them, and finally embeds every card entity that has a normalized description but no vector. It prints a summary of each step as it goes.
+The runner builds the real catalog from TCGdex: it ingests every **Included set** (`app/catalog/included_sets.py`), removes any printings of the **Excluded sets** and any **Excluded printings** (and the enrichment of card entities left with no printings), and prints the Catalog override report, then submits tagging batches for new, changed, failed and `needs_repair` card entities, waits for them and applies them, and finally embeds every card entity that has a normalized description but no vector, plus every new effect sentence (the effect vectors concept search picks cards by). It prints a summary of each step as it goes.
 
 ```
 uv run python -m scripts.build_catalog
@@ -30,7 +34,7 @@ uv run python -m scripts.build_catalog
 
 It writes to `DATABASE_URL` (the local Postgres by default) and spends real money: it needs `ANTHROPIC_API_KEY` (or `CLAUDE_API_KEY`) with Console credits and `VOYAGE_API_KEY`. The full catalog costs about $4.50. Run it in its own terminal, not inside an agent session. The tagging batch usually takes minutes to an hour, but can take up to 24h.
 
-Every step is idempotent, so re-running is safe: it only tags cards whose text is new or changed (plus failed and `needs_repair` ones), only embeds cards without a current vector, and after a crash it first finishes any batch still in flight (applying it under the version stamp it was submitted with). Re-tagging `needs_repair` cards on every run means a card that keeps failing is paid for again each time; at about $0.0014 a card that's negligible, but check the listed `needs_repair` cards rather than re-running in a loop. To add a set, add its id to `INCLUDED_SETS` and run it again.
+Every step is idempotent, so re-running is safe: it only tags cards whose text is new or changed (plus failed and `needs_repair` ones), only embeds cards without a current vector and effect sentences it hasn't seen, and after a crash it first finishes any batch still in flight (applying it under the version stamp it was submitted with). Re-tagging `needs_repair` cards on every run means a card that keeps failing is paid for again each time; at about $0.0014 a card that's negligible, but check the listed `needs_repair` cards rather than re-running in a loop. To add a set, add its id to `INCLUDED_SETS` and run it again.
 
 To run on just some printings (the 72-card trial), pass their printing ids. The run is then limited to those printings' sets, and tagging and embedding to their card entities:
 
@@ -50,7 +54,11 @@ uv run python -m scripts.tag_review --out ../tag-review.html
 
 It prints the counts the run write-up quotes (per status, per tag and "No tags", per review priority, `suggested_new_tag`) and writes one self-contained page listing every card entity: its printings, sets, image, the canonical card text the model was given, its tags or a "No tags" marker, rationale, suggestion, status and stamp. Likely problems come first (not done, then no tags despite effect text, then a suggested new tag). The page filters by tag, category, set, status, suggestion, priority and review state, searches name and card text, groups cards by tag, and shows each tag's definition from `TAG_DEFINITIONS`. Each card can be marked Correct / Wrong / Unsure with a note, and the marks exported as JSON or CSV. Published as a claude.ai artifact, it keeps marks in the artifact's database (declare `db`, `user` and `downloads` capabilities on it); opened as a local file, in the browser. Marks are keyed by card entity, so regenerating the page after a re-tag keeps them. A claude.ai artifact can't load remote images, so there each card links to its TCGdex image; opened locally, the thumbnails load in place.
 
-**After a version bump, concept search has a gap until the run finishes.** Submitting a tagging batch clears each re-tagged card's vector, and semantic search ranks only `completed` rows with a vector under the current `(TAXONOMY_VERSION, PROMPT_VERSION)` stamp. So after a bump, concept search returns nothing for re-tagged cards until the runner finishes: semantic-only queries come back empty, mixed queries rank by tags only, and plain filtering and browsing are unaffected. Most of that time is the tagging batch. Deploy order doesn't avoid it, because the app and the runner read the same version constants. The routine is: **bump the version, then run the runner straight away.** The runner prints this reminder whenever it submits a batch.
+**A database from before the effect vectors** needs one full run of the runner. Until at least 80% of the effects being searched are embedded, concept search uses the fallback ranking. After that, a newly ingested card can only be found through its tags until its effects are embedded at the end of the run.
+
+`uv run python -m scripts.judged_search_check <ranking-eval folder>` runs the owner's labelled searches through the app and compares them with the labels (last results: `research/judged-search-check.md`). It calls the hosted models.
+
+**After a version bump, concept search is weaker until the run finishes.** Submitting a tagging batch clears each re-tagged card's tags and vector. Until the runner finishes, a judged search finds those cards only by the meaning of their effects, and the fallback ranking doesn't find them at all; plain filtering and browsing are unaffected. Most of that time is the tagging batch. Deploy order doesn't avoid it, because the app and the runner read the same version constants. The routine is: **bump the version, then run the runner straight away.** The runner prints this reminder whenever it submits a batch.
 
 ## Development
 
@@ -59,7 +67,7 @@ uv sync
 uv run pytest
 ```
 
-Tests drive the app through the FastAPI test client against a real, containerized Postgres+pgvector instance (via `testcontainers`) — no hosted model provider calls. `ParseClient` and `EmbeddingClient` (`app/clients/`) are the seams hosted models plug into; tests use the canned stubs in `tests/stubs.py`.
+Tests drive the app through the FastAPI test client against a real, containerized Postgres+pgvector instance (via `testcontainers`) — no hosted model provider calls. `ParseClient`, `EmbeddingClient` and `JudgeClient` (`app/clients/`) are the seams hosted models plug into; tests use the canned stubs in `tests/stubs.py`.
 
 ## Frontend
 

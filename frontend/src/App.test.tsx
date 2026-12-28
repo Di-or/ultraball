@@ -120,6 +120,7 @@ describe("App", () => {
             is_standard_legal: true,
             image: null,
             matched: { tags: ["acceleration"], semantic: true },
+            group: null,
           },
         ],
         total: 1,
@@ -265,6 +266,7 @@ describe("App", () => {
               is_standard_legal: true,
               image: null,
               matched: null,
+              group: null,
             },
           ],
           total: 1,
@@ -298,6 +300,7 @@ describe("App", () => {
           tags: [],
           printings: [],
           matched: null,
+          group: null,
         },
       }
     );
@@ -336,6 +339,7 @@ describe("App", () => {
               is_standard_legal: true,
               image: null,
               matched: null,
+              group: null,
             },
           ],
           total: 1,
@@ -372,6 +376,7 @@ describe("App", () => {
             { printing_id: "sv03-223", set_id: "sv03", set_code: "OBF", local_id: "223", regulation_mark: "G", rarity: "Special Illustration Rare", image: null, deck_image: "https://assets.tcgdex.net/en/sv/sv03/223/low.webp", is_standard_legal: true },
           ],
           matched: null,
+          group: null,
         },
       }
     );
@@ -436,6 +441,7 @@ describe("App", () => {
             is_standard_legal: true,
             image: "https://assets.tcgdex.net/en/sv/sv03/125/low.webp",
             matched: null,
+            group: null,
           },
         ],
         total: 1,

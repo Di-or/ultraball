@@ -19,7 +19,7 @@ from app.clients.parse_client import ParseClient, ParseResult
 from app.config import Settings
 from app.main import create_app
 from tests.factories import make_tcgdex_pokemon
-from tests.stubs import StubCatalogClient, StubParseClient
+from tests.stubs import StubCatalogClient, StubJudgeClient, StubParseClient
 from tests.tcgdex_fixtures import fixture_snapshot
 
 # A Stage 1 written TCGdex's way. No committed fixture is a Stage 1, so this one is real-shaped.
@@ -50,7 +50,11 @@ async def _search(client: AsyncClient, filters: dict, facets: dict | None = None
 async def _client_with_parse(
     postgres_container: PostgresContainer, parse_client: ParseClient
 ) -> AsyncIterator[AsyncClient]:
-    app = create_app(Settings(database_url=postgres_container.get_connection_url()), parse_client=parse_client)
+    app = create_app(
+        Settings(database_url=postgres_container.get_connection_url()),
+        parse_client=parse_client,
+        judge_client=StubJudgeClient(),
+    )
     async with app.router.lifespan_context(app):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
             yield ac

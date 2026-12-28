@@ -4,7 +4,7 @@ from dataclasses import dataclass
 _WHITESPACE = re.compile(r"\s+")
 
 # TCGdex writes an energy type three ways in effect text: `[R]`, `{R}` and `Fire`.
-_SYMBOL_TYPE_NAMES = {
+ENERGY_SYMBOL_TYPE_NAMES = {
     "R": "Fire",
     "W": "Water",
     "G": "Grass",
@@ -17,7 +17,7 @@ _SYMBOL_TYPE_NAMES = {
     "Y": "Fairy",
     "C": "Colorless",
 }
-_SYMBOL_LETTER = f"[{''.join(_SYMBOL_TYPE_NAMES)}]"
+_SYMBOL_LETTER = f"[{''.join(ENERGY_SYMBOL_TYPE_NAMES)}]"
 _ENERGY_SYMBOL = re.compile(rf"\[({_SYMBOL_LETTER})\]|\{{({_SYMBOL_LETTER})\}}")
 # Adjacent symbols (`{C}{C}{C}`) are one run, written as separate words.
 _ENERGY_SYMBOL_RUN = re.compile(rf"(?:{_ENERGY_SYMBOL.pattern})+")
@@ -79,7 +79,7 @@ def spell_out_energy_symbols(effect_text: object) -> str:
 
 def _type_names_for_run(run: re.Match[str]) -> str:
     return " ".join(
-        _SYMBOL_TYPE_NAMES[bracketed or braced] for bracketed, braced in _ENERGY_SYMBOL.findall(run.group(0))
+        ENERGY_SYMBOL_TYPE_NAMES[bracketed or braced] for bracketed, braced in _ENERGY_SYMBOL.findall(run.group(0))
     )
 
 

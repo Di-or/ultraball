@@ -1,9 +1,10 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from app.catalog.set_models import CatalogSet
 from app.clients.catalog_client import CatalogClient, SetSnapshot
 from app.clients.embedding_client import EMBEDDING_DIM, EmbeddingClient
 from app.clients.enrichment_client import EnrichmentClient, EnrichmentRequest, EnrichmentResult
+from app.clients.judge_client import JudgeClient, JudgeRequest
 from app.clients.parse_client import ParseClient, ParseResult
 from app.enrichment import status
 
@@ -89,3 +90,26 @@ class StubEnrichmentClient(EnrichmentClient):
             for dedupe_key in self._batches[batch_id]
             if dedupe_key in self._results_by_dedupe_key
         ]
+
+
+class StubJudgeClient(JudgeClient):
+    """Scores cards by name from `scores` (0 for the rest) instead of calling the hosted model.
+
+    With no `scores` it fails every call, so a search falls back to the ranking without a judge.
+    `fail_on_round` fails that round only (1 is a search's opening round). `rounds` records the
+    card names of every round asked for.
+    """
+
+    def __init__(self, scores: Mapping[str, float] | None = None, *, fail_on_round: int | None = None) -> None:
+        self._scores = scores
+        self._fail_on_round = fail_on_round
+        self.rounds: list[list[str]] = []
+        self.requests: list[JudgeRequest] = []
+
+    async def score(self, request: JudgeRequest, card_texts: Sequence[str]) -> list[float]:
+        names = [text.split("\n")[0] for text in card_texts]
+        self.rounds.append(names)
+        self.requests.append(request)
+        if self._scores is None or len(self.rounds) == self._fail_on_round:
+            raise RuntimeError("hosted judge unavailable")
+        return [self._scores.get(name, 0.0) for name in names]

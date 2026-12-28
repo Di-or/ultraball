@@ -2,8 +2,8 @@
 
 Run by hand: `uv run python -m scripts.seed_dummy`. Not part of the app.
 
-Cards go through the real `run_ingest`, `submit_enrichment_batch`/`poll_and_apply_batch`
-and `run_embedding_pass`, with canned clients in place of TCGdex and the hosted models.
+Cards go through the real `run_ingest`, `submit_enrichment_batch`/`poll_and_apply_batch`,
+`run_embedding_pass` and `run_effect_vector_pass`, with canned clients in place of TCGdex and the hosted models.
 Stub embeddings don't reflect what a card does, so search results look plausible but
 aren't meaningful. Re-running is a no-op: ingest upserts by id, and enrichment and
 embedding skip anything already done.
@@ -26,6 +26,7 @@ from app.clients.embedding_client import EMBEDDING_DIM, EmbeddingClient
 from app.clients.enrichment_client import EnrichmentResult
 from app.config import Settings
 from app.db import make_engine, make_session_factory
+from app.enrichment.effect_vectors import run_effect_vector_pass
 from app.enrichment.embedding import run_embedding_pass
 from app.enrichment.models import Base as EnrichmentBase
 from app.enrichment.pipeline import poll_and_apply_batch, submit_enrichment_batch
@@ -209,6 +210,7 @@ async def seed(session: AsyncSession) -> None:
         await poll_and_apply_batch(session, enrichment_client, batch_id)
 
     await run_embedding_pass(session, SeedEmbeddingClient())
+    await run_effect_vector_pass(session, SeedEmbeddingClient())
 
 
 async def main() -> None:

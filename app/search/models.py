@@ -60,6 +60,10 @@ class Matched(BaseModel):
     semantic: bool = False
 
 
+# How well the judge found a card does what the search asked (CONTEXT.md: Exact / Partly).
+type ResultGroup = Literal["exact", "partly"]
+
+
 class SearchResult(BaseModel):
     """One representative printing in the gated set (CONTEXT.md: Representative printing)."""
 
@@ -80,10 +84,16 @@ class SearchResult(BaseModel):
     is_standard_legal: bool
     image: str | None  # the entity's art at `low` size
     matched: Matched | None = None
+    group: ResultGroup | None = None  # null when no judge ranked the results
 
     @classmethod
     def from_card(
-        cls, card: Card, *, printings: Sequence[Card], matched: Matched | None = None
+        cls,
+        card: Card,
+        *,
+        printings: Sequence[Card],
+        matched: Matched | None = None,
+        group: ResultGroup | None = None,
     ) -> "SearchResult":
         """`printings` is the card's whole entity in representative order, for its art."""
         return cls(
@@ -102,6 +112,7 @@ class SearchResult(BaseModel):
             is_standard_legal=card.is_standard_legal,
             image=entity_image_url(printings, "low"),
             matched=matched,
+            group=group,
         )
 
 

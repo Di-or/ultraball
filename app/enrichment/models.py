@@ -37,3 +37,19 @@ class CardEnrichment(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class EffectSentenceVector(Base):
+    """One distinct sentence of the catalog's effects, embedded (CONTEXT.md: Effect vectors).
+
+    Which cards a sentence belongs to isn't stored: `app.catalog.effects` works it out from the
+    card's text, the same way for the runner and for search. Vectors carry no model stamp, so
+    changing the document model means emptying this table first.
+    """
+
+    __tablename__ = "effect_sentence_vector"
+
+    sentence: Mapped[str] = mapped_column(String, primary_key=True)
+    vector: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

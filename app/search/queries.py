@@ -1,3 +1,6 @@
+from collections.abc import Collection
+from dataclasses import dataclass
+
 from sqlalchemy import ColumnElement, and_, exists, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -120,6 +123,38 @@ async def run_search(
     results = list(await session.scalars(paged))
 
     return results, total or 0
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """A card entity in the candidate pool, as the judge's rounds pick it: its text and its tags."""
+
+    dedupe_key: str
+    canonical_card_text: str
+    tags: frozenset[str]
+
+
+async def get_candidates(session: AsyncSession, filters: Filters, facets: Facets) -> list[Candidate]:
+    """The whole candidate pool, name-sorted. Tags count under the same statuses as tag-match."""
+    rep = aliased(Card, _representative_printings())
+    rows = await session.execute(
+        select(rep.dedupe_key, rep.canonical_card_text, CardEnrichment.tags)
+        .outerjoin(
+            CardEnrichment,
+            and_(
+                CardEnrichment.dedupe_key == rep.dedupe_key, CardEnrichment.status.in_(_TAG_MATCHABLE_STATUSES)
+            ),
+        )
+        .where(*_build_predicates(rep, filters, facets))
+        .order_by(rep.name, rep.dedupe_key)
+    )
+    return [Candidate(row.dedupe_key, row.canonical_card_text, frozenset(row.tags or ())) for row in rows]
+
+
+async def get_representatives(session: AsyncSession, dedupe_keys: Collection[str]) -> dict[str, Card]:
+    """The representative printing of each of these card entities, by dedupe_key."""
+    rep = aliased(Card, _representative_printings())
+    return {card.dedupe_key: card for card in await session.scalars(select(rep).where(rep.dedupe_key.in_(dedupe_keys)))}
 
 
 def _tag_overlap_count(tags_col: ColumnElement, query_tags: list[str]) -> ColumnElement:
@@ -289,7 +324,7 @@ async def run_rrf_search(
     limit: int,
     offset: int,
 ) -> tuple[list[tuple[Card, list[str], bool]], int]:
-    """The RRF-merge path (CONTEXT.md: RRF merge) — routed when both the
+    """The RRF-merge path (CONTEXT.md: RRF merge), a fallback ranking — routed when both the
     tag-match and semantic paths have something to rank (full routing table:
     both→RRF · concept-only→cosine · tags-only→overlap · neither→faceted).
 
@@ -351,8 +386,7 @@ async def run_rrf_search(
     if not page_keys:
         return [], total
 
-    cards = list(await session.scalars(select(rep).where(rep.dedupe_key.in_(page_keys))))
-    cards_by_key = {card.dedupe_key: card for card in cards}
+    cards_by_key = await get_representatives(session, page_keys)
 
     query_rank = {tag: index for index, tag in enumerate(tags)}
     results = [
