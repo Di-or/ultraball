@@ -1,8 +1,9 @@
 // Mirrors app/search/models.py — keep in sync with the backend's Filters/Facets/SearchResponse.
 
+/** An unset bound is left out, or null in the backend's answer. */
 export interface IntRange {
-  gte?: number;
-  lte?: number;
+  gte?: number | null;
+  lte?: number | null;
 }
 
 /** The Attack box: one attack has to match everything set here. */

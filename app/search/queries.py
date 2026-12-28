@@ -1,11 +1,11 @@
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, Integer, and_, case, cast, column, exists, func, select, true
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import ColumnElement, and_, exists, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.catalog.attacks import AttackColumns
 from app.catalog.corpus import corpus_clause
 from app.catalog.models import Card
 from app.catalog.representative import representative_order
@@ -44,44 +44,24 @@ def _range_predicate(column: ColumnElement, rng: IntRange) -> ColumnElement:
     return and_(*conditions) if conditions else true()
 
 
-class _AttackColumns:
-    """A card's attacks as rows, one per attack in printed order, with the values the Attack box reads."""
-
-    def __init__(self, card: type[Card]) -> None:
-        self.rows = (
-            func.jsonb_array_elements(card.attacks)
-            .table_valued(column("attack", JSONB), with_ordinality="position")
-            .render_derived()
-        )
-        attack = self.rows.c.attack
-        self.position = self.rows.c.position
-        self.name = attack["name"].astext
-        # A free attack may have no `cost` at all.
-        self.cost = case(
-            (func.jsonb_typeof(attack["cost"]) == "array", func.jsonb_array_length(attack["cost"])), else_=0
-        )
-        self.printed_damage = attack["damage"].astext
-        # TCGdex stores 120 or "120+": the leading digits count. With none it's null, which no bound matches.
-        self.damage = cast(func.substring(self.printed_damage, "^[0-9]+"), Integer)
-
-    def matches(self, attack: AttackFilter) -> ColumnElement:
-        """Everything set in the Attack box, on this one attack."""
-        return and_(
-            true(),
-            *(
-                _range_predicate(value, rng)
-                for value, rng in ((self.cost, attack.cost), (self.damage, attack.damage))
-                if rng is not None
-            ),
-        )
+def _attack_matches(attacks: AttackColumns, attack: AttackFilter) -> ColumnElement:
+    """Everything set in the Attack box, on one attack."""
+    return and_(
+        true(),
+        *(
+            _range_predicate(value, rng)
+            for value, rng in ((attacks.cost, attack.cost), (attacks.damage, attack.damage))
+            if rng is not None
+        ),
+    )
 
 
 def _attack_predicate(rep: type[Card], attack: AttackFilter) -> ColumnElement:
     """Some single attack matches the whole Attack box. No bounds means no filter."""
     if not attack.has_bounds:
         return true()
-    attacks = _AttackColumns(rep)
-    return exists(select(1).select_from(attacks.rows).where(attacks.matches(attack)))
+    attacks = AttackColumns(rep)
+    return exists(select(1).select_from(attacks.rows).where(_attack_matches(attacks, attack)))
 
 
 def _build_predicates(rep: type[Card], filters: Filters, facets: Facets) -> list[ColumnElement]:
@@ -162,7 +142,7 @@ async def get_matched_attacks(
     """
     if attack is None or not attack.has_bounds or not printing_ids:
         return {}
-    attacks = _AttackColumns(Card)
+    attacks = AttackColumns(Card)
     rows = await session.execute(
         select(
             Card.id,
@@ -172,7 +152,7 @@ async def get_matched_attacks(
         )
         .select_from(Card)
         .join(attacks.rows, true())
-        .where(Card.id.in_(printing_ids), attacks.matches(attack))
+        .where(Card.id.in_(printing_ids), _attack_matches(attacks, attack))
         .order_by(Card.id, attacks.position)
     )
     matched: dict[str, list[MatchedAttack]] = {}

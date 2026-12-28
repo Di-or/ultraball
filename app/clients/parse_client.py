@@ -109,12 +109,14 @@ _INSTRUCTIONS = """You split a Pokémon TCG search query into a hard filter zone
 concept, and return exactly one JSON object matching the given schema.
 
 `filters` is closed and positive-only: fill only fields the query states explicitly (leave the \
-rest null), never infer or negate. Numeric fields (hp, retreat, attack.cost, attack.damage) are inclusive \
+rest null), never infer or negate. Numeric fields (hp, retreat, attack.cost, \
+attack.damage) are inclusive \
 {gte, lte} ranges. "Under" and "over" exclude the number: "under 90 HP" is hp.lte=89, "over \
 200 HP" is hp.gte=201. "Or less", "or more", "at most" and "at least" include it: "3 retreat or \
 less" is retreat.lte=3, "at least 2 retreat" is retreat.gte=2. The same holds for every \
 numeric field. Fill a numeric field only when the query states a number or describes the card's \
-printed stat ("0 retreat", "no retreat cost", "free retreat Pokémon"); phrasing about doing something ("retreat for free", "switch out") is an \
+printed stat ("0 retreat", "no retreat cost", "free retreat Pokémon"); phrasing about \
+doing something ("retreat for free", "switch out") is an \
 effect, so it goes to `concept` and `tags`, never to a numeric filter. If the query does not name \
 a format, leave format null (the caller defaults it to Standard).
 

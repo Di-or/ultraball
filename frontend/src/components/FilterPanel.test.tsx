@@ -225,7 +225,7 @@ describe("FilterPanel Attack box", () => {
   });
 
   // The backend answers a typed search with every bound spelled out, unset ones as null.
-  const UNSET = { gte: null, lte: null } as unknown as IntRange;
+  const UNSET: IntRange = { gte: null, lte: null };
 
   it("clearing the only bound a typed search set sends null", () => {
     const onFilterChange = renderPanel({ cost: UNSET, damage: { ...UNSET, gte: 200 } });
