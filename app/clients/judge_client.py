@@ -45,8 +45,7 @@ class JudgeRequest:
 
     query: str
     meaning: str
-    """What the search means: the parse's `concept_rewritten`, or the player's own words again when
-    they named no kind of card (`ResolvedGate.judge_meaning`)."""
+    """What the search means, in card wording where the parse could give it."""
     tags: tuple[str, ...]
 
 

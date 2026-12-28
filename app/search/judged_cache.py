@@ -55,7 +55,7 @@ def make_judged_cache_key(
     effect_vectors_stamp: str,
 ) -> str:
     """Hashes the search, its gate and the data behind it: the pool's card texts and tags, and the
-    effect vectors. The player's words are normalized, so retyping it in other casing is the same search."""
+    effect vectors. The player's words are normalized, so retyping them in other casing is the same search."""
     shared_input = render_shared_input(
         JudgeRequest(normalize_query(request.query), normalize_query(request.meaning), request.tags)
     )

@@ -72,8 +72,8 @@ async def resolve_search_gate(
     Standard gate — never a 500 (CONTEXT.md: Parse object). An empty
     `concept_rewritten` skips the semantic path entirely (CONTEXT.md: Semantic search).
     The same `sets` go into the cache key and to the parse model, so a cached parse
-    always came from a prompt that listed exactly these sets. The cache keeps the raw
-    reading: tags for a search that names no kind of card are added after it.
+    always came from a prompt that listed exactly these sets. The cache keeps the
+    parse object as it came: tags for a search that names no kind of card are added after it.
     """
     if not query:
         return ResolvedGate(filters=fallback_filters)

@@ -136,7 +136,7 @@ _Avoid_: error pair.
 
 **Parse object**:
 The `{filters, concept, concept_rewritten, tags}` output of the single parse call. `filters` = the closed, enum-enforced hard-gate zone; `concept` = residual natural-language intent (kept for fall-through logging + cache); `concept_rewritten` = the mechanical, card-text-register string that gets embedded; `tags` = query-side functional tags, which pick cards for the search judge and drive the tag-match path.
-When a search names no kind of card ("items that recover stuff from my discard"), the parse gives only `any-card-search` or `any-card-recovery`. Code then adds the Pokémon, Energy and Trainer tags for the same place, unless one of them is already there or the player wrote *any*, *anything*, *whatever*, *whichever*, *every*, *specific* or *exact*. The judge then reads the player's own words in place of `concept_rewritten`, which often says "any card"; the embedding still uses `concept_rewritten`. The parse cache keeps the reading without the added tags.
+When a search names no kind of card ("items that recover stuff from my discard"), the parse gives only `any-card-search` or `any-card-recovery`. Code then adds the Pokémon, Energy and Trainer tags for the same place, unless one of them is already there or the player wrote *any*, *anything*, *whatever*, *whichever*, *every*, *specific* or *exact*. The search judge then reads the player's own words in place of `concept_rewritten`, which often says "any card"; the embedding still uses `concept_rewritten`. The parse cache keeps the parse object without the added tags.
 _Avoid_: query object, parsed query.
 
 **Query/passage asymmetry**:

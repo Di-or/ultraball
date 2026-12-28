@@ -1,4 +1,4 @@
-# The types a card can be stored with (`cards.types`). No Fairy: it is out of rotation, so no stored card has it.
+# Every type stored in `cards.types`. No Fairy: no card in the included sets has it.
 CARD_TYPES = (
     "Colorless",
     "Darkness",
