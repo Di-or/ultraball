@@ -27,7 +27,7 @@ This app reads some searches by fixed rules. When a rule below covers the search
 {rules}
 
 The player's search: {query}
-What it means, in card wording: {concept_rewritten}
+What it means, in card wording: {meaning}
 
 If the player asks for two things together ("X and also Y"), a card must do both. A card that does only one of them \
 is "no". If they ask for either one ("X or Y"), doing one of them is "exact".
@@ -44,7 +44,9 @@ class JudgeRequest:
     """The search the judge scores cards against."""
 
     query: str
-    concept_rewritten: str
+    meaning: str
+    """What the search means: the parse's `concept_rewritten`, or the player's own words again when
+    they named no kind of card (`ResolvedGate.judge_meaning`)."""
     tags: tuple[str, ...]
 
 
@@ -91,7 +93,7 @@ def render_shared_input(request: JudgeRequest) -> str:
     """The instructions every question in a request shares."""
     rules = "\n".join(f"- {tag}: {TAG_DEFINITIONS[tag]}" for tag in sorted(request.tags) if tag in TAG_DEFINITIONS)
     return _SHARED_INPUT.format(
-        rules=rules or "- (none)", query=request.query, concept_rewritten=request.concept_rewritten
+        rules=rules or "- (none)", query=request.query, meaning=request.meaning
     )
 
 

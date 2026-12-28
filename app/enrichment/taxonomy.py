@@ -177,6 +177,12 @@ TAG_DEFINITIONS: dict[str, str] = {
 
 FUNCTIONAL_TAGS: frozenset[str] = frozenset(TAG_DEFINITIONS)
 
+# Each any-card tag, and the tags for taking one kind of card from the same place.
+KIND_TAGS: dict[str, tuple[str, ...]] = {
+    "any-card-search": ("pokemon-search", "energy-search", "trainer-search"),
+    "any-card-recovery": ("pokemon-recovery", "energy-recovery", "trainer-recovery"),
+}
+
 # How a card puts damage on the opponent's Bench, or on several Pokémon, split into one
 # question per tag: can it reach the Bench, can one use hit more than one Pokémon, and does
 # it use counters instead of damage. They combine freely (Dragapult ex carries all three).

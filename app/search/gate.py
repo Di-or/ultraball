@@ -14,7 +14,7 @@ from app.search.embedding_cache import (
     store_embedding,
 )
 from app.search.models import Filters
-from app.search.parse import PARSE_VERSION, enforce_filters, normalize_query
+from app.search.parse import PARSE_VERSION, add_kind_tags, enforce_filters, normalize_query
 from app.search.parse_cache import get_cached_parse, make_cache_key, store_parse
 
 logger = logging.getLogger(__name__)
@@ -29,6 +29,9 @@ class ResolvedGate:
     tags: list[str] = field(default_factory=list)
     query_vector: list[float] | None = None
     concept_rewritten: str = ""
+    judge_meaning: str = ""
+    """What the judge is told the search means: `concept_rewritten`, or the player's own words when
+    they named no kind of card."""
 
 
 async def _resolve_query_vector(
@@ -69,7 +72,8 @@ async def resolve_search_gate(
     Standard gate — never a 500 (CONTEXT.md: Parse object). An empty
     `concept_rewritten` skips the semantic path entirely (CONTEXT.md: Semantic search).
     The same `sets` go into the cache key and to the parse model, so a cached parse
-    always came from a prompt that listed exactly these sets.
+    always came from a prompt that listed exactly these sets. The cache keeps the raw
+    reading: tags for a search that names no kind of card are added after it.
     """
     if not query:
         return ResolvedGate(filters=fallback_filters)
@@ -91,9 +95,14 @@ async def resolve_search_gate(
     if parsed.concept_rewritten:
         query_vector = await _resolve_query_vector(session, embedding_client, parsed.concept_rewritten)
 
+    tags = add_kind_tags(query, parsed.tags)
+    # The parse often words such a search as "any card", and the judge then rejects cards that take one kind.
+    named_no_kind = len(tags) > len(parsed.tags)
+
     return ResolvedGate(
         filters=enforce_filters(parsed.filters),
-        tags=list(parsed.tags),
+        tags=tags,
         query_vector=query_vector,
         concept_rewritten=parsed.concept_rewritten,
+        judge_meaning=query if named_no_kind else parsed.concept_rewritten,
     )

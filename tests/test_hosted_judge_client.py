@@ -8,7 +8,7 @@ from app.clients.judge_client import HostedJudgeClient, JudgeRequest
 from app.enrichment.taxonomy import TAG_DEFINITIONS
 
 _REQUEST = JudgeRequest(
-    query="heal my active", concept_rewritten="Heal damage from your Active Pokémon.", tags=("switch", "draw")
+    query="heal my active", meaning="Heal damage from your Active Pokémon.", tags=("switch", "draw")
 )
 _ODDISH = "Oddish\nAttack: Tackle [Grass] 10 -\nAttack: Absorb [Grass/Colorless] 30 - Heal 10 damage from this Pokémon."
 _POTION = "Potion\nHeal 30 damage from 1 of your Pokémon."

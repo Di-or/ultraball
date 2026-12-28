@@ -97,7 +97,7 @@ def create_app(
             judged = await run_judged_search(
                 session,
                 judge_client,
-                JudgeRequest(request.query, gate.concept_rewritten, tuple(gate.tags)),
+                JudgeRequest(request.query, gate.judge_meaning, tuple(gate.tags)),
                 gate.query_vector,
                 gate.filters,
                 request.facets,

@@ -14,6 +14,7 @@ from app.catalog.effects import effects_of, sentences_of
 from app.catalog.models import Card
 from app.clients.judge_client import JudgeClient, JudgeRequest
 from app.enrichment.models import EffectSentenceVector
+from app.enrichment.taxonomy import KIND_TAGS
 from app.search.judged_cache import JudgedCard, get_cached_judged, make_judged_cache_key, store_judged
 from app.search.models import Facets, Filters, Matched, ResultGroup
 from app.search.queries import Candidate, get_candidates, get_representatives
@@ -43,7 +44,7 @@ _MIN_EMBEDDED_SHARE = 0.8
 
 _ANY_CARD_TAG = "any-card-search"
 # A search for one kind of card is also answered by cards that can take any card.
-_TAGS_ANY_CARD_ANSWERS = frozenset({"pokemon-search", "energy-search", "trainer-search"})
+_TAGS_ANY_CARD_ANSWERS = frozenset(KIND_TAGS[_ANY_CARD_TAG])
 
 
 @dataclass(frozen=True)

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from app.catalog.card_types import CARD_TYPES
 from app.catalog.set_models import CatalogSet, render_set_lines
 from app.enrichment.taxonomy import FUNCTIONAL_TAGS, render_tag_glossary, render_two_tag_rules
 
@@ -44,7 +45,8 @@ _FILTERS_SCHEMA = {
             "type": ["array", "null"],
             "items": {"type": "string", "enum": ["ex", "mega", "ace-spec"]},
         },
-        "types": {"type": ["array", "null"], "items": {"type": "string"}},
+        # Free text came back as "Dark" or "Steel", which match no stored card (#172).
+        "types": {"type": ["array", "null"], "items": {"type": "string", "enum": list(CARD_TYPES)}},
         "hp": _RANGE_SCHEMA,
         "retreat": _RANGE_SCHEMA,
         "attack": _ATTACK_SCHEMA,
@@ -161,7 +163,13 @@ they have"), plus `bench-reach` when the Bench is among them; naming damage coun
 might use: leave `tags` empty and let `concept` carry it. A query that does describe the effect \
 still gets its tag ("hurt them back when they hit me" describes punishing the attacker, \
 `retaliation`; "nothing can damage it next turn" describes damage being prevented, \
-`damage-prevention`)."""
+`damage-prevention`).
+- Whose side an effect falls on: a limit or cost that a card's own attack or Ability puts on the \
+card itself ("has to sit out a turn once it hits", "stuck in the Active Spot after it swings") is \
+that card's own drawback. Don't use a tag defined as limiting the opponent for it, and don't turn \
+it into an effect on the opponent in `concept_rewritten`. When the query asks to do something \
+harmful without saying to whom ("stop attacks", "strip Energy"), it is meant for the opponent, and \
+gets the tag for that."""
 
 
 def build_system_prompt(sets: Sequence[CatalogSet]) -> str:
