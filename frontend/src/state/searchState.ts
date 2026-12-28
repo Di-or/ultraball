@@ -3,23 +3,19 @@ import { EMPTY_FACETS, EMPTY_FILTERS, type Facets, type Filters } from "../lib/t
 export interface SearchState {
   /** What the next fetch sends as `query`. Set by an NL submit, and set again to `lastQuery` by
    * every page change while the concept is active, so each page is a slice of the same ranked
-   * list. Cleared on resolution, by any filter/facet edit, and by removing the concept, so those
-   * never re-parse. Resending
+   * list. Cleared on resolution and by any filter/facet edit, so those never re-parse. Resending
    * is cheap: the backend's parse and query-embedding caches make a repeat a database-only
    * re-rank. */
   query: string | null;
-  /** The last submitted NL text, shown in the search box / concept indicator and resent by
-   * `page-changed` while the concept is active. */
+  /** The last submitted NL text, resent by `page-changed` while the concept is active. */
   lastQuery: string;
-  /** True from an NL submit until its parse resolves; a filter/facet edit or removing the
-   * concept first cancels it (the submit's fetch gets aborted). App reconciles the filter panel
+  /** True from an NL submit until its parse resolves; a filter/facet edit first
+   * cancels it (the submit's fetch gets aborted). App reconciles the filter panel
    * only while this is set, so neither a paged re-fetch nor an edit's response touches it. */
   parsePending: boolean;
-  /** Whether the concept indicator (CONTEXT.md: Concept indicator) is showing — i.e. whether
-   * page changes still carry `query` and can therefore rank by tag/semantic match. The
+  /** Whether page changes still carry `query` and can therefore rank by tag/semantic match. The
    * backend's gate (`resolve_search_gate`) ignores `filters` entirely whenever `query` is set,
-   * so any filter/facet edit — not just an explicit removal — has to drop the concept to let
-   * the edit take effect. */
+   * so any filter/facet edit has to drop the concept to let the edit take effect. */
   conceptActive: boolean;
   filters: Filters;
   facets: Facets;
@@ -60,10 +56,7 @@ export type SearchAction =
   | { type: "filter-changed"; patch: Partial<Filters> }
   | { type: "facet-changed"; patch: Partial<Facets> }
   // Another page of the same results — resends the concept's query while it's active.
-  | { type: "page-changed"; offset: number }
-  // The user dismissed the concept indicator — drops semantic/tag ranking, keeps the
-  // filters the parse already ticked on, and falls back to plain filter/browse.
-  | { type: "concept-removed" };
+  | { type: "page-changed"; offset: number };
 
 /** No Pokémon card is ACE SPEC, so the tag can never apply under Pokémon. */
 function withoutAceSpecUnderPokemon(filters: Filters): Filters {
@@ -163,14 +156,6 @@ export function searchStateReducer(state: SearchState, action: SearchAction): Se
         ...state,
         query: state.conceptActive ? state.lastQuery : null,
         offset: action.offset,
-        fetchRevision: state.fetchRevision + 1,
-      };
-    case "concept-removed":
-      return {
-        ...state,
-        query: null,
-        parsePending: false,
-        conceptActive: false,
         fetchRevision: state.fetchRevision + 1,
       };
   }

@@ -100,19 +100,6 @@ describe("searchStateReducer", () => {
     expect(submitted.conceptActive).toBe(true);
   });
 
-  it("removing the concept indicator clears the query and drops semantic ranking without touching filters", () => {
-    const resolved = searchStateReducer(
-      searchStateReducer(initialSearchState, { type: "query-submitted", query: "energy acceleration" }),
-      { type: "query-resolved", filters: { format: "standard", category: "Pokemon" } }
-    );
-
-    const next = searchStateReducer(resolved, { type: "concept-removed" });
-
-    expect(next.conceptActive).toBe(false);
-    expect(next.query).toBeNull();
-    expect(next.filters).toEqual({ format: "standard", category: "Pokemon" });
-  });
-
   it("drops the concept when a filter edit follows a resolved query (the gate ignores filters while query is set)", () => {
     const resolved = searchStateReducer(
       searchStateReducer(initialSearchState, { type: "query-submitted", query: "energy acceleration" }),
@@ -404,11 +391,8 @@ describe("searchStateReducer", () => {
     });
     expect(resolved.fetchRevision).toBe(submitted.fetchRevision);
 
-    const removed = searchStateReducer(resolved, { type: "concept-removed" });
-    expect(removed.fetchRevision).toBe(resolved.fetchRevision + 1);
-
-    const filtered = searchStateReducer(removed, { type: "filter-changed", patch: { category: "Pokemon" } });
-    expect(filtered.fetchRevision).toBe(removed.fetchRevision + 1);
+    const filtered = searchStateReducer(resolved, { type: "filter-changed", patch: { category: "Pokemon" } });
+    expect(filtered.fetchRevision).toBe(resolved.fetchRevision + 1);
 
     const faceted = searchStateReducer(filtered, { type: "facet-changed", patch: { rarity: ["Rare"] } });
     expect(faceted.fetchRevision).toBe(filtered.fetchRevision + 1);
@@ -448,7 +432,6 @@ describe("searchStateReducer", () => {
       const submitted = searchStateReducer(initialSearchState, { type: "query-submitted", query: "acceleration" });
 
       const edits = [
-        searchStateReducer(submitted, { type: "concept-removed" }),
         searchStateReducer(submitted, { type: "filter-changed", patch: { stage: "Basic" } }),
         searchStateReducer(submitted, { type: "facet-changed", patch: { rarity: ["Rare"] } }),
       ];
@@ -457,11 +440,10 @@ describe("searchStateReducer", () => {
     });
 
     it("sends no query once the concept is gone", () => {
-      const removed = searchStateReducer(resolved(), { type: "concept-removed" });
       const filtered = searchStateReducer(resolved(), { type: "filter-changed", patch: { stage: "Basic" } });
       const faceted = searchStateReducer(resolved(), { type: "facet-changed", patch: { rarity: ["Rare"] } });
 
-      for (const state of [removed, filtered, faceted]) {
+      for (const state of [filtered, faceted]) {
         const next = searchStateReducer(state, { type: "page-changed", offset: 30 });
         expect(next.query).toBeNull();
         expect(next.conceptActive).toBe(false);

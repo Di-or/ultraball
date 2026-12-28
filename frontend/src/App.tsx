@@ -1,6 +1,5 @@
 import { useEffect, useReducer, useState } from "react";
 import { CardDetailModal } from "./components/CardDetailModal";
-import { ConceptIndicator } from "./components/ConceptIndicator";
 import { DeckPanel } from "./components/DeckPanel";
 import { FilterPanel } from "./components/FilterPanel";
 import { Pagination } from "./components/Pagination";
@@ -96,12 +95,6 @@ export function App() {
         <section className="main-column" aria-label="Search">
           <div className="search-controls">
             <SearchBox onSubmit={handleNlSubmit} disabled={loading} />
-            {state.conceptActive && (
-              <ConceptIndicator
-                query={state.lastQuery}
-                onRemove={() => dispatch({ type: "concept-removed" })}
-              />
-            )}
             <FilterPanel
               filters={state.filters}
               facets={state.facets}
