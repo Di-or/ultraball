@@ -110,6 +110,22 @@ def _groups(body: dict) -> dict[str, str | None]:
     return {result["name"]: result["group"] for result in body["results"]}
 
 
+async def test_a_judged_result_carries_the_attacks_that_matched_the_attack_box(
+    db_session: AsyncSession, open_search
+) -> None:
+    fits = [{"name": "Tap", "cost": ["Fire"], "damage": 20}, {"name": "Slam", "cost": ["Fire"], "damage": 200}]
+    weak = [{"name": "Tap", "cost": ["Fire"], "damage": 20}]
+    await _seed(db_session, _card("fits", 0.9, attacks=fits), _card("weak", 0.9, attacks=weak))
+    judge = StubJudgeClient({"fits": 0.95, "weak": 0.95})
+
+    async with open_search(judge, filters={"attack": {"damage": {"gte": 200}}}) as search:
+        body = await search()
+
+    [result] = body["results"]
+    assert (result["name"], result["group"]) == ("fits", "exact")
+    assert result["matched_attacks"] == [{"name": "Slam", "cost": 1, "damage": "200"}]
+
+
 # ---------------------------------------------------------------- which cards are read
 
 

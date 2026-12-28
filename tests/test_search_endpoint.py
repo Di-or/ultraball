@@ -127,6 +127,7 @@ async def test_search_returns_the_gated_output_contract(client: AsyncClient, db_
         "image",
         "matched",
         "group",
+        "matched_attacks",
     }
 
 
@@ -166,6 +167,52 @@ async def test_search_applies_structured_filters(client: AsyncClient, db_session
     body = response.json()
     assert body["total"] == 1
     assert body["results"][0]["name"] == "Blastoise"
+
+
+async def test_search_results_carry_the_attacks_that_matched_the_attack_box(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    attacks = [
+        {"name": "Call for Family", "cost": ["Colorless"]},
+        {"name": "Free Swing", "damage": 30},
+        {"name": "Inferno Onrush", "cost": ["Fire", "Fire", "Colorless"], "damage": "210+"},
+    ]
+    db_session.add(_card(id="a", dedupe_key="a", name="Darmanitan", attacks=attacks))
+    await db_session.commit()
+
+    async def matched(filters: dict) -> list[dict]:
+        [result] = (await client.post("/search", json={"filters": filters})).json()["results"]
+        return result["matched_attacks"]
+
+    assert await matched({"attack": {"damage": {"gte": 200}}}) == [
+        {"name": "Inferno Onrush", "cost": 3, "damage": "210+"}
+    ]
+    assert await matched({"attack": {"cost": {"lte": 1}}}) == [
+        {"name": "Call for Family", "cost": 1, "damage": None},
+        {"name": "Free Swing", "cost": 0, "damage": "30"},
+    ]
+    assert await matched({}) == []
+
+
+async def test_search_a_typed_attack_search_sets_the_box_and_lists_the_matching_attacks(
+    postgres_container: PostgresContainer, db_session: AsyncSession
+) -> None:
+    db_session.add_all(
+        [
+            _card(id="a", dedupe_key="a", name="Fits", attacks=[{"name": "Slam", "cost": ["Fire"], "damage": 200}]),
+            _card(id="b", dedupe_key="b", name="Weak", attacks=[{"name": "Tap", "cost": ["Fire"], "damage": 20}]),
+        ]
+    )
+    await db_session.commit()
+
+    canned = ParseResult(filters={"attack": {"cost": {"lte": 2}, "damage": {"gte": 200}}})
+    async with _client_with_parse_client(postgres_container, StubParseClient(canned)) as client:
+        response = await client.post("/search", json={"query": "200 or more damage for 2 energy or less"})
+
+    body = response.json()
+    assert [r["name"] for r in body["results"]] == ["Fits"]
+    assert body["results"][0]["matched_attacks"] == [{"name": "Slam", "cost": 1, "damage": "200"}]
+    assert body["filters"]["attack"] == {"cost": {"gte": None, "lte": 2}, "damage": {"gte": 200, "lte": None}}
 
 
 async def test_search_empty_gate_is_not_an_error(client: AsyncClient, db_session: AsyncSession) -> None:

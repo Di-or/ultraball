@@ -1,7 +1,4 @@
 import {
-  ATTACK_COST_MAX,
-  ATTACK_COST_MIN,
-  ATTACK_COST_STEP,
   HP_MAX,
   HP_MIN,
   HP_STEP,
@@ -16,6 +13,7 @@ import {
   TRAINER_TYPES,
 } from "../lib/constants";
 import type { Facets, Filters, SetSummary } from "../lib/types";
+import { AttackBox } from "./AttackBox";
 import { Chip } from "./Chip";
 import { RangeControl } from "./RangeControl";
 
@@ -200,19 +198,7 @@ export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFace
         />
       </section>
 
-      <section>
-        <h3>Attack cost</h3>
-        <RangeControl
-          label="Attack cost"
-          min={ATTACK_COST_MIN}
-          max={ATTACK_COST_MAX}
-          step={ATTACK_COST_STEP}
-          topLabel={`${ATTACK_COST_MAX}+`}
-          value={filters.attack_cost}
-          onChange={(attack_cost) => onFilterChange({ attack_cost })}
-        />
-        <p className="filter-caption">Matches if any attack costs in this range</p>
-      </section>
+      <AttackBox value={filters.attack} onChange={(attack) => onFilterChange({ attack })} />
 
       <section>
         <h3>Set</h3>

@@ -154,7 +154,7 @@ describe("searchStateReducer", () => {
       types: ["Fire"],
       hp: { gte: 100 },
       retreat: { lte: 2 },
-      attack_cost: { lte: 3 },
+      attack: { cost: { lte: 3 }, damage: { gte: 100 } },
       sub_category: ["ex" as const, "mega" as const, "ace-spec" as const],
       set_id: "sv1",
     };

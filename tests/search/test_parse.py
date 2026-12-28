@@ -1,3 +1,4 @@
+from app.search.models import AttackFilter, IntRange
 from app.search.parse import enforce_filters, normalize_query
 
 
@@ -33,7 +34,7 @@ def test_enforce_filters_drops_an_unknown_field() -> None:
         "types": None,
         "hp": None,
         "retreat": None,
-        "attack_cost": None,
+        "attack": None,
         "stage": None,
         "trainer_type": None,
         "energy_type": None,
@@ -59,6 +60,19 @@ def test_enforce_filters_drops_a_range_with_a_non_numeric_bound() -> None:
     filters = enforce_filters({"retreat": {"lte": "a lot"}})
 
     assert filters.retreat is None
+
+
+def test_enforce_filters_parses_the_attack_box() -> None:
+    filters = enforce_filters({"attack": {"cost": {"lte": 2}, "damage": {"gte": 200}}})
+
+    assert filters.attack == AttackFilter(cost=IntRange(lte=2), damage=IntRange(gte=200))
+
+
+def test_enforce_filters_drops_the_whole_attack_box_when_one_bound_is_not_a_number() -> None:
+    # Half the box would show attacks the search ruled out.
+    filters = enforce_filters({"attack": {"cost": {"lte": 2}, "damage": {"gte": "a lot"}}})
+
+    assert filters.attack is None
 
 
 def test_enforce_filters_drops_an_invalid_element_in_a_list_field() -> None:

@@ -16,6 +16,22 @@ class IntRange(BaseModel):
     gte: int | None = None
     lte: int | None = None
 
+    @property
+    def has_bounds(self) -> bool:
+        return self.gte is not None or self.lte is not None
+
+
+class AttackFilter(BaseModel):
+    """The Attack box (CONTEXT.md: Filter panel): one attack has to match everything set here."""
+
+    cost: IntRange | None = None
+    # The printed number: "120+" counts as 120.
+    damage: IntRange | None = None
+
+    @property
+    def has_bounds(self) -> bool:
+        return any(rng is not None and rng.has_bounds for rng in (self.cost, self.damage))
+
 
 class Filters(BaseModel):
     """The closed candidate-pool gate zone (CONTEXT.md: Candidate pool).
@@ -30,7 +46,7 @@ class Filters(BaseModel):
     types: list[str] | None = None
     hp: IntRange | None = None
     retreat: IntRange | None = None
-    attack_cost: IntRange | None = None
+    attack: AttackFilter | None = None
     stage: Literal["Basic", "Stage 1", "Stage 2"] | None = None
     trainer_type: Literal["Item", "Supporter", "Stadium", "Tool"] | None = None
     # Only "Special": Basic Energy is never searchable (CONTEXT.md: Basic-Energy tray).
@@ -60,6 +76,14 @@ class Matched(BaseModel):
     semantic: bool = False
 
 
+class MatchedAttack(BaseModel):
+    """An attack that matched the Attack box."""
+
+    name: str
+    cost: int
+    damage: str | None  # as printed ("120+"); null when the attack does none
+
+
 # How well the judge found a card does what the search asked (CONTEXT.md: Exact / Partly).
 type ResultGroup = Literal["exact", "partly"]
 
@@ -85,6 +109,7 @@ class SearchResult(BaseModel):
     image: str | None  # the entity's art at `low` size
     matched: Matched | None = None
     group: ResultGroup | None = None  # null when no judge ranked the results
+    matched_attacks: list[MatchedAttack] = Field(default_factory=list)  # empty when the Attack box is unset
 
     @classmethod
     def from_card(
@@ -94,6 +119,7 @@ class SearchResult(BaseModel):
         printings: Sequence[Card],
         matched: Matched | None = None,
         group: ResultGroup | None = None,
+        matched_attacks: Sequence[MatchedAttack] = (),
     ) -> "SearchResult":
         """`printings` is the card's whole entity in representative order, for its art."""
         return cls(
@@ -113,6 +139,7 @@ class SearchResult(BaseModel):
             image=entity_image_url(printings, "low"),
             matched=matched,
             group=group,
+            matched_attacks=list(matched_attacks),
         )
 
 

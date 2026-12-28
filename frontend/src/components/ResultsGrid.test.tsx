@@ -20,6 +20,7 @@ const CHARIZARD: SearchResult = {
   image: "https://assets.tcgdex.net/en/swsh/swsh4/25/low.webp",
   matched: null,
   group: null,
+  matched_attacks: [],
 };
 
 function renderGrid(results: SearchResult[]) {
@@ -51,6 +52,29 @@ describe("ResultsGrid", () => {
     // A tile is the whole card (all its printings), so no one set code and number is meant.
     expect(screen.getByRole("img", { name: "Charizard (no image)" })).toHaveTextContent(/^Charizard$/);
     expect(screen.queryByRole("img", { name: "Charizard" })).not.toBeInTheDocument();
+  });
+
+  it("names each attack that matched the Attack box, with and without a concept", () => {
+    const matched_attacks = [
+      { name: "Call for Family", cost: 1, damage: null },
+      { name: "Inferno Onrush", cost: 3, damage: "210+" },
+    ];
+    renderGrid([
+      { ...CHARIZARD, matched_attacks },
+      {
+        ...CHARIZARD,
+        printing_id: "sv1-1",
+        group: "exact",
+        matched: { tags: ["draw"], semantic: true },
+        matched_attacks,
+      },
+    ]);
+
+    for (const list of ["Search results", "Exact"]) {
+      const tile = within(screen.getByRole("list", { name: list }));
+      expect(tile.getByText("Call for Family · 1 Energy")).toBeInTheDocument();
+      expect(tile.getByText("Inferno Onrush · 3 Energy · 210+")).toBeInTheDocument();
+    }
   });
 
   it("shows Exact and Partly results under their own headings", () => {

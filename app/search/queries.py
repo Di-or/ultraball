@@ -1,7 +1,8 @@
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, and_, exists, func, select, true
+from sqlalchemy import ColumnElement, Integer, and_, case, cast, column, exists, func, select, true
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -11,7 +12,7 @@ from app.catalog.representative import representative_order
 from app.enrichment import status
 from app.enrichment.models import CardEnrichment
 from app.enrichment.queries import has_version_stamp
-from app.search.models import Facets, Filters, IntRange
+from app.search.models import AttackFilter, Facets, Filters, IntRange, MatchedAttack
 
 # Tag-match pool cap (CONTEXT.md: Tag-match path / Candidate pool).
 _TAG_MATCH_POOL_CAP = 200
@@ -43,17 +44,44 @@ def _range_predicate(column: ColumnElement, rng: IntRange) -> ColumnElement:
     return and_(*conditions) if conditions else true()
 
 
-def _attack_cost_predicate(rep: type[Card], rng: IntRange) -> ColumnElement:
-    """Any-attack semantics: some attack's total cost falls in range. No bounds means no filter."""
-    if rng.gte is None and rng.lte is None:
+class _AttackColumns:
+    """A card's attacks as rows, one per attack in printed order, with the values the Attack box reads."""
+
+    def __init__(self, card: type[Card]) -> None:
+        self.rows = (
+            func.jsonb_array_elements(card.attacks)
+            .table_valued(column("attack", JSONB), with_ordinality="position")
+            .render_derived()
+        )
+        attack = self.rows.c.attack
+        self.position = self.rows.c.position
+        self.name = attack["name"].astext
+        # A free attack may have no `cost` at all.
+        self.cost = case(
+            (func.jsonb_typeof(attack["cost"]) == "array", func.jsonb_array_length(attack["cost"])), else_=0
+        )
+        self.printed_damage = attack["damage"].astext
+        # TCGdex stores 120 or "120+": the leading digits count. With none it's null, which no bound matches.
+        self.damage = cast(func.substring(self.printed_damage, "^[0-9]+"), Integer)
+
+    def matches(self, attack: AttackFilter) -> ColumnElement:
+        """Everything set in the Attack box, on this one attack."""
+        return and_(
+            true(),
+            *(
+                _range_predicate(value, rng)
+                for value, rng in ((self.cost, attack.cost), (self.damage, attack.damage))
+                if rng is not None
+            ),
+        )
+
+
+def _attack_predicate(rep: type[Card], attack: AttackFilter) -> ColumnElement:
+    """Some single attack matches the whole Attack box. No bounds means no filter."""
+    if not attack.has_bounds:
         return true()
-    unnested = func.unnest(rep.attack_costs).table_valued("cost").render_derived()
-    conditions = []
-    if rng.gte is not None:
-        conditions.append(unnested.c.cost >= rng.gte)
-    if rng.lte is not None:
-        conditions.append(unnested.c.cost <= rng.lte)
-    return exists(select(1).select_from(unnested).where(*conditions))
+    attacks = _AttackColumns(rep)
+    return exists(select(1).select_from(attacks.rows).where(attacks.matches(attack)))
 
 
 def _build_predicates(rep: type[Card], filters: Filters, facets: Facets) -> list[ColumnElement]:
@@ -83,8 +111,8 @@ def _build_predicates(rep: type[Card], filters: Filters, facets: Facets) -> list
         predicates.append(_range_predicate(rep.hp, filters.hp))
     if filters.retreat is not None:
         predicates.append(_range_predicate(rep.retreat, filters.retreat))
-    if filters.attack_cost is not None:
-        predicates.append(_attack_cost_predicate(rep, filters.attack_cost))
+    if filters.attack is not None:
+        predicates.append(_attack_predicate(rep, filters.attack))
 
     if facets.regulation_mark:
         predicates.append(rep.regulation_mark.in_(facets.regulation_mark))
@@ -123,6 +151,34 @@ async def run_search(
     results = list(await session.scalars(paged))
 
     return results, total or 0
+
+
+async def get_matched_attacks(
+    session: AsyncSession, printing_ids: Collection[str], attack: AttackFilter | None
+) -> dict[str, list[MatchedAttack]]:
+    """The attacks of these printings that match the Attack box, in printed order, by printing id.
+
+    Empty when the box has no bounds: then no attack was asked for.
+    """
+    if attack is None or not attack.has_bounds or not printing_ids:
+        return {}
+    attacks = _AttackColumns(Card)
+    rows = await session.execute(
+        select(
+            Card.id,
+            attacks.name.label("name"),
+            attacks.cost.label("cost"),
+            attacks.printed_damage.label("damage"),
+        )
+        .select_from(Card)
+        .join(attacks.rows, true())
+        .where(Card.id.in_(printing_ids), attacks.matches(attack))
+        .order_by(Card.id, attacks.position)
+    )
+    matched: dict[str, list[MatchedAttack]] = {}
+    for row in rows:
+        matched.setdefault(row.id, []).append(MatchedAttack(name=row.name, cost=row.cost, damage=row.damage))
+    return matched
 
 
 @dataclass(frozen=True)

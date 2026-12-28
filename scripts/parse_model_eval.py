@@ -221,7 +221,7 @@ def normalise_filters(filters: dict) -> dict:
     normalised = {}
     for key, value in filters.items():
         if isinstance(value, dict):
-            value = {k: v for k, v in value.items() if v is not None}
+            value = normalise_filters(value)
         if isinstance(value, list):
             value = sorted(value)
         if value is None or value == {} or value == []:
