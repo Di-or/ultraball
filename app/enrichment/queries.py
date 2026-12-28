@@ -1,7 +1,7 @@
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, SQLColumnExpression, and_, func, not_, or_, select, true
+from sqlalchemy import ColumnElement, Select, SQLColumnExpression, and_, func, not_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.catalog.corpus import corpus_clause
@@ -25,6 +25,22 @@ def has_version_stamp(
     return and_(CardEnrichment.taxonomy_version == taxonomy_version, CardEnrichment.prompt_version == prompt_version)
 
 
+def _entity_texts() -> Select[tuple[str, str]]:
+    """Every card entity's dedupe_key and text, the latter from its representative printing."""
+    return (
+        select(Card.dedupe_key, Card.canonical_card_text)
+        # Not Basic Energy (it lives in the tray) nor textless printings (no card entity yet).
+        .where(corpus_clause(Card))
+        .distinct(Card.dedupe_key)
+        .order_by(Card.dedupe_key, *representative_order(Card))
+    )
+
+
+async def get_corpus_texts(session: AsyncSession) -> dict[str, str]:
+    """The canonical card text of every card entity, by dedupe_key."""
+    return {row.dedupe_key: row.canonical_card_text for row in await session.execute(_entity_texts())}
+
+
 async def get_cards_pending_enrichment(
     session: AsyncSession,
     *,
@@ -46,14 +62,7 @@ async def get_cards_pending_enrichment(
 
     `dedupe_keys`, if given, limits the result to those card entities (the runner's trial).
     """
-    latest_text = (
-        select(Card.dedupe_key, Card.canonical_card_text)
-        # Not Basic Energy (it lives in the tray) nor textless printings (no card entity yet).
-        .where(corpus_clause(Card))
-        .distinct(Card.dedupe_key)
-        .order_by(Card.dedupe_key, *representative_order(Card))
-        .subquery()
-    )
+    latest_text = _entity_texts().subquery()
 
     if repair_only:
         needs_repair = select(CardEnrichment.dedupe_key).where(CardEnrichment.status == status.NEEDS_REPAIR)

@@ -20,6 +20,7 @@ from app.clients.catalog_client import CatalogClient
 from app.clients.embedding_client import EmbeddingClient
 from app.clients.enrichment_client import EnrichmentClient
 from app.enrichment import status
+from app.enrichment.effect_vectors import EffectVectorReport, run_effect_vector_pass
 from app.enrichment.embedding import EmbeddingPassReport, run_embedding_pass
 from app.enrichment.models import CardEnrichment
 from app.enrichment.pipeline import poll_and_apply_batch, submit_enrichment_batch
@@ -51,6 +52,7 @@ class RunReport:
     batch_statuses: dict[str, str]
     """Batch id → how it ended, for every batch this run polled (including a crashed run's)."""
     embedding: EmbeddingPassReport
+    effect_vectors: EffectVectorReport
     missing_printing_ids: list[str] = field(default_factory=list)
     """Printing ids asked for that TCGdex didn't return, so weren't ingested."""
 
@@ -151,6 +153,8 @@ async def run_catalog_build(
         f"   Embedded {embedding.embedded}; {embedding.skipped} left unembedded "
         "(no normalized description: pending, failed or needs_repair)"
     )
+    effect_vectors = await run_effect_vector_pass(session, embedding_client, dedupe_keys=dedupe_keys)
+    say(f"   Embedded {effect_vectors.embedded} new effect sentences; removed {effect_vectors.removed} no longer used")
 
     return RunReport(
         printings_ingested=printings_ingested,
@@ -158,6 +162,7 @@ async def run_catalog_build(
         submitted=submitted,
         batch_statuses=batch_statuses,
         embedding=embedding,
+        effect_vectors=effect_vectors,
         missing_printing_ids=missing_printing_ids,
     )
 

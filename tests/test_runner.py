@@ -90,6 +90,7 @@ async def test_a_run_tags_and_embeds_every_entity_in_the_given_sets(db_session: 
     assert report.printings_ingested == {"sv01": 2, "sv02": 1}
     assert report.submitted == {"batch-1": 3}
     assert report.embedding.embedded == 3
+    assert report.effect_vectors.embedded == 2  # Vulpix's "Draw a card." is too short to be an effect
 
 
 async def test_re_running_on_an_unchanged_catalog_tags_and_embeds_nothing(db_session: AsyncSession) -> None:
@@ -100,6 +101,7 @@ async def test_re_running_on_an_unchanged_catalog_tags_and_embeds_nothing(db_ses
 
     assert report.submitted == {}
     assert report.embedding.embedded == 0
+    assert report.effect_vectors.embedded == 0
 
 
 async def test_a_re_run_re_tags_only_changed_text_and_needs_repair_cards(db_session: AsyncSession) -> None:
