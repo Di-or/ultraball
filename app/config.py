@@ -19,5 +19,5 @@ class Settings(BaseSettings):
     anthropic_workspace_id: str | None = Field(
         default=None, validation_alias=AliasChoices("anthropic_workspace_id", "claude_workspace_id")
     )
-    # The judge that reads cards for a concept search (Gemini Decision 2).
+    # The search judge, which reads cards for a concept search (Gemini Decision 2).
     gemini_api_key: str | None = None

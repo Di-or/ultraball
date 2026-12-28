@@ -9,12 +9,12 @@ from app.enrichment.taxonomy import TAG_DEFINITIONS
 
 _GEMINI_DECISIONS_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
 JUDGE_MODEL = "gemini-decision-2"
-# The slowest of the evaluation's requests took 2.3s; past this, today's ranking is the better answer.
+# The slowest of the evaluation's requests took 2.3s; past this, the fallback ranking is the better answer.
 _TIMEOUT_SECONDS = 6.0
 
 _NO_CARD = "(no card)"
 
-# Word for word as tested (research/ranking-routes.md). Changing it, the question or
+# Word for word as tested for issue #170. Changing it, the question or
 # `trim_card_text` means bumping JUDGE_VERSION (app.search.judged_cache).
 _SHARED_INPUT = """\
 You judge search results for a Pokémon TCG deckbuilder. The player typed a search describing what a card should do. \

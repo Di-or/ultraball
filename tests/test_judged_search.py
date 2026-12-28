@@ -4,7 +4,8 @@ Closeness of meaning is set by hand: the search's vector is the first axis, so a
 is how close its effect is to the search, and `side` is a second direction only steering follows.
 """
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+import asyncio
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 
 import pytest
@@ -15,10 +16,12 @@ from testcontainers.community.postgres import PostgresContainer
 
 from app.catalog.models import Card
 from app.clients.embedding_client import EMBEDDING_DIM, EmbeddingClient
+from app.clients.judge_client import JudgeRequest
 from app.clients.parse_client import ParseResult
 from app.config import Settings
 from app.enrichment.models import CardEnrichment, EffectSentenceVector
 from app.main import create_app
+from app.search import judged
 from app.search.parse_cache import ParseCacheEntry
 from tests.factories import make_card, make_enrichment
 from tests.stubs import StubEmbeddingClient, StubJudgeClient, StubParseClient
@@ -404,7 +407,7 @@ async def test_a_failed_opening_round_falls_back_to_the_ranking_without_a_judge_
         fallback = await search()
         judged = await search()
 
-    # Today's ranking: only the tagged cards, since these cards have no description vector.
+    # The fallback ranking: only the tagged cards, since these cards have no description vector.
     assert _groups(fallback) == {"tagged000": None, "tagged001": None}
     assert _groups(judged) == {"near000": "exact"}
 
@@ -447,10 +450,73 @@ async def test_a_catalog_without_effect_vectors_falls_back_without_judging(
     assert judge.rounds == []
 
 
+async def test_a_catalog_with_only_part_of_its_effect_vectors_falls_back_without_judging(
+    db_session: AsyncSession, open_search
+) -> None:
+    # As after a first run that failed half-way: judging would silently hide the other cards.
+    not_embedded = [row for i in range(5) for row in _card(f"missing{i}", 0.9, tags=("draw",))[:2]]
+    await _seed(db_session, not_embedded, _cards("near", 5, 0.5))
+    judge = StubJudgeClient({"near000": 1.0})
+
+    async with open_search(judge, tags=("draw",)) as search:
+        body = await search()
+
+    assert set(_groups(body).items()) == {(f"missing{i}", None) for i in range(5)}
+    assert judge.rounds == []
+
+
+async def test_a_search_that_takes_too_long_shows_what_was_judged_and_is_not_kept(
+    db_session: AsyncSession, open_search, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _HangsOnRoundTwo(StubJudgeClient):
+        async def score(self, request: JudgeRequest, card_texts: Sequence[str]) -> list[float]:
+            scores = await super().score(request, card_texts)
+            if len(self.rounds) == 2:
+                await asyncio.sleep(60)
+            return scores
+
+    monkeypatch.setattr(judged, "_MAX_SECONDS", 1.0)
+    await _seed(db_session, _cards("near", 70, 0.9))
+    judge = _HangsOnRoundTwo({"near000": 1.0, "near035": 0.5})
+
+    async with open_search(judge) as search:
+        partial = await search()
+        complete = await search()
+
+    assert _groups(partial) == {"near000": "exact"}
+    assert _groups(complete) == {"near000": "exact", "near035": "partly"}
+
+
+async def test_the_same_search_twice_at_once_shows_one_list(db_session: AsyncSession, open_search) -> None:
+    class _ScoresVary(StubJudgeClient):
+        """Both searches are in the opening round before either is answered, and get other scores."""
+
+        both_asked = asyncio.Event()
+
+        async def score(self, request: JudgeRequest, card_texts: Sequence[str]) -> list[float]:
+            self.rounds.append([])
+            call = len(self.rounds)
+            if call == 2:
+                self.both_asked.set()
+            await asyncio.wait_for(self.both_asked.wait(), 10)
+            return [0.9 if i % 2 == call % 2 else 0.5 for i in range(len(card_texts))]
+
+    await _seed(db_session, _cards("near", 4, 0.9))
+    judge = _ScoresVary()
+
+    async with open_search(judge) as search:
+        # The parse is cached first, so that the two searches meet only at the judge.
+        await search(filters={}, facets={"rarity": ["None such"]})
+        first, second = await asyncio.gather(search(), search())
+
+    assert len(judge.rounds) == 2
+    assert first["results"] == second["results"]
+
+
 async def test_a_card_whose_effect_is_not_embedded_yet_is_still_read_through_its_tags(
     db_session: AsyncSession, open_search
 ) -> None:
-    await _seed(db_session, _card("new", 0.9, tags=("draw",))[:2], _card("old", 0.5))
+    await _seed(db_session, _card("new", 0.9, tags=("draw",))[:2], _cards("old", 5, 0.5))
     judge = StubJudgeClient({"new": 1.0})
 
     async with open_search(judge, tags=("draw",)) as search:

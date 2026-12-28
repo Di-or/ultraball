@@ -1,6 +1,6 @@
 # The judged search checked through the app (#170)
 
-Run on 2026-12-28 with `scripts/judged_search_check.py`, on the full catalog (taxonomy v8, prompt v15). The owner's ten searches went through `POST /search`, parse included. The test run they are compared with is "The final settings as a full search, and against the owner's labels" in `research/ranking-routes.md`.
+Run on 2026-12-28 with `scripts/judged_search_check.py`, on the full catalog (taxonomy v8, prompt v15). The owner's ten searches went through `POST /search`, parse included. The test run they are compared with is "The final settings as a full search, and against the owner's labels" in `research/ranking-routes.md`, which is on the `ranking-eval-d2` branch when this was written.
 
 - **Owner's labels: the same result as the test run, within a card or three.** All 344 real cards are shown (334 Exact, 10 Partly) and no wrong card is in Exact. 8 wrong cards are in Partly, against 5 in the test.
 - **Digit searches: 4 real cards lost, and none of them had an attack trimmed.** They are lost to small shifts in scores and in which cards get read, not to their own shorter text. "Help me set up faster" gained more real cards than it lost.

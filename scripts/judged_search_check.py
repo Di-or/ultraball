@@ -4,11 +4,12 @@
 
 It sends the owner's ten searches to `POST /search`, as the page does, and reads every results page.
 The searches with a digit in them skip the parse and use the one stored by the final test run, since
-a reworded parse changes the results more than the trimming those searches are here to check. It calls the
-hosted parse, embedding and judge models, and needs a database with the full catalog and its effect
-vectors. It empties the judged-search cache first, so that every search is really judged. The folder is the ranking evaluation's (outside the repo): `labels/` holds the owner's
-labels for ten searches, and `routes/` holds the final test run plus the answer key for the searches
-with a digit in them, which that run judged on slightly longer card text.
+a reworded parse changes the results more than the trimming those searches are here to check.
+
+It calls the hosted parse, embedding and judge models, and needs a database with the full catalog and
+its effect vectors. It empties the judged-search cache first, so that every search is really judged.
+The folder is the ranking evaluation's (outside the repo): `labels/` holds the owner's labels, and
+`routes/` holds the final test run and the answer key for the searches with a digit in them.
 """
 
 import asyncio
@@ -31,14 +32,13 @@ from app.catalog.models import Card
 from app.clients import judge_client
 from app.config import Settings
 from app.main import create_app
-from app.search.judged import run_judged_search
+from app.search.judged import MAX_WEAK_ROUNDS, SHOWN_FROM, WEAK_BELOW_SHARE, run_judged_search
 from app.search.judged_cache import JudgedSearchCacheEntry
 from app.search.models import Facets
 from app.search.parse import enforce_filters
 
 _PAGE = 100
 _AT_ONCE = 4
-_SHOWN_FROM = 0.2
 
 
 @dataclass
@@ -117,6 +117,13 @@ def _loses_an_attack(card_entity: str, texts: dict[str, str]) -> bool:
     return len(trim_card_text(text).split("\n")) < len(text.split("\n"))
 
 
+def _split(count: Counter[tuple[str, str]]) -> str:
+    """Table cells for the real, borderline and wrong cards: how many are Exact, Partly and hidden."""
+    return " | ".join(
+        " / ".join(str(count[label, group]) for group in ("exact", "partly", "hidden")) for label in ("real", "ok", "wrong")
+    )
+
+
 def _report_owner(outcomes: dict[str, Outcome], labels: dict[str, dict[str, str]], texts: dict[str, str]) -> None:
     print("## The owner's ten labelled searches\n")
     print("| Search | Real: Exact / Partly / hidden | Borderline: Exact / Partly / hidden | Wrong: Exact / Partly / hidden | Shown without a label | Tokens |")
@@ -125,12 +132,10 @@ def _report_owner(outcomes: dict[str, Outcome], labels: dict[str, dict[str, str]
     for search, outcome in outcomes.items():
         count = Counter((label, outcome.groups.get(key, "hidden")) for key, label in labels[search].items())
         total += count
-        cells = [" / ".join(str(count[label, g]) for g in ("exact", "partly", "hidden")) for label in ("real", "ok", "wrong")]
         unlabelled = len(outcome.groups.keys() - labels[search].keys())
-        print(f"| {outcome.query} | {' | '.join(cells)} | {unlabelled} | {outcome.usage.tokens:,} |")
-    cells = [" / ".join(str(total[label, g]) for g in ("exact", "partly", "hidden")) for label in ("real", "ok", "wrong")]
+        print(f"| {outcome.query} | {_split(count)} | {unlabelled} | {outcome.usage.tokens:,} |")
     mean_tokens = statistics.mean(outcome.usage.tokens for outcome in outcomes.values())
-    print(f"| **All** | {' | '.join(cells)} | | mean {mean_tokens:,.0f} |")
+    print(f"| **All** | {_split(total)} | | mean {mean_tokens:,.0f} |")
     print("\nTicket: real 333 / 11 / 0, wrong 1 / 5 / 212, mean 7,526 tokens.\n")
 
     for title, wanted in (("Real cards that are hidden", ("real", "hidden")), ("Wrong cards in Exact", ("wrong", "exact"))):
@@ -169,11 +174,11 @@ def _shown_by_the_final_run(rounds: list[dict]) -> set[str]:
     shown: set[str] = set()
     weak = 0
     for number, one in enumerate(rounds):
-        good = {key for key, score in zip(one["keys"], one["p"], strict=True) if score >= _SHOWN_FROM}
+        good = {key for key, score in zip(one["keys"], one["p"], strict=True) if score >= SHOWN_FROM}
         shown |= good
         if one["part"] == "shift" and number:
-            weak = weak + 1 if len(good) / len(one["keys"]) < 0.2 else 0
-            if weak == 2:
+            weak = weak + 1 if len(good) / len(one["keys"]) < WEAK_BELOW_SHARE else 0
+            if weak == MAX_WEAK_ROUNDS:
                 break
     return shown
 

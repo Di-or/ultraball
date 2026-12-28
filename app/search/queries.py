@@ -324,7 +324,7 @@ async def run_rrf_search(
     limit: int,
     offset: int,
 ) -> tuple[list[tuple[Card, list[str], bool]], int]:
-    """The RRF-merge path (CONTEXT.md: RRF merge) — routed when both the
+    """The RRF-merge path (CONTEXT.md: RRF merge), a fallback ranking — routed when both the
     tag-match and semantic paths have something to rank (full routing table:
     both→RRF · concept-only→cosine · tags-only→overlap · neither→faceted).
 
@@ -386,8 +386,7 @@ async def run_rrf_search(
     if not page_keys:
         return [], total
 
-    cards = list(await session.scalars(select(rep).where(rep.dedupe_key.in_(page_keys))))
-    cards_by_key = {card.dedupe_key: card for card in cards}
+    cards_by_key = await get_representatives(session, page_keys)
 
     query_rank = {tag: index for index, tag in enumerate(tags)}
     results = [

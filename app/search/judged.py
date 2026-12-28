@@ -1,6 +1,7 @@
 """The judged search (CONTEXT.md: Judged search): picks the likeliest cards, has the judge read
-them, and sorts them into Exact, Partly and hidden. How it was tested: research/ranking-routes.md."""
+them, and sorts them into Exact, Partly and hidden. How it was tested: issue #170."""
 
+import asyncio
 import logging
 import math
 from collections.abc import Callable, Collection, Sequence
@@ -21,18 +22,24 @@ logger = logging.getLogger(__name__)
 
 # What the player sees. `_EXACT_FROM` is only a label: picking cards uses `_MATCH_FROM`.
 _EXACT_FROM = 0.85
-_SHOWN_FROM = 0.2
+SHOWN_FROM = 0.2
 # From this score a card counts as a match when deciding which cards to read next.
 _MATCH_FROM = 0.9
 
 _ROUND_SIZE = 30
 _MAX_CARDS = 300
+# For all of a search's rounds together. The slowest search in the evaluation took 2.9s.
+_MAX_SECONDS = 10.0
 # Fewer matches than this can't steer the search vector, nor show that the tags miss part of a search.
 _MIN_MATCHES = 3
 _MISS_WEIGHT = 0.5
 # Shifted rounds stop after this many in a row with less than this share of cards worth showing.
-_MAX_WEAK_ROUNDS = 2
-_WEAK_BELOW_SHARE = 0.2
+MAX_WEAK_ROUNDS = 2
+WEAK_BELOW_SHARE = 0.2
+
+# With less than this share of the pool's effects embedded, judging would silently hide the others.
+# A newly added set leaves far fewer than this missing until its run finishes.
+_MIN_EMBEDDED_SHARE = 0.8
 
 _ANY_CARD_TAG = "any-card-search"
 # A search for one kind of card is also answered by cards that can take any card.
@@ -67,7 +74,7 @@ async def run_judged_search(
 
     Judging happens once per search: the whole list is cached, and pages are slices of it.
     Returns `None` when the search can't be judged (the judge failed on the opening round, or the
-    runner hasn't stored any effect vectors yet), so the caller can rank without it.
+    runner hasn't stored the effect vectors yet), so the caller can rank without it.
     """
     effect_vectors_stamp = await _effect_vectors_stamp(session)
     if effect_vectors_stamp is None:
@@ -78,12 +85,16 @@ async def run_judged_search(
     cache_key = make_judged_cache_key(request, filters, facets, candidates, effect_vectors_stamp)
     shown = await get_cached_judged(session, cache_key)
     if shown is None:
-        judging = _Judging(judge_client, request, candidates, await _EffectPool.load(session, candidates, query_vector))
+        effects = await _EffectPool.load(session, candidates, query_vector)
+        if effects.embedded_share < _MIN_EMBEDDED_SHARE:
+            logger.warning("judge: only %.0f%% of effects embedded; run scripts.build_catalog", 100 * effects.embedded_share)
+            return None
+        judging = _Judging(judge_client, request, candidates, effects)
         if not await judging.run():
             return None
         shown = judging.shown()
         if judging.is_complete:
-            await store_judged(session, cache_key, shown)
+            shown = await store_judged(session, cache_key, shown)
 
     page = shown[offset : offset + limit]
     cards = await get_representatives(session, [judged.dedupe_key for judged in page])
@@ -123,10 +134,13 @@ class _EffectPool:
     An effect is as close as its closest sentence, and a card as its closest effect.
     """
 
-    def __init__(self, session: AsyncSession, query_vector: list[float], effects: list[_Effect]) -> None:
+    def __init__(
+        self, session: AsyncSession, query_vector: list[float], effects: list[_Effect], embedded_share: float
+    ) -> None:
         self._session = session
         self.query_vector = query_vector
         self._effects = effects
+        self.embedded_share = embedded_share
         self._vectors: dict[str, list[float]] = {}
 
     @classmethod
@@ -135,18 +149,21 @@ class _EffectPool:
     ) -> "_EffectPool":
         closeness = await _sentence_closeness(session, query_vector)
         effects = []
+        total = 0
         for candidate in candidates:
             for effect in effects_of(candidate.canonical_card_text):
+                total += 1
                 # A sentence with no vector yet (ingested, not embedded) can't be ranked.
                 sentences = tuple(s for s in sentences_of(effect) if s in closeness)
                 if sentences:
                     effects.append(_Effect(candidate.dedupe_key, sentences, max(sentences, key=closeness.__getitem__)))
-        return cls(session, query_vector, effects)
+        return cls(session, query_vector, effects, embedded_share=len(effects) / total if total else 1.0)
 
     async def closest(self, vector: list[float]) -> list[_Effect]:
         """Every effect, closest to `vector` first."""
         closeness = await _sentence_closeness(self._session, vector)
-        return sorted(self._effects, key=lambda effect: -max(closeness[s] for s in effect.sentences))
+        # A sentence is only missing if the runner removed it since this search began.
+        return sorted(self._effects, key=lambda effect: -max(closeness.get(s, -1.0) for s in effect.sentences))
 
     async def closest_per_card(self, vector: list[float]) -> dict[str, _Effect]:
         """Every card with an effect, closest to `vector` first, with the effect that ranks it there."""
@@ -156,6 +173,7 @@ class _EffectPool:
         return ranking
 
     async def mean_vector(self, effects: Sequence[_Effect]) -> list[float]:
+        """The mean of the vectors that stand for these effects."""
         missing = {effect.closest_sentence for effect in effects} - self._vectors.keys()
         if missing:
             rows = await self._session.execute(
@@ -164,7 +182,9 @@ class _EffectPool:
                 )
             )
             self._vectors |= {row.sentence: list(row.vector) for row in rows}
-        vectors = [self._vectors[effect.closest_sentence] for effect in effects]
+        vectors = [self._vectors[e.closest_sentence] for e in effects if e.closest_sentence in self._vectors]
+        if not vectors:
+            return [0.0] * len(self.query_vector)
         return [sum(components) / len(vectors) for components in zip(*vectors, strict=True)]
 
 
@@ -195,11 +215,13 @@ class _Judging:
         self._ranked_by: dict[str, _Effect] = {}
         """The effect that brought up each card read so far, for cards that have one."""
         self._by_meaning: set[str] = set()
+        self._deadline = math.inf
         self.is_complete = True
         """False once a later round failed: the list is worth showing, but not keeping."""
 
     async def run(self) -> bool:
         """Reads every round the search needs. False if the opening round failed."""
+        self._deadline = asyncio.get_running_loop().time() + _MAX_SECONDS
         if self._request.tags:
             opening = await self._tagged_opening()
             if opening:
@@ -214,7 +236,7 @@ class _Judging:
         shown = [
             JudgedCard(key, score, key in self._by_meaning)
             for key, score in self._scores.items()
-            if score >= _SHOWN_FROM
+            if score >= SHOWN_FROM
         ]
         return sorted(shown, key=lambda card: (-card.score, card.dedupe_key))
 
@@ -246,7 +268,7 @@ class _Judging:
     async def _read_shifted_rounds(self) -> bool:
         """Rounds of unread cards closest to a vector steered by the scores so far."""
         weak_rounds = 0
-        while len(self._scores) < _MAX_CARDS and weak_rounds < _MAX_WEAK_ROUNDS:
+        while len(self._scores) < _MAX_CARDS and weak_rounds < MAX_WEAK_ROUNDS:
             ranking = await self._effects.closest_per_card(await self._steered_vector())
             unread = [key for key in ranking if key not in self._scores]
             cards = unread[: min(_ROUND_SIZE, _MAX_CARDS - len(self._scores))]
@@ -261,8 +283,8 @@ class _Judging:
             self._ranked_by |= {key: ranking[key] for key in cards}
 
             if not is_opening:
-                share_shown = sum(self._scores[key] >= _SHOWN_FROM for key in cards) / len(cards)
-                weak_rounds = weak_rounds + 1 if share_shown < _WEAK_BELOW_SHARE else 0
+                share_shown = sum(self._scores[key] >= SHOWN_FROM for key in cards) / len(cards)
+                weak_rounds = weak_rounds + 1 if share_shown < WEAK_BELOW_SHARE else 0
         return True
 
     async def _steered_vector(self) -> list[float]:
@@ -272,10 +294,10 @@ class _Judging:
         """
         matches = self._effects_scoring(lambda score: score >= _MATCH_FROM)
         if len(matches) < _MIN_MATCHES:
-            matches = self._effects_scoring(lambda score: score >= _SHOWN_FROM)
+            matches = self._effects_scoring(lambda score: score >= SHOWN_FROM)
         if len(matches) < _MIN_MATCHES:
             return self._effects.query_vector
-        misses = self._effects_scoring(lambda score: score < _SHOWN_FROM)
+        misses = self._effects_scoring(lambda score: score < SHOWN_FROM)
 
         steered = _add(self._effects.query_vector, await self._effects.mean_vector(matches))
         if misses:
@@ -287,9 +309,10 @@ class _Judging:
         return [effect for key, effect in self._ranked_by.items() if wanted(self._scores[key])]
 
     async def _read(self, dedupe_keys: Sequence[str]) -> bool:
-        """Has the judge score these cards. A failure is logged and never raised."""
+        """Has the judge score these cards. A failure, or running out of time, is logged and never raised."""
         try:
-            scores = await self._judge_client.score(self._request, [self._texts[key] for key in dedupe_keys])
+            async with asyncio.timeout_at(self._deadline):
+                scores = await self._judge_client.score(self._request, [self._texts[key] for key in dedupe_keys])
             round_scores = dict(zip(dedupe_keys, scores, strict=True))
         except Exception:
             logger.exception("judge: round of %d cards failed for query=%r", len(dedupe_keys), self._request.query)

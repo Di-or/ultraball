@@ -78,10 +78,12 @@ async def get_cached_judged(session: AsyncSession, cache_key: str) -> list[Judge
     return None if entry is None else [JudgedCard(*card) for card in entry.cards]
 
 
-async def store_judged(session: AsyncSession, cache_key: str, cards: Sequence[JudgedCard]) -> None:
+async def store_judged(session: AsyncSession, cache_key: str, cards: Sequence[JudgedCard]) -> list[JudgedCard]:
+    """Keeps this list, and returns the one that is kept: when two identical searches finish judging
+    at the same time, the first one's, so that both page through the same list."""
     rows = [[card.dedupe_key, card.score, card.by_meaning] for card in cards]
-    # Two identical searches can finish judging at the same time; the first one's list stays.
     await session.execute(
         insert(JudgedSearchCacheEntry).values(cache_key=cache_key, cards=rows).on_conflict_do_nothing()
     )
     await session.commit()
+    return await get_cached_judged(session, cache_key) or list(cards)
