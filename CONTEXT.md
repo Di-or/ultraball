@@ -184,10 +184,6 @@ _Avoid_: browse mode, filter-only search.
 The standing, always-usable structured-filter controls, across the top of the main column under the search box: an "Include non-Standard cards" checkbox (unchecked = Standard-only), a single-select category pill row (Any, Pokémon, Trainer, Special Energy — Special Energy is folded in, setting `category: "Energy"` and `energy_type: "Special"`; a lit pill goes back to Any), per-category chip rows (Pokémon stage and ex/Mega; Trainer type and ACE SPEC), Type, HP / retreat ranges, the Attack box, set, plus UI-only `regulation_mark`/`rarity` facets. One shared filter state that the natural-language query writes into (parse ticks the controls on) and the user can also edit directly; changing category clears any filter that can't apply to the new category. The **Attack box** holds an Energy-cost and a damage range with one rule: a single attack has to match everything set in it, while everything outside it describes the whole card. Damage is the printed number (`120+` counts as 120), and each result tile names the attacks that matched.
 _Avoid_: sidebar, facets panel.
 
-**Concept indicator**:
-The distinct, removable UI element for the semantic/tag component of a query — the part no structured control can express. Removing it drops the judged ranking and falls back to pure filter/browse; pairs with the per-result matched-signals chip.
-_Avoid_: search chip, concept tag.
-
 **Deck panel**:
 The always-visible live decklist, a column beside the search results: grouped Pokémon / Trainer / Energy sections of image tiles, one per deck line (one exact printing), with a count badge and steppers. A tile shows that printing's art, else a same-text printing's (resolved by the backend for every add path), else the placeholder; Basic Energy shows its Energy symbol. Plus a readout header (count `n/60`, P·T·E tallies, legality light, violations) driven entirely by the debounced server-side `validate` report — no rules logic on the client.
 _Avoid_: deck sidebar, cart.

@@ -75,28 +75,21 @@ describe("App", () => {
     });
   });
 
-  it("shows a removable concept indicator after an NL query, which drops the query on removal", async () => {
+  it("shows a typed search only in the search box, with no concept label", async () => {
     const fetchMock = stubFetch([
       { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
+      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard", hp: { lte: 130 } } },
     ]);
-
     render(<App />);
     await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
 
-    fireEvent.change(screen.getByLabelText("Search query"), { target: { value: "acceleration" } });
+    fireEvent.change(screen.getByLabelText("Search query"), { target: { value: "healing under 130 HP" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
-    await waitFor(() => expect(screen.getByText("acceleration")).toBeInTheDocument());
-    expect(screen.getByRole("status")).toHaveTextContent("Concept:acceleration");
-
-    fireEvent.click(screen.getByRole("button", { name: "Remove concept" }));
-
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
-    const lastSearchCall = fetchMock.mock.calls.filter((call) => call[0] === "/search").at(-1);
-    const lastBody = JSON.parse(lastSearchCall?.[1]?.body as string);
-    expect(lastBody.query).toBeNull();
+    await waitFor(() => expect(screen.getByLabelText("Maximum HP")).toHaveValue("130"));
+    expect(screen.getByLabelText("Search query")).toHaveValue("healing under 130 HP");
+    expect(screen.queryByText(/concept/i)).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter((call) => call[0] === "/search")).toHaveLength(2);
   });
 
   it("keeps the conceptually-ranked response after resolving, without a second fetch that would downgrade it to plain filtering", async () => {
@@ -137,7 +130,7 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("Search query"), { target: { value: "acceleration" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
-    await waitFor(() => expect(screen.getByText("acceleration")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("meaning")).toBeInTheDocument());
     // The conceptual match chip from the parse-driven response must still be on screen — a
     // second, `query: null` fetch would have overwritten it with an unranked, unmatched one.
     expect(screen.getByText("meaning")).toBeInTheDocument();
@@ -211,7 +204,7 @@ describe("App", () => {
         offset: 30,
       });
       expect(screen.getByLabelText("Maximum HP")).toHaveValue("130");
-      expect(screen.getByRole("status")).toHaveTextContent("Concept:energy acceleration under 130 HP");
+      expect(screen.getByLabelText("Search query")).toHaveValue("energy acceleration under 130 HP");
 
       fireEvent.click(screen.getByRole("button", { name: "Previous" }));
       await waitFor(() => expect(screen.getByText("Page 1 of 3")).toBeInTheDocument());
@@ -250,7 +243,6 @@ describe("App", () => {
     it.each([
       ["a filter edit", () => fireEvent.click(within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: "Pokémon" }))],
       ["a facet edit", () => fireEvent.click(within(screen.getByRole("group", { name: "Regulation mark" })).getByRole("button", { name: "H" }))],
-      ["removing the concept", () => fireEvent.click(screen.getByRole("button", { name: "Remove concept" }))],
     ])("sends no query on Next after %s", async (_label, dropConcept) => {
       const fetchMock = stubFetch([
         pageable({ format: "standard" }),
@@ -261,7 +253,7 @@ describe("App", () => {
       await submitQuery("acceleration");
 
       dropConcept();
-      await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+      await waitFor(() => expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, offset: 0 }));
       await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled());
 
       fireEvent.click(screen.getByRole("button", { name: "Next" }));
