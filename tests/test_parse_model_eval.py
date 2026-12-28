@@ -167,7 +167,7 @@ def test_normalised_filters_drop_strict_mode_nulls_and_empty_ranges() -> None:
         "types": ["Water", "Fire"],
         "hp": {"gte": None, "lte": 130},
         "retreat": {"gte": None, "lte": None},
-        "attack_cost": {"gte": None, "lte": None},
+        "attack": {"cost": {"gte": None, "lte": None}, "damage": {"gte": None, "lte": None}},
         "stage": None,
         "trainer_type": None,
         "energy_type": None,
@@ -175,6 +175,12 @@ def test_normalised_filters_drop_strict_mode_nulls_and_empty_ranges() -> None:
     }
 
     assert normalise_filters(raw) == {"category": "Pokemon", "types": ["Fire", "Water"], "hp": {"lte": 130}}
+
+
+def test_normalised_filters_keep_only_the_set_part_of_the_attack_box() -> None:
+    raw = {"attack": {"cost": {"gte": None, "lte": None}, "damage": {"gte": 200, "lte": None}}}
+
+    assert normalise_filters(raw) == {"attack": {"damage": {"gte": 200}}}
 
 
 def test_filters_match_any_accepted_reading() -> None:

@@ -16,7 +16,7 @@ _PARSE_OBJECT = {
         "types": None,
         "hp": {"gte": None, "lte": 130},
         "retreat": {"gte": None, "lte": None},
-        "attack_cost": {"gte": None, "lte": None},
+        "attack": {"cost": {"gte": None, "lte": None}, "damage": {"gte": 150, "lte": None}},
         "stage": None,
         "trainer_type": None,
         "energy_type": None,
@@ -60,6 +60,19 @@ async def test_hosted_parse_request_is_strict_gpt_6_luna_at_low_effort_without_t
     assert body["reasoning_effort"] == "low"
     assert body["response_format"]["type"] == "json_schema"
     assert body["response_format"]["json_schema"]["strict"] is True
+
+
+async def test_hosted_parse_drops_unset_bounds_from_the_ranges_and_from_inside_the_attack_box(
+    sent_requests: list[httpx.Request],
+) -> None:
+    result = await HostedParseClient(api_key="test-key").parse("energy accel", ())
+
+    assert result.filters == {
+        "category": "Pokemon",
+        "hp": {"lte": 130},
+        "retreat": {},
+        "attack": {"cost": {}, "damage": {"gte": 150}},
+    }
 
 
 async def test_hosted_parse_request_gives_up_after_six_seconds(sent_requests: list[httpx.Request]) -> None:
@@ -111,6 +124,16 @@ def test_system_prompt_reads_under_and_over_as_exclusive_bounds() -> None:
     assert '"3 retreat or less" is retreat.lte=3' in system_prompt
     assert '"at least 2 retreat" is retreat.gte=2' in system_prompt
     assert "hp.lte=130" not in system_prompt
+
+
+def test_system_prompt_reads_one_attack_s_cost_and_damage_into_the_attack_box() -> None:
+    system_prompt = build_system_prompt(())
+
+    assert "one attack has to match both" in system_prompt
+    assert "attack.cost.lte=3 and attack.damage.gte=150" in system_prompt
+    # Damage an effect heals, adds, reduces or places is not what an attack does.
+    assert "Fill `attack.damage` only for how much damage an attack itself does" in system_prompt
+    assert "attack_cost" not in system_prompt
 
 
 def test_system_prompt_carries_the_parse_rules_the_eval_trialled_after_the_tag_glossary() -> None:
@@ -193,6 +216,15 @@ def test_schema_limits_energy_type_to_special_plus_null() -> None:
     schema = build_parse_json_schema(_SETS)
 
     assert schema["properties"]["filters"]["properties"]["energy_type"]["enum"] == ["Special", None]
+
+
+def test_schema_nests_strict_cost_and_damage_ranges_in_attack() -> None:
+    attack = build_parse_json_schema(_SETS)["properties"]["filters"]["properties"]["attack"]
+
+    assert set(attack["properties"]) == {"cost", "damage"}
+    # Strict mode rejects an object that doesn't require every property and close itself.
+    assert set(attack["required"]) == {"cost", "damage"}
+    assert attack["additionalProperties"] is False
 
 
 def test_schema_with_an_empty_catalog_allows_only_a_null_set_id() -> None:

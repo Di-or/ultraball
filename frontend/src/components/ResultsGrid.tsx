@@ -63,6 +63,11 @@ export function ResultsGrid({
                       {card.hp != null ? ` · ${card.hp} HP` : ""}
                     </div>
                     {card.types.length > 0 && <div className="card-types">{card.types.join(", ")}</div>}
+                    {card.matched_attacks.map((attack, index) => (
+                      <div key={index} className="card-meta">
+                        {attack.name} · {attack.cost} Energy{attack.damage != null ? ` · ${attack.damage}` : ""}
+                      </div>
+                    ))}
                     <MatchedChips matched={card.matched} />
                   </button>
                   <button type="button" className="add-to-deck" onClick={() => onAddToDeck(card)}>

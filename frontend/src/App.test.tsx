@@ -121,6 +121,7 @@ describe("App", () => {
             image: null,
             matched: { tags: ["acceleration"], semantic: true },
             group: null,
+            matched_attacks: [],
           },
         ],
         total: 1,
@@ -141,6 +142,29 @@ describe("App", () => {
     // second, `query: null` fetch would have overwritten it with an unranked, unmatched one.
     expect(screen.getByText("meaning")).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter((call) => call[0] === "/search")).toHaveLength(2);
+  });
+
+  it("sets both Attack sliders from a typed search", async () => {
+    stubFetch([
+      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
+      {
+        results: [],
+        total: 0,
+        limit: 30,
+        offset: 0,
+        filters: { format: "standard", attack: { cost: { lte: 2 }, damage: { gte: 200 } } },
+      },
+    ]);
+    render(<App />);
+    await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
+
+    fireEvent.change(screen.getByLabelText("Search query"), {
+      target: { value: "200 or more damage for 2 energy or less" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Maximum Energy cost")).toHaveValue("2"));
+    expect(screen.getByLabelText("Minimum Damage")).toHaveValue("200");
   });
 
   describe("paging", () => {
@@ -267,6 +291,7 @@ describe("App", () => {
               image: null,
               matched: null,
               group: null,
+              matched_attacks: [],
             },
           ],
           total: 1,
@@ -340,6 +365,7 @@ describe("App", () => {
               image: null,
               matched: null,
               group: null,
+              matched_attacks: [],
             },
           ],
           total: 1,
@@ -442,6 +468,7 @@ describe("App", () => {
             image: "https://assets.tcgdex.net/en/sv/sv03/125/low.webp",
             matched: null,
             group: null,
+            matched_attacks: [],
           },
         ],
         total: 1,

@@ -39,6 +39,10 @@ export const ATTACK_COST_MIN = 0;
 export const ATTACK_COST_MAX = 5;
 export const ATTACK_COST_STEP = 1;
 
+export const ATTACK_DAMAGE_MIN = 0;
+export const ATTACK_DAMAGE_MAX = 350;
+export const ATTACK_DAMAGE_STEP = 10;
+
 export const RARITIES = [
   "Common",
   "Uncommon",

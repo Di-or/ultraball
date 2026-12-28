@@ -8,8 +8,14 @@ from app.clients.catalog_client import SetSnapshot
 from app.clients.embedding_client import EMBEDDING_DIM
 from app.enrichment import status
 from app.enrichment.models import CardEnrichment
-from app.search.models import Facets, Filters, IntRange
-from app.search.queries import run_rrf_search, run_search, run_semantic_search, run_tag_match_search
+from app.search.models import AttackFilter, Facets, Filters, IntRange
+from app.search.queries import (
+    get_matched_attacks,
+    run_rrf_search,
+    run_search,
+    run_semantic_search,
+    run_tag_match_search,
+)
 from tests.factories import make_card as _card
 from tests.factories import make_enrichment as _enrichment
 from tests.factories import make_raw_pokemon
@@ -102,45 +108,99 @@ async def test_sub_category_overlap_encodes_mega_subset_of_ex(db_session: AsyncS
     assert {r.name for r in results} == {"Charizard ex", "Mega Charizard ex"}
 
 
-async def test_attack_cost_matches_any_attack_in_range(db_session: AsyncSession) -> None:
+def _attack(name: str, energy: int | None, damage: int | str | None = None) -> dict:
+    """An attack as TCGdex stores it: a missing cost or damage is a missing key."""
+    attack: dict = {"name": name}
+    if energy is not None:
+        attack["cost"] = ["Colorless"] * energy
+    if damage is not None:
+        attack["damage"] = damage
+    return attack
+
+
+async def _attack_search(session: AsyncSession, attack: AttackFilter) -> dict[str, list[str]]:
+    """The cards a search with this Attack box returns, each with its matched attacks' names."""
+    results, total = await run_search(session, Filters(attack=attack), Facets(), limit=30, offset=0)
+    matched = await get_matched_attacks(session, [card.id for card in results], attack)
+    assert total == len(results)
+    return {card.name: [a.name for a in matched.get(card.id, [])] for card in results}
+
+
+async def test_attack_cost_and_damage_have_to_match_on_the_same_attack(db_session: AsyncSession) -> None:
     await _seed(
         db_session,
-        _card(id="a", dedupe_key="a", attack_costs=[1, 3]),
-        _card(id="b", dedupe_key="b", name="Blastoise", attack_costs=[5]),
+        _card(
+            id="a",
+            dedupe_key="a",
+            name="Darmanitan",
+            attacks=[_attack("Rolling Tackle", 2, 60), _attack("Inferno Onrush", 3, 210)],
+        ),
+        _card(
+            id="b", dedupe_key="b", name="Cheap Hitter", attacks=[_attack("Jab", 1, 20), _attack("Big Swing", 2, 200)]
+        ),
     )
 
-    results, _total = await run_search(
-        db_session, Filters(attack_cost=IntRange(gte=1, lte=2)), Facets(), limit=30, offset=0
-    )
+    found = await _attack_search(db_session, AttackFilter(cost=IntRange(lte=2), damage=IntRange(gte=200)))
 
-    assert {r.name for r in results} == {"Charizard"}
+    assert found == {"Cheap Hitter": ["Big Swing"]}
 
 
-async def test_attack_cost_range_starting_at_zero_includes_a_free_attack(db_session: AsyncSession) -> None:
+async def test_attack_damage_is_the_printed_number(db_session: AsyncSession) -> None:
+    printed = {"Number": 120, "Plus": "120+", "Times": "120×", "Minus": "120-", "Lower": "90+", "Missing": None}
     await _seed(
         db_session,
-        _card(id="a", dedupe_key="a", name="Free Attacker", attack_costs=[0]),
-        _card(id="b", dedupe_key="b", name="Blastoise", attack_costs=[5]),
+        *(
+            _card(id=name, dedupe_key=name, name=name, attacks=[_attack("Hit", 1, damage)])
+            for name, damage in printed.items()
+        ),
     )
 
-    results, _total = await run_search(
-        db_session, Filters(attack_cost=IntRange(gte=0, lte=1)), Facets(), limit=30, offset=0
-    )
+    exactly_120 = await _attack_search(db_session, AttackFilter(damage=IntRange(gte=120, lte=120)))
+    any_damage = await _attack_search(db_session, AttackFilter(damage=IntRange(gte=0)))
+    at_most_100 = await _attack_search(db_session, AttackFilter(damage=IntRange(lte=100)))
 
-    assert {r.name for r in results} == {"Free Attacker"}
+    assert set(exactly_120) == {"Number", "Plus", "Times", "Minus"}
+    assert set(any_damage) == {"Number", "Plus", "Times", "Minus", "Lower"}
+    assert set(at_most_100) == {"Lower"}
 
 
-async def test_attack_cost_range_with_no_bounds_filters_nothing(db_session: AsyncSession) -> None:
+async def test_attack_cost_alone_matches_any_attack_in_range_even_without_damage(db_session: AsyncSession) -> None:
     await _seed(
         db_session,
-        _card(id="a", dedupe_key="a", name="Attacker", attack_costs=[2]),
-        _card(id="b", dedupe_key="b", name="Professor", category="Trainer", attack_costs=[]),
+        _card(id="a", dedupe_key="a", name="Two Match", attacks=[_attack("Call", 1), _attack("Hit", 2, 30), _attack("Slam", 3, 90)]),
+        _card(id="b", dedupe_key="b", name="Expensive", attacks=[_attack("Blast", 5, 200)]),
     )
 
-    results, total = await run_search(db_session, Filters(attack_cost=IntRange()), Facets(), limit=30, offset=0)
+    found = await _attack_search(db_session, AttackFilter(cost=IntRange(gte=1, lte=2)))
 
-    assert {r.name for r in results} == {"Attacker", "Professor"}
-    assert total == 2
+    assert found == {"Two Match": ["Call", "Hit"]}
+
+
+async def test_an_attack_with_no_cost_is_free(db_session: AsyncSession) -> None:
+    await _seed(
+        db_session,
+        _card(id="a", dedupe_key="a", name="Empty Cost", attacks=[_attack("Free", 0, 10)]),
+        _card(id="b", dedupe_key="b", name="Missing Cost", attacks=[_attack("Free", None, 10)]),
+        _card(id="c", dedupe_key="c", name="Null Cost", attacks=[{"name": "Free", "cost": None, "damage": 10}]),
+        _card(id="d", dedupe_key="d", name="Paid", attacks=[_attack("Hit", 1, 10)]),
+    )
+
+    found = await _attack_search(db_session, AttackFilter(cost=IntRange(lte=0)))
+
+    assert set(found) == {"Empty Cost", "Missing Cost", "Null Cost"}
+
+
+async def test_an_attack_box_with_no_bounds_filters_nothing_and_matches_no_attack(db_session: AsyncSession) -> None:
+    await _seed(
+        db_session,
+        _card(id="a", dedupe_key="a", name="Attacker", attacks=[_attack("Hit", 1, 10)]),
+        _card(id="b", dedupe_key="b", name="Professor", category="Trainer", attacks=[]),
+        _card(id="c", dedupe_key="c", name="Jet Energy", category="Energy", energy_type="Special", attacks=[]),
+    )
+
+    # The second is what the parse sends when a search says nothing about attacks.
+    for unbounded in (AttackFilter(), AttackFilter(cost=IntRange(), damage=IntRange())):
+        assert await _attack_search(db_session, unbounded) == {"Attacker": [], "Professor": [], "Jet Energy": []}
 
 
 async def test_retreat_range_starting_at_zero_includes_a_free_retreat_pokemon(db_session: AsyncSession) -> None:

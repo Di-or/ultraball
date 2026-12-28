@@ -88,7 +88,7 @@ function clearInapplicableFilters(previous: Filters, next: Filters): Filters {
     delete cleared.types;
     delete cleared.hp;
     delete cleared.retreat;
-    delete cleared.attack_cost;
+    delete cleared.attack;
     return cleared;
   }
   if (category === (previous.category ?? null) || category === null) {
@@ -106,7 +106,7 @@ function clearInapplicableFilters(previous: Filters, next: Filters): Filters {
     delete cleared.types;
     delete cleared.hp;
     delete cleared.retreat;
-    delete cleared.attack_cost;
+    delete cleared.attack;
     const kept = next.sub_category?.filter((s) => s === "ace-spec");
     if (kept?.length) cleared.sub_category = kept;
     else delete cleared.sub_category;

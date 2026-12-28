@@ -231,3 +231,21 @@ After [trial 5](trial-5-run.md#after-the-run-the-owners-review-2026-12-06), the 
 | GPT-6 `low` (production) | 99% / 1.00 / 1.00 | 100% / 1.00 / 0.99 | 1.81s / 1.97s | 99% / 99% | 100% / 100% | $0.109 |
 
 **Two misses in 333 calls, neither on a changed definition.** "supporters from Twilight Masquerade" lost its Supporter filter in 1 of 3 runs. "energy denial" lost `energy-removal` in 1 of 3. A second full run (not saved) got every query right on every run, so both are run-to-run noise. No query gained a tag.
+
+## One Attack box for cost and damage (`PARSE_VERSION` v19)
+
+**Date:** 2026-12-28, `PARSE_VERSION` v19. 123 queries (52 standard, 71 hard), 3 runs after a warm-up, GPT-6 Luna at `low` only.
+**Rerun:** `uv run python -m scripts.parse_model_eval --model gpt-6-luna --effort low --raw research/parse-model-eval-gpt6-v19-raw.json`. This run and its v18 baseline sent the same requests 12 at a time, so their latencies aren't comparable with the sections above.
+
+[#171](https://github.com/Di-or/ultraball/issues/171) replaced `attack_cost` with `attack: {cost, damage}`. Three queries moved to the new field, and twelve were added: six that state an attack's damage, alone or with its cost, "under" and "over" included, and six where the damage belongs to an effect (healing, a boost, a reduction, damage counters, the Bench, the Pokémon itself). 370 calls, none failed, $0.05.
+
+| Configuration | Standard: filters / tag P / R | Hard: filters / tag P / R | Median std / hard | Within 4s std / hard | Within 6s std / hard | $ / 1k std |
+| --- | --- | --- | --- | --- | --- | ---: |
+| GPT-6 `low`, v18 (111 queries) | 100% / 1.00 / 1.00 | 100% / 1.00 / 1.00 | 1.70s / 1.82s | 99% / 99% | 100% / 100% | $0.110 |
+| GPT-6 `low`, v19 (production) | 100% / 1.00 / 0.99 | 100% / 1.00 / 1.00 | 1.73s / 1.90s | 99% / 100% | 100% / 100% | $0.117 |
+
+**All twelve new queries right on every run.** The six about an attack's own damage left `concept` empty each time, "200 or more damage for 2 energy or less" included.
+
+**One miss in 369 calls, on a query the change doesn't touch.** "find a specific card in my deck" lost `any-card-search` once. Repeated 40 times, v18 lost it once too, so it reads as run-to-run noise.
+
+**The first wording did cost accuracy.** It listed the damage that isn't an attack's own next to the `attack` description, and "cards like Boss's Orders" then lost `gust` in 7 of 80 calls, against 0 of 80 on v18. With that list moved to the "Further rules", it was 0 of 80. Three runs per query are too few to tell a slip like that from noise, so repeat any query that starts to miss.

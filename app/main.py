@@ -37,7 +37,13 @@ from app.schema import create_schema
 from app.search.gate import resolve_search_gate
 from app.search.judged import run_judged_search
 from app.search.models import Matched, ResultGroup, SearchRequest, SearchResponse, SearchResult
-from app.search.queries import run_rrf_search, run_search, run_semantic_search, run_tag_match_search
+from app.search.queries import (
+    get_matched_attacks,
+    run_rrf_search,
+    run_search,
+    run_semantic_search,
+    run_tag_match_search,
+)
 
 
 def create_app(
@@ -152,8 +158,15 @@ def create_app(
 
         # A tile shows its entity's art, as card detail does (issue #144).
         printings = await get_printings_by_entity(session, {card.dedupe_key for card, _ in page})
+        matched_attacks = await get_matched_attacks(session, [card.id for card, _ in page], gate.filters.attack)
         results = [
-            SearchResult.from_card(card, printings=printings[card.dedupe_key], matched=matched, group=groups.get(card.dedupe_key))
+            SearchResult.from_card(
+                card,
+                printings=printings[card.dedupe_key],
+                matched=matched,
+                group=groups.get(card.dedupe_key),
+                matched_attacks=matched_attacks.get(card.id, ()),
+            )
             for card, matched in page
         ]
 

@@ -28,6 +28,13 @@ _RANGE_SCHEMA = {
     "additionalProperties": False,
 }
 
+_ATTACK_SCHEMA = {
+    "type": "object",
+    "properties": {"cost": _RANGE_SCHEMA, "damage": _RANGE_SCHEMA},
+    "required": ["cost", "damage"],
+    "additionalProperties": False,
+}
+
 _FILTERS_SCHEMA = {
     "type": "object",
     "properties": {
@@ -40,7 +47,7 @@ _FILTERS_SCHEMA = {
         "types": {"type": ["array", "null"], "items": {"type": "string"}},
         "hp": _RANGE_SCHEMA,
         "retreat": _RANGE_SCHEMA,
-        "attack_cost": _RANGE_SCHEMA,
+        "attack": _ATTACK_SCHEMA,
         "stage": {"type": ["string", "null"], "enum": ["Basic", "Stage 1", "Stage 2", None]},
         "trainer_type": {
             "type": ["string", "null"],
@@ -57,7 +64,7 @@ _FILTERS_SCHEMA = {
         "types",
         "hp",
         "retreat",
-        "attack_cost",
+        "attack",
         "stage",
         "trainer_type",
         "energy_type",
@@ -102,15 +109,20 @@ _INSTRUCTIONS = """You split a Pokémon TCG search query into a hard filter zone
 concept, and return exactly one JSON object matching the given schema.
 
 `filters` is closed and positive-only: fill only fields the query states explicitly (leave the \
-rest null), never infer or negate. Numeric fields (hp, retreat, attack_cost) are inclusive \
+rest null), never infer or negate. Numeric fields (hp, retreat, attack.cost, \
+attack.damage) are inclusive \
 {gte, lte} ranges. "Under" and "over" exclude the number: "under 90 HP" is hp.lte=89, "over \
 200 HP" is hp.gte=201. "Or less", "or more", "at most" and "at least" include it: "3 retreat or \
-less" is retreat.lte=3, "at least 2 retreat" is retreat.gte=2. The same holds for retreat and \
-attack_cost. attack_cost matches if ANY of the card's attacks falls in range. Fill a numeric field only when \
-the query states a number or describes the card's printed stat ("0 retreat", "no retreat cost", \
-"free retreat Pokémon"); phrasing about doing something ("retreat for free", "switch out") is an \
+less" is retreat.lte=3, "at least 2 retreat" is retreat.gte=2. The same holds for every \
+numeric field. Fill a numeric field only when the query states a number or describes the card's \
+printed stat ("0 retreat", "no retreat cost", "free retreat Pokémon"); phrasing about \
+doing something ("retreat for free", "switch out") is an \
 effect, so it goes to `concept` and `tags`, never to a numeric filter. If the query does not name \
 a format, leave format null (the caller defaults it to Standard).
+
+`attack` describes one attack: `cost` is how much Energy it costs, `damage` how much damage it \
+does, and one attack has to match both. "An attack for 3 energy or less that does at least 150" is \
+attack.cost.lte=3 and attack.damage.gte=150, with an empty concept.
 
 If the query names a set — by its name, its PTCGL code or its id — fill `set_id` with that \
 set's id from the list above (e.g. "Twilight Masquerade", "TWM" and "sv06" all mean \
@@ -136,6 +148,10 @@ however it is worded: "find a supporter from my deck", "get a supporter out of m
 item from my discard into my hand". The kind is the card taken, not the card returned, so it \
 goes to `tags` (`trainer-search`, `trainer-recovery`, ...) and leaves `category`, \
 `trainer_type`, `sub_category` and `energy_type` null.
+- Fill `attack.damage` only for how much damage an attack itself does. Damage that is healed ("heal \
+60 damage"), added ("attacks do 20 more damage") or reduced ("takes 50 less damage"), damage \
+counters, and damage done to the Bench or to the Pokémon itself ("40 damage to a benched pokemon", \
+"does 70 damage to itself") are effects, so they go to `concept` and `tags`.
 - Hitting the opponent's Pokémon: a plain Bench query is `bench-reach` ("attack the bench", \
 "snipe"); hitting several or all of their Pokémon is `multi-target` ("spread", "hit everything \
 they have"), plus `bench-reach` when the Bench is among them; naming damage counters adds \
@@ -180,8 +196,12 @@ class ParseClient(ABC):
 
 
 def _drop_nulls(obj: dict) -> dict:
-    """Strips strict-JSON-mode's required-but-unset `null`s back to "absent"."""
-    return {key: value for key, value in obj.items() if value is not None}
+    """Strips strict-JSON-mode's required-but-unset `null`s back to "absent", at every level."""
+    return {
+        key: _drop_nulls(value) if isinstance(value, dict) else value
+        for key, value in obj.items()
+        if value is not None
+    }
 
 
 class HostedParseClient(ParseClient):
@@ -217,13 +237,8 @@ class HostedParseClient(ParseClient):
         payload = response.json()
         parsed = json.loads(payload["choices"][0]["message"]["content"])
 
-        filters = _drop_nulls(parsed["filters"])
-        for range_field in ("hp", "retreat", "attack_cost"):
-            if range_field in filters:
-                filters[range_field] = _drop_nulls(filters[range_field])
-
         return ParseResult(
-            filters=filters,
+            filters=_drop_nulls(parsed["filters"]),
             concept=parsed["concept"],
             concept_rewritten=parsed["concept_rewritten"],
             tags=parsed["tags"],

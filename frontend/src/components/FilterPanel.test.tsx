@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { Facets, Filters } from "../lib/types";
+import type { AttackFilter, Facets, Filters, IntRange } from "../lib/types";
 import { FilterPanel } from "./FilterPanel";
 
 // Drift guard (#48): every field of the frontend Filters/Facets shape must be classified here as
@@ -19,11 +19,17 @@ const FILTER_COVERAGE = {
   format: { exposed: "Include non-Standard cards" },
   sub_category: { exposed: "Sub-category" },
   retreat: { exposed: "Minimum Retreat" },
-  attack_cost: { exposed: "Minimum Attack cost" },
+  attack: { exposed: "Attack" },
   trainer_type: { exposed: "Trainer type" },
   energy_type: { exposed: "Category" },
   set_id: { exposed: "Set" },
 } satisfies Record<keyof Required<Filters>, Coverage>;
+
+// The Attack box's own fields: each needs its slider.
+const ATTACK_COVERAGE = {
+  cost: { exposed: "Minimum Energy cost" },
+  damage: { exposed: "Minimum Damage" },
+} satisfies Record<keyof Required<AttackFilter>, Coverage>;
 
 const FACET_COVERAGE = {
   regulation_mark: { exposed: "Regulation mark" },
@@ -34,7 +40,7 @@ describe("FilterPanel drift guard", () => {
   it("has a control for every field marked exposed", () => {
     render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={vi.fn()} />);
 
-    const coverage: Record<string, Coverage> = { ...FILTER_COVERAGE, ...FACET_COVERAGE };
+    const coverage: Record<string, Coverage> = { ...FILTER_COVERAGE, ...ATTACK_COVERAGE, ...FACET_COVERAGE };
     for (const [field, entry] of Object.entries(coverage)) {
       if (!("exposed" in entry)) continue;
       expect(
@@ -153,7 +159,7 @@ describe("FilterPanel HP range", () => {
   });
 });
 
-describe("FilterPanel retreat and attack cost ranges", () => {
+describe("FilterPanel retreat range", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
     render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
@@ -171,28 +177,84 @@ describe("FilterPanel retreat and attack cost ranges", () => {
     expect(screen.getByText("Max 4+")).toBeInTheDocument();
   });
 
-  it("runs attack cost from 0 to 5 in steps of 1 with a 5+ top stop and an any-attack caption", () => {
-    renderPanel();
-    const minimum = screen.getByLabelText("Minimum Attack cost");
-    const maximum = screen.getByLabelText("Maximum Attack cost");
-    expect(minimum).toHaveAttribute("min", "0");
-    expect(minimum).toHaveAttribute("max", "5");
-    expect(minimum).toHaveAttribute("step", "1");
-    expect(maximum).toHaveValue("5");
-    expect(screen.getByText("Max 5+")).toBeInTheDocument();
-    expect(screen.getByText("Matches if any attack costs in this range")).toBeInTheDocument();
-  });
-
   it("sends no upper bound when the retreat maximum sits at its top stop", () => {
     const onFilterChange = renderPanel({ retreat: { gte: 1, lte: 3 } });
     fireEvent.change(screen.getByLabelText("Maximum Retreat"), { target: { value: "4" } });
     expect(onFilterChange).toHaveBeenCalledWith({ retreat: { gte: 1 } });
   });
+});
 
-  it("sends null when an untouched attack-cost slider is nudged back to its extreme", () => {
-    const onFilterChange = renderPanel({ attack_cost: { gte: 2 } });
-    fireEvent.change(screen.getByLabelText("Minimum Attack cost"), { target: { value: "0" } });
-    expect(onFilterChange).toHaveBeenCalledWith({ attack_cost: null });
+describe("FilterPanel Attack box", () => {
+  function renderPanel(attack?: AttackFilter | null) {
+    const onFilterChange = vi.fn();
+    render(<FilterPanel filters={{ attack }} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    return onFilterChange;
+  }
+
+  const box = () => within(screen.getByRole("group", { name: "Attack" }));
+
+  it("runs Energy cost from 0 to 5+ and Damage from 0 to 350+ in steps of 10", () => {
+    renderPanel();
+    const cost = box().getByLabelText("Maximum Energy cost");
+    expect(cost).toHaveAttribute("min", "0");
+    expect(cost).toHaveAttribute("max", "5");
+    expect(cost).toHaveAttribute("step", "1");
+    expect(box().getByText("Max 5+")).toBeInTheDocument();
+    const damage = box().getByLabelText("Maximum Damage");
+    expect(damage).toHaveAttribute("min", "0");
+    expect(damage).toHaveAttribute("max", "350");
+    expect(damage).toHaveAttribute("step", "10");
+    expect(box().getByText("Max 350+")).toBeInTheDocument();
+  });
+
+  it("moving one slider keeps the other's bounds", () => {
+    const onFilterChange = renderPanel({ cost: { lte: 2 } });
+    fireEvent.change(box().getByLabelText("Minimum Damage"), { target: { value: "200" } });
+    expect(onFilterChange).toHaveBeenCalledWith({ attack: { cost: { lte: 2 }, damage: { gte: 200 } } });
+  });
+
+  it("clearing one slider keeps the other, and clearing the last sends null", () => {
+    const both = renderPanel({ cost: { gte: 2 }, damage: { gte: 200 } });
+    fireEvent.change(box().getByLabelText("Minimum Energy cost"), { target: { value: "0" } });
+    expect(both).toHaveBeenCalledWith({ attack: { cost: null, damage: { gte: 200 } } });
+
+    cleanup();
+    const last = renderPanel({ cost: null, damage: { gte: 200 } });
+    fireEvent.change(box().getByLabelText("Minimum Damage"), { target: { value: "0" } });
+    expect(last).toHaveBeenCalledWith({ attack: null });
+  });
+
+  // The backend answers a typed search with every bound spelled out, unset ones as null.
+  const UNSET: IntRange = { gte: null, lte: null };
+
+  it("clearing the only bound a typed search set sends null", () => {
+    const onFilterChange = renderPanel({ cost: UNSET, damage: { ...UNSET, gte: 200 } });
+    fireEvent.change(box().getByLabelText("Minimum Damage"), { target: { value: "0" } });
+    expect(onFilterChange).toHaveBeenCalledWith({ attack: null });
+  });
+
+  const none = "One attack has to match both.";
+
+  it.each<[string, AttackFilter | null | undefined]>([
+    [none, undefined],
+    [none, null],
+    [none, { cost: UNSET, damage: UNSET }],
+    [
+      "Shows Pokémon with one attack that costs 2 or less and does 200 or more.",
+      { cost: { ...UNSET, lte: 2 }, damage: { ...UNSET, gte: 200 } },
+    ],
+    ["Shows Pokémon with an attack that does 200 or more.", { cost: UNSET, damage: { gte: 200 } }],
+    ["Shows Pokémon with an attack that costs 2 or less.", { cost: { lte: 2 } }],
+    ["Shows Pokémon with an attack that costs 1 to 3.", { cost: { gte: 1, lte: 3 } }],
+    ["Shows Pokémon with one attack that costs 0 and does 30 to 60.", { cost: { gte: 0, lte: 0 }, damage: { gte: 30, lte: 60 } }],
+  ])("says %j under the sliders", (sentence, attack) => {
+    renderPanel(attack);
+    expect(box().getByText(sentence)).toBeInTheDocument();
+  });
+
+  it("notes that damage is the printed number", () => {
+    renderPanel();
+    expect(box().getByText("Damage is the printed number, so “120+” counts as 120.")).toBeInTheDocument();
   });
 });
 

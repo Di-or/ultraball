@@ -1,8 +1,15 @@
 // Mirrors app/search/models.py — keep in sync with the backend's Filters/Facets/SearchResponse.
 
+/** An unset bound is left out, or null in the backend's answer. */
 export interface IntRange {
-  gte?: number;
-  lte?: number;
+  gte?: number | null;
+  lte?: number | null;
+}
+
+/** The Attack box: one attack has to match everything set here. */
+export interface AttackFilter {
+  cost?: IntRange | null;
+  damage?: IntRange | null;
 }
 
 export type Category = "Pokemon" | "Trainer" | "Energy";
@@ -17,7 +24,7 @@ export interface Filters {
   types?: string[] | null;
   hp?: IntRange | null;
   retreat?: IntRange | null;
-  attack_cost?: IntRange | null;
+  attack?: AttackFilter | null;
   stage?: Stage | null;
   trainer_type?: TrainerType | null;
   energy_type?: string | null;
@@ -49,6 +56,12 @@ export interface Matched {
   semantic: boolean;
 }
 
+export interface MatchedAttack {
+  name: string;
+  cost: number;
+  damage: string | null; // as printed ("120+")
+}
+
 export type ResultGroup = "exact" | "partly";
 
 export interface SearchResult {
@@ -68,6 +81,7 @@ export interface SearchResult {
   image: string | null; // the entity's art, low size
   matched: Matched | null;
   group: ResultGroup | null; // null when no judge ranked the results
+  matched_attacks: MatchedAttack[]; // empty when the Attack box is unset
 }
 
 export interface SearchResponse {
