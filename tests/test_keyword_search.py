@@ -27,21 +27,8 @@ from tests.factories import make_enrichment, make_tcgdex_pokemon, make_tcgdex_sp
 from tests.stubs import StubCatalogClient, StubEmbeddingClient, StubJudgeClient, StubParseClient
 
 
-class _NoParse(ParseClient):
-    async def parse(self, query: str, sets: Sequence[CatalogSet]) -> ParseResult:
-        raise AssertionError("parse called")
-
-
-class _NoEmbedding(EmbeddingClient):
-    async def embed_query(self, text: str) -> list[float]:
-        raise AssertionError("embedding called")
-
-    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        raise AssertionError("embedding called")
-
-
-class _CountingParse(_NoParse):
-    """Fails like an unreachable model, and counts how often it was asked."""
+class _FailingParse(ParseClient):
+    """An unreachable model that counts how often it was asked."""
 
     calls = 0
 
@@ -50,12 +37,15 @@ class _CountingParse(_NoParse):
         raise RuntimeError("hosted parse model unavailable")
 
 
-class _CountingEmbedding(_NoEmbedding):
+class _FailingEmbedding(EmbeddingClient):
     calls = 0
 
     async def embed_query(self, text: str) -> list[float]:
         self.calls += 1
         raise RuntimeError("hosted embedding model unavailable")
+
+    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        raise NotImplementedError
 
 
 type Search = Callable[..., Awaitable[dict]]
@@ -71,8 +61,8 @@ def open_search(postgres_container: PostgresContainer, db_session: AsyncSession)
     ) -> AsyncIterator[Search]:
         app = create_app(
             Settings(database_url=postgres_container.get_connection_url()),
-            parse_client=parse_client or _NoParse(),
-            embedding_client=embedding_client or _NoEmbedding(),
+            parse_client=parse_client or _FailingParse(),
+            embedding_client=embedding_client or _FailingEmbedding(),
             judge_client=judge_client or StubJudgeClient(),
         )
         async with app.router.lifespan_context(app):
@@ -285,14 +275,14 @@ async def _ingest_sort_groups(session: AsyncSession) -> None:
         session,
         trainer(1, "Air Balloon", "A ball. Then poke it."),
         trainer(2, "Zubat Net", "Search for a Poké Ball card."),
-        trainer(3, "Catcher", "Take 1 Poké Ball."),
+        trainer(3, "Catcher", "Take 2 Poké Ball."),
         trainer(4, "Ball of Poke", "Flip a coin."),
         trainer(5, "Poké Ball", "Flip 2 coins."),
         trainer(6, "Aqua Poké Ball", "Flip 3 coins."),
         # The words are next to each other only across two different texts.
         make_tcgdex_pokemon(id="me01-007", name="Bidoof", attacks=[_attack("Poke", "Ball up.")]),
-        # Same name as another card: the tie-break is its text.
-        trainer(8, "Catcher", "Take 2 Poké Ball."),
+        # Same name as another card: the tie-break is the text, so this one comes first.
+        trainer(8, "Catcher", "Take 1 Poké Ball."),
     )
 
 
@@ -312,7 +302,11 @@ async def test_the_closest_matches_come_first(db_session: AsyncSession, open_sea
     await _ingest_sort_groups(db_session)
 
     async with open_search() as search:
-        assert _names(await search("poke ball")) == _IN_ORDER
+        body = await search("poke ball")
+
+    assert _names(body) == _IN_ORDER
+    catchers = [result["printing_id"] for result in body["results"] if result["name"] == "Catcher"]
+    assert catchers == ["me01-008", "me01-003"]
 
 
 async def test_pages_follow_one_order(db_session: AsyncSession, open_search) -> None:
@@ -329,7 +323,7 @@ async def test_pages_follow_one_order(db_session: AsyncSession, open_search) -> 
 
 async def test_a_keyword_alone_asks_no_model(db_session: AsyncSession, open_search) -> None:
     await _ingest_one_of_each_kind(db_session)
-    parse, embedding, judge = _CountingParse(), _CountingEmbedding(), StubJudgeClient()
+    parse, embedding, judge = _FailingParse(), _FailingEmbedding(), StubJudgeClient()
 
     async with open_search(parse, embedding, judge) as search:
         body = await search("heal 30")
@@ -395,7 +389,7 @@ async def _ingest_tagged_healers(session: AsyncSession) -> None:
 async def test_a_failed_parse_still_matches_the_text_against_names(db_session: AsyncSession, open_search) -> None:
     await _ingest_tagged_healers(db_session)
 
-    async with open_search(_CountingParse()) as search:
+    async with open_search(_FailingParse()) as search:
         by_name = await search(query="otion")
         with_keyword = await search("60", query="otion")
 

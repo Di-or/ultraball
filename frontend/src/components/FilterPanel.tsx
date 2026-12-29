@@ -27,7 +27,7 @@ interface FilterPanelProps {
   onSearch: () => void;
 }
 
-/** For the facets, which take several values. */
+/** For the regulation mark and rarity, which take several values. */
 function toggle<T>(list: T[] | null | undefined, value: T): T[] {
   const current = list ?? [];
   return current.includes(value) ? current.filter((item) => item !== value) : [...current, value];

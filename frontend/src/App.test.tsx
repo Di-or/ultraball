@@ -343,6 +343,7 @@ describe("App", () => {
         });
 
         fireEvent.click(chip("Category", "Trainer"));
+        expect(keywordBox()).toHaveValue("ball");
         typeKeyword("nest ball");
         await search();
         expect(searchBodies(fetchMock).at(-1)).toMatchObject({
