@@ -52,22 +52,33 @@ def _assemble_rules_text(raw: dict) -> str:
     Deliberately excludes flavor text and the filter-gate scalars (hp, types,
     retreat) — those live as their own indexed columns, not in identity text.
     """
+    parts = [assemble_attack_and_ability_text(raw.get("abilities") or [], raw.get("attacks") or [])]
+
+    effect = raw.get("effect")
+    if effect:
+        parts.append(spell_out_energy_symbols(effect))
+
+    return _join_parts(parts)
+
+
+def assemble_attack_and_ability_text(abilities: list[dict], attacks: list[dict]) -> str:
+    """The rules text's Ability and attack lines, which come before a Trainer's or Energy's effect."""
     parts: list[str] = []
 
-    for ability in raw.get("abilities") or []:
+    for ability in abilities:
         parts.append(f"Ability: {ability.get('name', '')} - {spell_out_energy_symbols(ability.get('effect', ''))}")
 
-    for attack in raw.get("attacks") or []:
+    for attack in attacks:
         cost = "/".join(attack.get("cost") or [])
         damage = attack.get("damage")
         damage_part = f" {damage}" if damage is not None else ""
         effect_text = spell_out_energy_symbols(attack.get("effect", ""))
         parts.append(f"Attack: {attack.get('name', '')} [{cost}]{damage_part} - {effect_text}")
 
-    effect = raw.get("effect")
-    if effect:
-        parts.append(spell_out_energy_symbols(effect))
+    return _join_parts(parts)
 
+
+def _join_parts(parts: list[str]) -> str:
     return "\n".join(part.strip() for part in parts if part.strip())
 
 

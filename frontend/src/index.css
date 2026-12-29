@@ -108,6 +108,12 @@ fieldset {
   overflow-y: visible;
 }
 
+/* A row of its own above the other filters. */
+.keyword-box {
+  flex-basis: 100%;
+  margin-bottom: 1rem;
+}
+
 .format-toggle {
   display: flex;
   align-items: center;

@@ -54,6 +54,8 @@ class Card(Base):
 
     dedupe_key: Mapped[str] = mapped_column(String, index=True)
     canonical_card_text: Mapped[str] = mapped_column(String)
+    # What a keyword search looks in (`keyword_text.py`). Empty only until `create_schema` fills it.
+    keyword_text: Mapped[str] = mapped_column(String, server_default="")
     # A non-Energy printing with no rules text yet: stored, but outside the corpus (CONTEXT.md: Textless printing).
     is_textless: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     is_standard_legal: Mapped[bool] = mapped_column(Boolean, index=True)

@@ -105,6 +105,7 @@ export function App() {
               sets={sets}
               onFilterChange={(patch) => dispatch({ type: "filter-changed", patch })}
               onFacetChange={(patch) => dispatch({ type: "facet-changed", patch })}
+              onSearch={() => dispatch({ type: "search-submitted" })}
             />
           </fieldset>
           <ResultsGrid

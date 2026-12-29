@@ -22,13 +22,13 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class ResolvedGate:
-    """The filter gate to run, and — on a degraded parse — the keyword to match on `name`."""
+    """The filter gate to run, and — on a degraded parse — the text to match on `name`."""
 
     filters: tuple[Filters, ...]
     """A card has to match every one: the panel's, and the ones the text states."""
     text_filters: Filters = field(default_factory=lambda: Filters(format=None))
     """What the text states, for the labels (CONTEXT.md: Search label), also the ones turned off."""
-    keyword: str | None = None
+    name_contains: str | None = None
     parse_failed: bool = False
     tags: list[str] = field(default_factory=list)
     query_vector: list[float] | None = None
@@ -77,7 +77,7 @@ async def resolve_search_gate(
     and the player hasn't turned off.
 
     A repeat query hits the lexical parse cache and never re-invokes the model.
-    A parse failure degrades to keyword search over `name` within the panel's
+    A parse failure degrades to matching the text against `name` within the panel's
     filters — never a 500 (CONTEXT.md: Parse object). An empty
     `concept_rewritten` skips the semantic path entirely (CONTEXT.md: Semantic search).
     The same `sets` go into the cache key and to the parse model, so a cached parse
@@ -96,8 +96,8 @@ async def resolve_search_gate(
         try:
             parsed = await parse_client.parse(query, sets)
         except Exception:
-            logger.exception("parse: degrading to keyword search for query=%r", query)
-            return ResolvedGate(filters=(panel_filters,), keyword=query, parse_failed=True)
+            logger.exception("parse: degrading to name matching for query=%r", query)
+            return ResolvedGate(filters=(panel_filters,), name_contains=query, parse_failed=True)
         await store_parse(session, cache_key, parsed)
 
     query_vector = None
