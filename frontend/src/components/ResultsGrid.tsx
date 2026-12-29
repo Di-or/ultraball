@@ -14,6 +14,10 @@ interface ResultsGridProps {
   total: number;
   loading: boolean;
   error: string | null;
+  /** Whether any card fits the filters, from the text and the panel together. */
+  anyCardFitsFilters: boolean;
+  /** The text couldn't be read, so the results are cards with it in their name. */
+  parseFailed: boolean;
   onSelectCard: (card: SearchResult) => void;
   onAddToDeck: (card: SearchResult) => void;
 }
@@ -23,6 +27,8 @@ export function ResultsGrid({
   total,
   loading,
   error,
+  anyCardFitsFilters,
+  parseFailed,
   onSelectCard,
   onAddToDeck,
 }: ResultsGridProps) {
@@ -34,12 +40,23 @@ export function ResultsGrid({
     return <p aria-live="polite">Searching…</p>;
   }
 
+  const notice = parseFailed && (
+    <p role="status">Your text couldn’t be read, so it was only matched against card names.</p>
+  );
+
   if (results.length === 0) {
-    return <p>No cards match.</p>;
+    const missing = parseFailed ? "has what you typed in its name" : "does what you typed";
+    return (
+      <div>
+        {notice}
+        <p>{anyCardFitsFilters ? `Some cards fit these filters, but none ${missing}.` : "No card fits these filters."}</p>
+      </div>
+    );
   }
 
   return (
     <div>
+      {notice}
       <p className="results-count">{total} cards</p>
       {GROUPS.map(({ group, heading }) => {
         const cards = results.filter((card) => card.group === group);

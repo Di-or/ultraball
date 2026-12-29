@@ -38,6 +38,7 @@ from app.search.gate import resolve_search_gate
 from app.search.judged import run_judged_search
 from app.search.models import Matched, ResultGroup, SearchRequest, SearchResponse, SearchResult
 from app.search.queries import (
+    any_card_fits,
     get_matched_attacks,
     run_rrf_search,
     run_search,
@@ -87,17 +88,24 @@ def create_app(
         request: SearchRequest, session: AsyncSession = Depends(get_session)
     ) -> SearchResponse:
         gate = await resolve_search_gate(
-            session, parse_client, embedding_client, request.query, request.filters, app.state.set_list
+            session,
+            parse_client,
+            embedding_client,
+            request.query,
+            request.filters_off,
+            request.filters,
+            app.state.set_list,
         )
 
         # A search with a concept is ranked by the judge; without one, or if it can't be judged, by
         # the routes below it (CONTEXT.md: Judged search).
         judged = None
-        if request.query and gate.concept_rewritten and gate.query_vector is not None:
+        if gate.concept_rewritten and gate.query_vector is not None:
             judged = await run_judged_search(
                 session,
                 judge_client,
-                JudgeRequest(request.query, gate.judge_meaning, tuple(gate.tags)),
+                JudgeRequest(gate.judge_query, gate.judge_meaning, tuple(gate.tags)),
+                gate.concept_rewritten,
                 gate.query_vector,
                 gate.filters,
                 request.facets,
@@ -158,7 +166,7 @@ def create_app(
 
         # A tile shows its entity's art, as card detail does (issue #144).
         printings = await get_printings_by_entity(session, {card.dedupe_key for card, _ in page})
-        matched_attacks = await get_matched_attacks(session, [card.id for card, _ in page], gate.filters.attack)
+        matched_attacks = await get_matched_attacks(session, [card.id for card, _ in page], gate.filters)
         results = [
             SearchResult.from_card(
                 card,
@@ -175,7 +183,9 @@ def create_app(
             total=total,
             limit=request.limit,
             offset=request.offset,
-            filters=gate.filters,
+            text_filters=gate.text_filters,
+            parse_failed=gate.parse_failed,
+            any_card_fits_filters=total > 0 or await any_card_fits(session, gate.filters, request.facets),
         )
 
     @app.get("/cards/{printing_id}")

@@ -82,13 +82,14 @@ def open_search(postgres_container: PostgresContainer, db_session: AsyncSession)
         *,
         tags: tuple[str, ...] = (),
         concept: str = "does the thing",
+        rewritten: str | None = None,
         filters: dict | None = None,
         embedding_client: EmbeddingClient | None = None,
     ) -> AsyncIterator[Search]:
         app = create_app(
             Settings(database_url=postgres_container.get_connection_url()),
             parse_client=StubParseClient(
-                ParseResult(filters=filters or {}, concept=concept, concept_rewritten=concept, tags=list(tags))
+                ParseResult(filters=filters or {}, concept=concept, concept_rewritten=rewritten or concept, tags=list(tags))
             ),
             embedding_client=embedding_client or _QueryEmbeddingClient(),
             judge_client=judge,
@@ -475,7 +476,8 @@ async def test_the_next_page_and_a_repeat_come_from_the_same_list_without_judgin
 async def test_a_search_is_judged_again_when_anything_behind_it_changes(
     db_session: AsyncSession, open_search, change: str
 ) -> None:
-    await _seed(db_session, _card("only", 0.9))
+    # `other` falls outside the facet below, which changes what there is to judge.
+    await _seed(db_session, _card("only", 0.9), _card("other", 0.5, rarity="Common"))
     judge = StubJudgeClient({"only": 1.0})
 
     async with open_search(judge) as search:
@@ -509,6 +511,114 @@ async def test_another_parse_of_the_same_query_is_judged_again(db_session: Async
         await search()
 
     assert [request.tags for request in judge.requests] == [(), ("draw",)]
+
+
+async def test_a_filter_set_before_or_after_the_text_gives_the_same_list_from_one_judging(
+    db_session: AsyncSession, open_search
+) -> None:
+    fire = [_card(f"fire{i}", 0.9) for i in range(4)]
+    await _seed(db_session, *fire, _card("water", 0.9, types=["Water"]))
+    scores = {"fire0": 0.5, "fire1": 0.95, "fire2": 0.3, "fire3": 0.9, "water": 1.0}
+    judge = StubJudgeClient(scores)
+    panel = {"filters": {"types": ["Fire"]}}
+
+    async with open_search(judge) as search:
+        await search()
+        text_first = await search(**panel)
+        await search(query=None, **panel)
+        filter_first = await search(**panel)
+
+    assert [len(names) for names in judge.rounds] == [5, 4]
+    assert [r["name"] for r in text_first["results"]] == ["fire1", "fire3", "fire0", "fire2"]
+    assert filter_first["results"] == text_first["results"]
+
+
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        ({"facets": {"regulation_mark": ["H", "I"]}}, {"facets": {"regulation_mark": ["I", "H"]}}),
+        ({"filters": {"types": ["Fire", "Water"]}}, {"filters": {"types": ["Water", "Fire"]}}),
+        ({}, {"filters": {"hp": {}, "types": [], "attack": {"cost": {}}}, "facets": {"rarity": []}}),
+        ({}, {"filters": {"hp": {"gte": 80}}}),  # the text already asks for more than that
+    ],
+)
+async def test_filters_that_mean_the_same_reuse_the_judged_list(
+    db_session: AsyncSession, open_search, one: dict, other: dict
+) -> None:
+    await _seed(db_session, _card("big", 0.9, hp=200), _card("small", 0.9, hp=60))
+    judge = StubJudgeClient({"big": 1.0})
+
+    async with open_search(judge, filters={"hp": {"gte": 101}}) as search:
+        first = await search(**one)
+        second = await search(**other)
+
+    assert judge.rounds == [["big"]]
+    assert first["results"] == second["results"]
+
+
+# ---------------------------------------------------------------- a label that is off
+
+
+_HEALS = {"concept": "heal", "rewritten": "Heal damage from 1 of your Pokemon."}
+
+
+async def test_the_judge_hears_nothing_of_a_filter_whose_label_is_off(db_session: AsyncSession, open_search) -> None:
+    await _seed(db_session, _card("fire", 0.9), _card("water", 0.9, types=["Water"]))
+    judge = StubJudgeClient({"fire": 1.0, "water": 1.0})
+    text = "fire pokemon that heal"
+
+    async with open_search(judge, filters={"types": ["Fire"]}, **_HEALS) as search:
+        on = await search(text)
+        off = await search(text, filters_off=["types"])
+        unstated = await search(text, filters_off=["retreat"])
+
+    assert set(_groups(on)) == set(_groups(unstated)) == {"fire"}
+    assert set(_groups(off)) == {"fire", "water"}
+    # Turning off a filter the text never stated is the same search, so it isn't judged again.
+    assert judge.requests == [
+        JudgeRequest(text, _HEALS["rewritten"], ()),
+        JudgeRequest(_HEALS["concept"], _HEALS["rewritten"], ()),
+    ]
+
+
+async def test_the_judge_hears_nothing_of_an_off_label_when_the_search_names_no_kind_either(
+    db_session: AsyncSession, open_search
+) -> None:
+    await _seed(db_session, _card("ball", 0.9))
+    judge = StubJudgeClient({"ball": 1.0})
+    text = "Fire cards that search my deck"
+
+    async with open_search(
+        judge,
+        tags=("any-card-search",),
+        filters={"types": ["Fire"]},
+        concept="search my deck",
+        rewritten="Search your deck for any card.",
+    ) as search:
+        await search(text)
+        await search(text, filters_off=["types"])
+
+    on, off = judge.requests
+    assert (on.query, on.meaning) == (text, text)
+    assert (off.query, off.meaning) == ("search my deck", "search my deck")
+    assert on.tags == off.tags == _EVERY_SEARCH_TAG
+
+
+async def test_searches_the_judge_reads_alike_but_that_embed_different_words_are_judged_apart(
+    db_session: AsyncSession, open_search
+) -> None:
+    # The embedded words pick the cards to read, so they can lead to another list.
+    await _seed(db_session, _card("ball", 0.9))
+    judge = StubJudgeClient({"ball": 1.0})
+    reading = {"tags": ("any-card-search",), "filters": {"types": ["Fire"]}, "concept": "search my deck"}
+
+    async with open_search(judge, rewritten="Search your deck for a card.", **reading) as search:
+        await search("Fire cards that search my deck", filters_off=["types"])
+    async with open_search(judge, rewritten="Look through your deck.", **reading) as search:
+        await search("Fire-type cards that search my deck", filters_off=["types"])
+
+    assert judge.requests[0] == judge.requests[1]
+    assert len(judge.rounds) == 2
 
 
 # ---------------------------------------------------------------- when something fails

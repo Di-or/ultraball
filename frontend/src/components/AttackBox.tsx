@@ -6,17 +6,13 @@ import {
   ATTACK_DAMAGE_MIN,
   ATTACK_DAMAGE_STEP,
 } from "../lib/constants";
+import { hasBounds } from "../lib/labels";
 import type { AttackFilter, IntRange } from "../lib/types";
 import { RangeControl } from "./RangeControl";
 
 interface AttackBoxProps {
   value: AttackFilter | null | undefined;
   onChange: (value: AttackFilter | null) => void;
-}
-
-// After a typed search the backend's answer spells unset bounds out as null.
-function hasBounds(range: IntRange | null | undefined): boolean {
-  return range?.gte != null || range?.lte != null;
 }
 
 /** "2 or less", "200 or more", "1 to 3" or "3"; null when neither bound is set. */

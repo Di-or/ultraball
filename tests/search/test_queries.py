@@ -36,7 +36,7 @@ def _vector(*leading: float) -> list[float]:
 async def test_empty_filters_return_the_full_standard_legal_gate(db_session: AsyncSession) -> None:
     await _seed(db_session, _card(id="a", dedupe_key="a"), _card(id="b", dedupe_key="b", name="Blastoise"))
 
-    results, total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert total == 2
     assert {r.name for r in results} == {"Charizard", "Blastoise"}
@@ -49,7 +49,7 @@ async def test_is_standard_legal_defaults_on(db_session: AsyncSession) -> None:
         _card(id="rotated", dedupe_key="rotated", name="Rotated Mon", is_standard_legal=False),
     )
 
-    results, total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert total == 1
     assert results[0].name == "Charizard"
@@ -62,7 +62,7 @@ async def test_format_none_opts_out_of_the_standard_gate(db_session: AsyncSessio
         _card(id="rotated", dedupe_key="rotated", name="Rotated Mon", is_standard_legal=False),
     )
 
-    _, total = await run_search(db_session, Filters(format=None), Facets(), limit=30, offset=0)
+    _, total = await run_search(db_session, [Filters(format=None)], Facets(), limit=30, offset=0)
 
     assert total == 2
 
@@ -75,7 +75,7 @@ async def test_fields_conjoin_with_and(db_session: AsyncSession) -> None:
     )
 
     _, total = await run_search(
-        db_session, Filters(category="Pokemon", stage="Stage 2"), Facets(), limit=30, offset=0
+        db_session, [Filters(category="Pokemon", stage="Stage 2")], Facets(), limit=30, offset=0
     )
 
     assert total == 1
@@ -89,7 +89,7 @@ async def test_types_disjoin_within_the_field_via_overlap(db_session: AsyncSessi
         _card(id="c", dedupe_key="c", name="Pikachu", types=["Lightning"]),
     )
 
-    results, total = await run_search(db_session, Filters(types=["Fire", "Water"]), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters(types=["Fire", "Water"])], Facets(), limit=30, offset=0)
 
     assert total == 2
     assert {r.name for r in results} == {"Charizard", "Blastoise"}
@@ -103,7 +103,7 @@ async def test_sub_category_overlap_encodes_mega_subset_of_ex(db_session: AsyncS
         _card(id="c", dedupe_key="c", name="Pikachu", sub_category=[]),
     )
 
-    results, _total = await run_search(db_session, Filters(sub_category=["ex"]), Facets(), limit=30, offset=0)
+    results, _total = await run_search(db_session, [Filters(sub_category=["ex"])], Facets(), limit=30, offset=0)
 
     assert {r.name for r in results} == {"Charizard ex", "Mega Charizard ex"}
 
@@ -120,8 +120,8 @@ def _attack(name: str, energy: int | None, damage: int | str | None = None) -> d
 
 async def _attack_search(session: AsyncSession, attack: AttackFilter) -> dict[str, list[str]]:
     """The cards a search with this Attack box returns, each with its matched attacks' names."""
-    results, total = await run_search(session, Filters(attack=attack), Facets(), limit=30, offset=0)
-    matched = await get_matched_attacks(session, [card.id for card in results], attack)
+    results, total = await run_search(session, [Filters(attack=attack)], Facets(), limit=30, offset=0)
+    matched = await get_matched_attacks(session, [card.id for card in results], [Filters(attack=attack)])
     assert total == len(results)
     return {card.name: [a.name for a in matched.get(card.id, [])] for card in results}
 
@@ -211,7 +211,7 @@ async def test_retreat_range_starting_at_zero_includes_a_free_retreat_pokemon(db
     )
 
     results, _total = await run_search(
-        db_session, Filters(retreat=IntRange(gte=0, lte=1)), Facets(), limit=30, offset=0
+        db_session, [Filters(retreat=IntRange(gte=0, lte=1))], Facets(), limit=30, offset=0
     )
 
     assert {r.name for r in results} == {"Free Retreater"}
@@ -225,7 +225,7 @@ async def test_facets_filter_by_regulation_mark_and_rarity(db_session: AsyncSess
     )
 
     results, _total = await run_search(
-        db_session, Filters(), Facets(regulation_mark=["H"]), limit=30, offset=0
+        db_session, [Filters()], Facets(regulation_mark=["H"]), limit=30, offset=0
     )
 
     assert {r.name for r in results} == {"Charizard"}
@@ -247,8 +247,8 @@ async def test_the_j_facet_under_the_default_standard_gate_returns_j_cards_after
     await run_ingest(db_session, catalog_client, "me2")
     await run_ingest(db_session, catalog_client, "sv1")
 
-    j_results, _ = await run_search(db_session, Filters(), Facets(regulation_mark=["J"]), limit=30, offset=0)
-    g_results, _ = await run_search(db_session, Filters(), Facets(regulation_mark=["G"]), limit=30, offset=0)
+    j_results, _ = await run_search(db_session, [Filters()], Facets(regulation_mark=["J"]), limit=30, offset=0)
+    g_results, _ = await run_search(db_session, [Filters()], Facets(regulation_mark=["G"]), limit=30, offset=0)
 
     assert [r.name for r in j_results] == ["Bulbasaur"]
     assert g_results == []
@@ -257,7 +257,7 @@ async def test_the_j_facet_under_the_default_standard_gate_returns_j_cards_after
 async def test_empty_gate_returns_empty_result_not_an_error(db_session: AsyncSession) -> None:
     await _seed(db_session, _card(id="a", dedupe_key="a"))
 
-    results, total = await run_search(db_session, Filters(category="Energy"), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters(category="Energy")], Facets(), limit=30, offset=0)
 
     assert results == []
     assert total == 0
@@ -270,7 +270,7 @@ async def test_only_the_representative_printing_is_returned_per_dedupe_key(db_se
         _card(id="new", dedupe_key="shared", release_date=date(2023, 1, 1), regulation_mark="H"),
     )
 
-    results, total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert total == 1
     assert results[0].id == "new"
@@ -287,7 +287,7 @@ async def test_symbol_drift_reprints_appear_once_after_ingest(db_session: AsyncS
     await run_ingest(db_session, catalog_client, "mep")
     await run_ingest(db_session, catalog_client, "me02")
 
-    results, total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert total == 1
     assert [r.name for r in results] == ["Mega Charizard X ex"]
@@ -301,7 +301,7 @@ async def test_faceted_mode_sorts_name_a_to_z_then_dedupe_key(db_session: AsyncS
         _card(id="c", dedupe_key="m-key", name="Machop"),
     )
 
-    results, _total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    results, _total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert [r.name for r in results] == ["Abra", "Machop", "Zubat"]
 
@@ -314,7 +314,7 @@ async def test_pagination_limits_page_but_total_reflects_full_gate(db_session: A
         _card(id="c", dedupe_key="c", name="Charizard2"),
     )
 
-    results, total = await run_search(db_session, Filters(), Facets(), limit=2, offset=1)
+    results, total = await run_search(db_session, [Filters()], Facets(), limit=2, offset=1)
 
     assert total == 3
     assert [r.name for r in results] == ["Bulbasaur", "Charizard2"]
@@ -332,7 +332,7 @@ async def test_tag_match_ranks_by_overlap_count_desc(db_session: AsyncSession) -
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw", "pokemon-search"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw", "pokemon-search"], limit=30, offset=0
     )
 
     assert total == 2
@@ -350,7 +350,7 @@ async def test_tag_match_is_any_of_not_jaccard(db_session: AsyncSession) -> None
     )
 
     results, _total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
 
     assert {card.name for card, _matched in results} == {"Staple", "OneTrick"}
@@ -364,7 +364,7 @@ async def test_tag_match_excludes_cards_with_no_overlap(db_session: AsyncSession
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
 
     assert total == 0
@@ -381,7 +381,7 @@ async def test_tag_match_equal_overlap_ties_broken_by_release_date_desc(db_sessi
     )
 
     results, _total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
 
     assert [card.name for card, _matched in results] == ["Newer", "Older"]
@@ -395,7 +395,7 @@ async def test_tag_match_reports_which_query_tags_each_card_carries(db_session: 
     )
 
     results, _total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw", "pokemon-search"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw", "pokemon-search"], limit=30, offset=0
     )
 
     assert results[0][1] == ["draw"]
@@ -411,7 +411,7 @@ async def test_tag_match_respects_the_gate_filters(db_session: AsyncSession) -> 
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
 
     assert total == 1
@@ -427,7 +427,7 @@ async def test_tag_match_only_the_representative_printing_is_ranked(db_session: 
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
 
     assert total == 1
@@ -446,7 +446,7 @@ async def test_tag_match_pagination_limits_page_but_total_reflects_full_pool(db_
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=2, offset=1
+        db_session, [Filters()], Facets(), ["draw"], limit=2, offset=1
     )
 
     assert total == 3
@@ -465,7 +465,7 @@ async def test_tag_match_excludes_enrichment_rows_not_yet_completed(db_session: 
     )
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
 
     assert total == 1
@@ -483,9 +483,9 @@ async def test_a_needs_repair_card_with_tags_is_reachable_through_tag_match_and_
     )
 
     tag_results, tag_total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0
     )
-    browse_results, browse_total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    browse_results, browse_total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert tag_total == 1
     assert [(card.name, matched) for card, matched in tag_results] == [("Awaiting Repair", ["draw"])]
@@ -502,7 +502,7 @@ async def test_tag_match_pool_is_capped_at_200(db_session: AsyncSession) -> None
     await _seed(db_session, *rows)
 
     results, total = await run_tag_match_search(
-        db_session, Filters(), Facets(), ["draw"], limit=250, offset=0
+        db_session, [Filters()], Facets(), ["draw"], limit=250, offset=0
     )
 
     assert total == 200
@@ -521,7 +521,7 @@ async def test_semantic_ranks_by_cosine_distance_ascending(db_session: AsyncSess
     )
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 3
@@ -538,7 +538,7 @@ async def test_semantic_excludes_rows_without_a_vector(db_session: AsyncSession)
     )
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 1
@@ -555,7 +555,7 @@ async def test_semantic_respects_the_gate_filters(db_session: AsyncSession) -> N
     )
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 1
@@ -571,7 +571,7 @@ async def test_semantic_only_the_representative_printing_is_ranked(db_session: A
     )
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 1
@@ -590,7 +590,7 @@ async def test_semantic_pagination_limits_page_but_total_reflects_full_pool(db_s
     )
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=2, offset=1
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=2, offset=1
     )
 
     assert total == 3
@@ -606,7 +606,7 @@ async def test_semantic_pool_is_capped_at_200(db_session: AsyncSession) -> None:
     await _seed(db_session, *rows)
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=250, offset=0
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=250, offset=0
     )
 
     assert total == 200
@@ -628,7 +628,7 @@ async def test_rrf_ranks_more_matched_query_tags_first(db_session: AsyncSession)
     )
 
     results, total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["draw", "pokemon-search"], _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw", "pokemon-search"], _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 3
@@ -655,7 +655,7 @@ async def test_rrf_a_full_tag_match_outranks_a_closer_half_match(db_session: Asy
     )
 
     results, _total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["acceleration", "energy-recovery"], _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), ["acceleration", "energy-recovery"], _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert [card.name for card, _tags, _semantic in results] == ["FullMatch", "HalfMatch"]
@@ -676,7 +676,7 @@ async def test_rrf_equal_tag_matches_are_ordered_by_meaning_not_release_date(db_
     )
 
     results, _total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["evolution-accel"], _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), ["evolution-accel"], _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert [card.name for card, _tags, _semantic in results] == ["OlderCloser", "NewerFurther", "Untagged"]
@@ -692,7 +692,7 @@ async def test_rrf_respects_the_gate_filters(db_session: AsyncSession) -> None:
     )
 
     results, total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["draw"], _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 1
@@ -711,7 +711,7 @@ async def test_rrf_pagination_limits_page_but_total_reflects_ranked_union(db_ses
     )
 
     results, total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["draw"], _vector(1.0, 0.0), limit=1, offset=1
+        db_session, [Filters()], Facets(), ["draw"], _vector(1.0, 0.0), limit=1, offset=1
     )
 
     assert total == 3
@@ -731,7 +731,7 @@ async def _seed_basic_and_special_energy(session: AsyncSession) -> None:
 async def test_faceted_search_excludes_basic_energy_but_keeps_special_energy(db_session: AsyncSession) -> None:
     await _seed_basic_and_special_energy(db_session)
 
-    results, total = await run_search(db_session, Filters(), Facets(), limit=30, offset=0)
+    results, total = await run_search(db_session, [Filters()], Facets(), limit=30, offset=0)
 
     assert total == 1
     assert [r.name for r in results] == ["Double Turbo"]
@@ -740,7 +740,7 @@ async def test_faceted_search_excludes_basic_energy_but_keeps_special_energy(db_
 async def test_basic_energy_stays_excluded_when_the_standard_gate_is_off(db_session: AsyncSession) -> None:
     await _seed_basic_and_special_energy(db_session)
 
-    results, _ = await run_search(db_session, Filters(format=None), Facets(), limit=30, offset=0)
+    results, _ = await run_search(db_session, [Filters(format=None)], Facets(), limit=30, offset=0)
 
     assert [r.name for r in results] == ["Double Turbo"]
 
@@ -748,7 +748,7 @@ async def test_basic_energy_stays_excluded_when_the_standard_gate_is_off(db_sess
 async def test_tag_match_excludes_basic_energy_but_keeps_special_energy(db_session: AsyncSession) -> None:
     await _seed_basic_and_special_energy(db_session)
 
-    results, total = await run_tag_match_search(db_session, Filters(), Facets(), ["draw"], limit=30, offset=0)
+    results, total = await run_tag_match_search(db_session, [Filters()], Facets(), ["draw"], limit=30, offset=0)
 
     assert total == 1
     assert [card.name for card, _matched in results] == ["Double Turbo"]
@@ -758,7 +758,7 @@ async def test_semantic_excludes_basic_energy_but_keeps_special_energy(db_sessio
     await _seed_basic_and_special_energy(db_session)
 
     results, total = await run_semantic_search(
-        db_session, Filters(), Facets(), _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 1
@@ -769,7 +769,7 @@ async def test_rrf_excludes_basic_energy_but_keeps_special_energy(db_session: As
     await _seed_basic_and_special_energy(db_session)
 
     results, total = await run_rrf_search(
-        db_session, Filters(), Facets(), ["draw"], _vector(1.0, 0.0), limit=30, offset=0
+        db_session, [Filters()], Facets(), ["draw"], _vector(1.0, 0.0), limit=30, offset=0
     )
 
     assert total == 1

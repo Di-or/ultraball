@@ -73,6 +73,23 @@ describe("FilterPanel", () => {
   });
 });
 
+describe("FilterPanel Type chips", () => {
+  function clickType(filters: Filters, name: string) {
+    const onFilterChange = vi.fn();
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    fireEvent.click(within(screen.getByRole("group", { name: "Type" })).getByRole("button", { name }));
+    return onFilterChange;
+  }
+
+  it("picking a second type replaces the first", () => {
+    expect(clickType({ types: ["Fire"] }, "Water")).toHaveBeenCalledWith({ types: ["Water"] });
+  });
+
+  it("clicking the lit type clears it", () => {
+    expect(clickType({ types: ["Fire"] }, "Fire")).toHaveBeenCalledWith({ types: null });
+  });
+});
+
 describe("FilterPanel non-Standard checkbox", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
@@ -97,7 +114,7 @@ describe("FilterPanel non-Standard checkbox", () => {
     expect(screen.getByLabelText("Include non-Standard cards")).not.toBeChecked();
   });
 
-  it("is checked when a parsed query returns format null", () => {
+  it("is checked when format is null", () => {
     renderPanel({ format: null });
     expect(screen.getByLabelText("Include non-Standard cards")).toBeChecked();
   });
@@ -224,10 +241,10 @@ describe("FilterPanel Attack box", () => {
     expect(last).toHaveBeenCalledWith({ attack: null });
   });
 
-  // The backend answers a typed search with every bound spelled out, unset ones as null.
+  // An unset bound can be spelled out as null.
   const UNSET: IntRange = { gte: null, lte: null };
 
-  it("clearing the only bound a typed search set sends null", () => {
+  it("clearing the only bound that is set sends null", () => {
     const onFilterChange = renderPanel({ cost: UNSET, damage: { ...UNSET, gte: 200 } });
     fireEvent.change(box().getByLabelText("Minimum Damage"), { target: { value: "0" } });
     expect(onFilterChange).toHaveBeenCalledWith({ attack: null });
@@ -303,34 +320,34 @@ describe("FilterPanel Pokémon chip row", () => {
     expect(chip("Stage", "Stage 2")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("toggles ex and Mega independently and sets Category to Pokémon", () => {
+  it("selects ex and sets Category to Pokémon in the same edit", () => {
     const onFilterChange = renderPanel();
     fireEvent.click(chip("Sub-category", "ex"));
     expect(onFilterChange).toHaveBeenLastCalledWith({ category: "Pokemon", sub_category: ["ex"] });
   });
 
-  it("adds Mega alongside an already selected ex", () => {
+  it("picking Mega replaces ex", () => {
     const onFilterChange = renderPanel({ category: "Pokemon", sub_category: ["ex"] });
     fireEvent.click(chip("Sub-category", "Mega"));
-    expect(onFilterChange).toHaveBeenCalledWith({ category: "Pokemon", sub_category: ["ex", "mega"] });
-  });
-
-  it("removes only the clicked sub-category", () => {
-    const onFilterChange = renderPanel({ category: "Pokemon", sub_category: ["ex", "mega"] });
-    fireEvent.click(chip("Sub-category", "ex"));
     expect(onFilterChange).toHaveBeenCalledWith({ category: "Pokemon", sub_category: ["mega"] });
   });
 
-  it("sends null sub_category when the last chip is switched off", () => {
+  it("picking ex replaces ACE SPEC", () => {
+    const onFilterChange = renderPanel({ sub_category: ["ace-spec"] });
+    fireEvent.click(chip("Sub-category", "ex"));
+    expect(onFilterChange).toHaveBeenCalledWith({ category: "Pokemon", sub_category: ["ex"] });
+  });
+
+  it("sends null sub_category when the lit chip is clicked", () => {
     const onFilterChange = renderPanel({ category: "Pokemon", sub_category: ["mega"] });
     fireEvent.click(chip("Sub-category", "Mega"));
     expect(onFilterChange).toHaveBeenCalledWith({ category: "Pokemon", sub_category: null });
   });
 
-  it("reflects stage and sub-category set by a parsed query", () => {
-    renderPanel({ category: "Pokemon", stage: "Stage 2", sub_category: ["ex", "mega"] });
+  it("lights the chips of the stage and sub-category that are set", () => {
+    renderPanel({ category: "Pokemon", stage: "Stage 2", sub_category: ["mega"] });
     expect(chip("Stage", "Stage 2")).toHaveAttribute("aria-pressed", "true");
-    expect(chip("Sub-category", "ex")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("Sub-category", "ex")).toHaveAttribute("aria-pressed", "false");
     expect(chip("Sub-category", "Mega")).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -379,13 +396,13 @@ describe("FilterPanel Trainer and Energy chips", () => {
     expect(onFilterChange).toHaveBeenCalledWith({ sub_category: ["ace-spec"] });
   });
 
-  it("switches ACE SPEC off without touching Category, keeping other sub-categories", () => {
-    const onFilterChange = renderPanel({ sub_category: ["ex", "ace-spec"] });
+  it("picking ACE SPEC replaces ex", () => {
+    const onFilterChange = renderPanel({ sub_category: ["ex"] });
     fireEvent.click(screen.getByRole("button", { name: "ACE SPEC" }));
-    expect(onFilterChange).toHaveBeenCalledWith({ sub_category: ["ex"] });
+    expect(onFilterChange).toHaveBeenCalledWith({ sub_category: ["ace-spec"] });
   });
 
-  it("sends null sub_category when ACE SPEC is the last one switched off", () => {
+  it("sends null sub_category when the lit ACE SPEC chip is clicked", () => {
     const onFilterChange = renderPanel({ category: "Trainer", sub_category: ["ace-spec"] });
     fireEvent.click(screen.getByRole("button", { name: "ACE SPEC" }));
     expect(onFilterChange).toHaveBeenCalledWith({ sub_category: null });
@@ -414,7 +431,7 @@ describe("FilterPanel Trainer and Energy chips", () => {
     expect(screen.queryByRole("button", { name: /basic energy/i })).not.toBeInTheDocument();
   });
 
-  it("reflects trainer type, ACE SPEC and category set by a parsed query", () => {
+  it("lights ACE SPEC together with a Trainer type", () => {
     renderPanel({ category: "Trainer", trainer_type: "Tool", sub_category: ["ace-spec"] });
     expect(chip("Trainer type", "Tool")).toHaveAttribute("aria-pressed", "true");
     expect(chip("Trainer type", "Item")).toHaveAttribute("aria-pressed", "false");
@@ -451,7 +468,7 @@ describe("FilterPanel Trainer and Energy chips", () => {
     expect(onFilterChange).toHaveBeenLastCalledWith({ category: null });
   });
 
-  it("lights the Special Energy pill for a parsed category Energy", () => {
+  it("lights the Special Energy pill for category Energy", () => {
     renderPanel({ category: "Energy" });
     expect(chip("Category", "Special Energy")).toHaveAttribute("aria-pressed", "true");
     expect(chip("Category", "Any")).toHaveAttribute("aria-pressed", "false");
@@ -482,7 +499,7 @@ describe("FilterPanel set dropdown", () => {
     expect(onFilterChange).toHaveBeenLastCalledWith({ set_id: null });
   });
 
-  it("shows the set a parsed query selected", () => {
+  it("shows the set that is picked", () => {
     render(
       <FilterPanel filters={{ set_id: "base1" }} facets={{}} sets={sets} onFilterChange={vi.fn()} onFacetChange={vi.fn()} />
     );

@@ -64,8 +64,9 @@ async def run_judged_search(
     session: AsyncSession,
     judge_client: JudgeClient,
     request: JudgeRequest,
+    embedded_text: str,
     query_vector: list[float],
-    filters: Filters,
+    filters: Sequence[Filters],
     facets: Facets,
     *,
     limit: int,
@@ -74,6 +75,7 @@ async def run_judged_search(
     """One page of a concept search's judged results, best score first.
 
     Judging happens once per search: the whole list is cached, and pages are slices of it.
+    `query_vector` is the vector of `embedded_text`.
     Returns `None` when the search can't be judged (the judge failed on the opening round, or the
     runner hasn't stored the effect vectors yet), so the caller can rank without it.
     """
@@ -83,7 +85,7 @@ async def run_judged_search(
         return None
 
     candidates = await get_candidates(session, filters, facets)
-    cache_key = make_judged_cache_key(request, filters, facets, candidates, effect_vectors_stamp)
+    cache_key = make_judged_cache_key(request, embedded_text, candidates, effect_vectors_stamp)
     shown = await get_cached_judged(session, cache_key)
     if shown is None:
         effects = await _EffectPool.load(session, candidates, query_vector)

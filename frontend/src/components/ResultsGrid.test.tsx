@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ResultsGrid } from "./ResultsGrid";
 import type { SearchResult } from "../lib/types";
@@ -23,13 +23,15 @@ const CHARIZARD: SearchResult = {
   matched_attacks: [],
 };
 
-function renderGrid(results: SearchResult[]) {
+function renderGrid(results: SearchResult[], { anyCardFitsFilters = true, parseFailed = false } = {}) {
   render(
     <ResultsGrid
       results={results}
       total={results.length}
       loading={false}
       error={null}
+      anyCardFitsFilters={anyCardFitsFilters}
+      parseFailed={parseFailed}
       onSelectCard={() => {}}
       onAddToDeck={() => {}}
     />,
@@ -37,6 +39,29 @@ function renderGrid(results: SearchResult[]) {
 }
 
 describe("ResultsGrid", () => {
+  it("says which kind of nothing was found", () => {
+    renderGrid([], { anyCardFitsFilters: false });
+    expect(screen.getByText("No card fits these filters.")).toBeInTheDocument();
+    cleanup();
+
+    renderGrid([]);
+    expect(screen.getByText("Some cards fit these filters, but none does what you typed.")).toBeInTheDocument();
+    cleanup();
+
+    renderGrid([], { parseFailed: true });
+    expect(screen.getByText("Some cards fit these filters, but none has what you typed in its name.")).toBeInTheDocument();
+  });
+
+  it("says when the text was only matched against card names", () => {
+    const notice = /couldn’t be read/;
+    renderGrid([CHARIZARD], { parseFailed: true });
+    expect(screen.getByText(notice)).toBeInTheDocument();
+    cleanup();
+
+    renderGrid([CHARIZARD]);
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
+  });
+
   it("shows a tile's card art with the card name as alt text", () => {
     renderGrid([CHARIZARD]);
 

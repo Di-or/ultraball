@@ -298,7 +298,9 @@ def _capturing_gate(captured: dict, *, all_formats: bool):
     async def gate(session, parse_client, embedding_client, query, *args, **kwargs):
         resolved = await standard_gate(session, parse_client, embedding_client, query, *args, **kwargs)
         if all_formats:
-            resolved = dataclasses.replace(resolved, filters=resolved.filters.model_copy(update={"format": None}))
+            resolved = dataclasses.replace(
+                resolved, filters=tuple(f.model_copy(update={"format": None}) for f in resolved.filters)
+            )
         captured[query] = resolved
         return resolved
 
@@ -340,7 +342,7 @@ def _run_queries(settings: Settings, queries: list[dict], *, all_formats: bool) 
                         "expect": spec["note"],
                         "parsed_tags": list(captured[query].tags),
                         "degraded": list(degrades.messages),
-                        "filters": _drop_unset_filters(body["filters"]),
+                        "filters": _drop_unset_filters(body["text_filters"]),
                         "total": body["total"],
                         "results": [
                             {"printing_id": r["printing_id"], "name": r["name"], "matched": r.get("matched")}

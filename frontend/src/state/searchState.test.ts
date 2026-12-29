@@ -1,87 +1,188 @@
 import { describe, expect, it } from "vitest";
-import { initialSearchState, searchStateReducer } from "./searchState";
+import { EMPTY_FILTERS, type Filters } from "../lib/types";
+import { initialSearchState, searchStateReducer, visibleLabels, type SearchAction, type SearchState } from "./searchState";
+
+const NOTHING_STATED: Filters = { format: null };
+const FIRE: Filters = { format: null, types: ["Fire"] };
+
+function run(state: SearchState, ...actions: SearchAction[]): SearchState {
+  return actions.reduce(searchStateReducer, state);
+}
+
+const finished = (textFilters: Filters = NOTHING_STATED): SearchAction => ({ type: "search-succeeded", textFilters });
+const typed = (text: string): SearchAction => ({ type: "text-changed", text });
+const SEARCH: SearchAction = { type: "search-submitted" };
+
+/** The page once its first list has loaded. */
+const idle = run(initialSearchState, finished());
 
 describe("searchStateReducer", () => {
-  it("submitting a fresh NL query resets filters/facets/offset and stages the query to send once", () => {
-    const withPriorFacets = searchStateReducer(initialSearchState, {
-      type: "facet-changed",
-      patch: { rarity: ["Rare"] },
-    });
-    const withPriorPage = searchStateReducer(withPriorFacets, { type: "page-changed", offset: 30 });
-
-    const next = searchStateReducer(withPriorPage, {
-      type: "query-submitted",
-      query: "energy acceleration under 130 HP",
-    });
-
-    expect(next.query).toBe("energy acceleration under 130 HP");
-    expect(next.lastQuery).toBe("energy acceleration under 130 HP");
-    expect(next.filters).toEqual(initialSearchState.filters);
-    expect(next.facets).toEqual({});
-    expect(next.offset).toBe(0);
+  it("runs the starting list by itself", () => {
+    expect(initialSearchState.running).toMatchObject({ query: null, filters: EMPTY_FILTERS, facets: {}, offset: 0 });
+    expect(idle.running).toBeNull();
   });
 
-  it("resolving the parse ticks the panel's filters on and clears the pending query", () => {
-    const submitted = searchStateReducer(initialSearchState, {
-      type: "query-submitted",
-      query: "energy acceleration under 130 HP",
-    });
+  it("runs nothing on an edit, a label click or a Clear button, and one search on Search", () => {
+    const labelled = run(idle, typed("fire that heal"), SEARCH, finished(FIRE));
+    const edited = run(
+      labelled,
+      { type: "filter-changed", patch: { stage: "Basic" } },
+      { type: "facet-changed", patch: { rarity: ["Rare"] } },
+      { type: "label-toggled", fields: ["types"] }
+    );
+    expect(edited.running).toBeNull();
+    expect(run(edited, { type: "search-cleared" }).running).toBeNull();
+    expect(run(edited, { type: "filters-cleared" }).running).toBeNull();
 
-    const next = searchStateReducer(submitted, {
-      type: "query-resolved",
-      filters: { format: "standard", hp: { lte: 130 } },
+    expect(run(edited, SEARCH).running).toEqual({
+      query: "fire that heal",
+      filters_off: ["types"],
+      filters: { format: "standard", stage: "Basic" },
+      facets: { rarity: ["Rare"] },
+      limit: 30,
+      offset: 0,
     });
-
-    expect(next.query).toBeNull();
-    expect(next.lastQuery).toBe("energy acceleration under 130 HP");
-    expect(next.filters).toEqual({ format: "standard", hp: { lte: 130 } });
   });
 
-  it("patches filters directly on a chip/facet edit and clears any pending query so it never re-parses", () => {
-    const resolved = searchStateReducer(
-      searchStateReducer(initialSearchState, { type: "query-submitted", query: "acceleration" }),
-      { type: "query-resolved", filters: { format: "standard", category: "Pokemon" } }
+  it("searches the filters alone when the box is empty or blank", () => {
+    expect(run(idle, SEARCH).running?.query).toBeNull();
+    expect(run(idle, typed("   "), SEARCH).running?.query).toBeNull();
+  });
+
+  it("leaves the panel to the player when the text states filters", () => {
+    const panel = run(idle, { type: "filter-changed", patch: { stage: "Basic" } });
+    const searched = run(panel, typed("fire"), SEARCH, finished(FIRE));
+
+    expect(searched.filters).toEqual(panel.filters);
+    expect(visibleLabels(searched)).toEqual({ filters: FIRE, off: [] });
+  });
+
+  it("ignores every edit while a search runs, and takes them again after success and failure", () => {
+    const running = run(idle, typed("fire"), SEARCH);
+    const edits: SearchAction[] = [
+      typed("water"),
+      { type: "filter-changed", patch: { stage: "Basic" } },
+      { type: "facet-changed", patch: { rarity: ["Rare"] } },
+      { type: "label-toggled", fields: ["types"] },
+      { type: "search-cleared" },
+      { type: "filters-cleared" },
+      { type: "page-changed", offset: 30 },
+      SEARCH,
+    ];
+    for (const edit of edits) expect(run(running, edit)).toBe(running);
+
+    for (const end of [finished(), { type: "search-failed" } as const]) {
+      expect(run(running, end, typed("water")).text).toBe("water");
+    }
+  });
+
+  describe("paging", () => {
+    it("continues the last search that ran and keeps the edits made since", () => {
+      const searched = run(
+        idle,
+        { type: "filter-changed", patch: { stage: "Basic" } },
+        typed("fire"),
+        SEARCH,
+        finished(FIRE),
+        { type: "label-toggled", fields: ["types"] },
+        SEARCH,
+        finished(FIRE)
+      );
+      const edited = run(
+        searched,
+        typed("something else"),
+        { type: "filter-changed", patch: { stage: "Stage 1" } },
+        { type: "facet-changed", patch: { rarity: ["Rare"] } }
+      );
+      const paged = run(edited, { type: "page-changed", offset: 30 });
+
+      expect(paged.running).toEqual({ ...searched.lastSearch, offset: 30 });
+      expect(paged.running).toMatchObject({ query: "fire", filters_off: ["types"], filters: { stage: "Basic" }, facets: {} });
+      const after = run(paged, finished(FIRE));
+      expect(after).toMatchObject({ text: "something else", filters: { stage: "Stage 1" }, facets: { rarity: ["Rare"] } });
+      expect(run(after, SEARCH).running).toMatchObject({ query: "something else", offset: 0 });
+    });
+
+    it("stays on the page it was on when the next one fails", () => {
+      const failed = run(idle, { type: "page-changed", offset: 30 }, { type: "search-failed" });
+      expect(failed.lastSearch.offset).toBe(0);
+    });
+  });
+
+  describe("labels", () => {
+    const searched = run(idle, typed("fire that heal"), SEARCH, finished(FIRE));
+    const crossedOut = run(searched, { type: "label-toggled", fields: ["types"] });
+
+    it("a crossed-out label stays off over searches of the same text, and can be brought back", () => {
+      const again = run(crossedOut, SEARCH, finished(FIRE), typed(" Fire  that heal "), SEARCH, finished(FIRE));
+      expect(visibleLabels(again)?.off).toEqual(["types"]);
+
+      const back = run(again, { type: "label-toggled", fields: ["types"] });
+      expect(visibleLabels(back)?.off).toEqual([]);
+      expect(run(back, SEARCH).running?.filters_off).toEqual([]);
+    });
+
+    it("a different text starts with fresh labels, all on", () => {
+      const other = run(crossedOut, typed("fire that draw"));
+      expect(visibleLabels(other)).toBeNull(); // they were the old text's
+
+      const running = run(other, SEARCH);
+      expect(running.running?.filters_off).toEqual([]);
+      expect(visibleLabels(run(running, finished(FIRE)))?.off).toEqual([]);
+    });
+
+    it("Clear search forgets what was crossed out, even when another page loads before the text is retyped", () => {
+      const searchedOff = run(crossedOut, SEARCH, finished(FIRE), { type: "search-cleared" });
+      const page: SearchAction = { type: "page-changed", offset: 30 };
+
+      const pagedFirst = run(searchedOff, page, finished(FIRE), typed("fire that heal"));
+      const retypedFirst = run(searchedOff, typed("fire that heal"), page, finished(FIRE));
+      for (const state of [pagedFirst, retypedFirst]) {
+        expect(visibleLabels(state)?.off ?? []).toEqual([]);
+        expect(run(state, SEARCH).running?.filters_off).toEqual([]);
+      }
+    });
+
+    it("a label of two fields goes on and off as one", () => {
+      const energy = run(idle, typed("special energy"), SEARCH, finished({ category: "Energy", energy_type: "Special" }));
+      const off = run(energy, { type: "label-toggled", fields: ["category", "energy_type"] });
+      expect(visibleLabels(off)?.off).toEqual(["category", "energy_type"]);
+      expect(visibleLabels(run(off, { type: "label-toggled", fields: ["category", "energy_type"] }))?.off).toEqual([]);
+    });
+  });
+
+  describe("clearing", () => {
+    const both = run(
+      idle,
+      { type: "filter-changed", patch: { format: null, types: ["Water"] } },
+      { type: "facet-changed", patch: { rarity: ["Rare"] } },
+      typed("fire"),
+      SEARCH,
+      finished(FIRE)
     );
 
-    const next = searchStateReducer(resolved, {
-      type: "filter-changed",
-      patch: { stage: "Basic" },
+    it("Clear search empties the text and its labels and leaves the panel", () => {
+      const cleared = run(both, { type: "search-cleared" });
+      expect(cleared.text).toBe("");
+      expect(visibleLabels(cleared)).toBeNull();
+      expect(cleared.filters).toEqual(both.filters);
+      expect(run(cleared, SEARCH).running).toMatchObject({ query: null, filters: both.filters, facets: both.facets });
     });
 
-    expect(next.query).toBeNull();
-    expect(next.lastQuery).toBe("acceleration");
-    expect(next.filters).toEqual({ format: "standard", category: "Pokemon", stage: "Basic" });
-  });
-
-  it("merges facet edits and resets the page", () => {
-    const paged = searchStateReducer(initialSearchState, { type: "page-changed", offset: 30 });
-
-    const next = searchStateReducer(paged, {
-      type: "facet-changed",
-      patch: { regulation_mark: ["G", "H"] },
+    it("Clear filters resets the panel to Standard only and leaves the text and its labels", () => {
+      const cleared = run(both, { type: "filters-cleared" });
+      expect(cleared).toMatchObject({ text: "fire", filters: EMPTY_FILTERS, facets: {} });
+      expect(visibleLabels(cleared)).toEqual(visibleLabels(both));
     });
 
-    expect(next.facets).toEqual({ regulation_mark: ["G", "H"] });
-    expect(next.offset).toBe(0);
-  });
-
-  it("resets the offset on any filter change", () => {
-    const paged = searchStateReducer(initialSearchState, { type: "page-changed", offset: 60 });
-
-    const next = searchStateReducer(paged, { type: "filter-changed", patch: { category: "Trainer" } });
-
-    expect(next.offset).toBe(0);
-  });
-
-  it("updates only the offset on a page change", () => {
-    const next = searchStateReducer(initialSearchState, { type: "page-changed", offset: 30 });
-
-    expect(next.offset).toBe(30);
-    expect(next.filters).toEqual(initialSearchState.filters);
+    it("both, then Search, give the starting list", () => {
+      const cleared = run(both, { type: "search-cleared" }, { type: "filters-cleared" }, SEARCH);
+      expect(cleared.running).toEqual(initialSearchState.running);
+    });
   });
 
   it("clears a filter field when the patch sets it to null", () => {
-    const seeded = searchStateReducer(initialSearchState, {
+    const seeded = searchStateReducer(idle, {
       type: "filter-changed",
       patch: { category: "Pokemon" },
     });
@@ -91,39 +192,8 @@ describe("searchStateReducer", () => {
     expect(next.filters.category).toBeNull();
   });
 
-  it("marks the concept active once a query is submitted", () => {
-    const submitted = searchStateReducer(initialSearchState, {
-      type: "query-submitted",
-      query: "energy acceleration",
-    });
-
-    expect(submitted.conceptActive).toBe(true);
-  });
-
-  it("drops the concept when a filter edit follows a resolved query (the gate ignores filters while query is set)", () => {
-    const resolved = searchStateReducer(
-      searchStateReducer(initialSearchState, { type: "query-submitted", query: "energy acceleration" }),
-      { type: "query-resolved", filters: { format: "standard" } }
-    );
-
-    const next = searchStateReducer(resolved, { type: "filter-changed", patch: { stage: "Basic" } });
-
-    expect(next.conceptActive).toBe(false);
-  });
-
-  it("drops the concept when a facet edit follows a resolved query", () => {
-    const resolved = searchStateReducer(
-      searchStateReducer(initialSearchState, { type: "query-submitted", query: "energy acceleration" }),
-      { type: "query-resolved", filters: { format: "standard" } }
-    );
-
-    const next = searchStateReducer(resolved, { type: "facet-changed", patch: { rarity: ["Rare"] } });
-
-    expect(next.conceptActive).toBe(false);
-  });
-
   it("a format patch of null is kept in filters and survives a later category change", () => {
-    const unlocked = searchStateReducer(initialSearchState, { type: "filter-changed", patch: { format: null } });
+    const unlocked = searchStateReducer(idle, { type: "filter-changed", patch: { format: null } });
     expect(unlocked.filters.format).toBeNull();
 
     const next = searchStateReducer(unlocked, { type: "filter-changed", patch: { category: "Trainer" } });
@@ -146,7 +216,7 @@ describe("searchStateReducer", () => {
       set_id: "sv1",
     };
     const seed = (filters: typeof pokemonFilters | Record<string, unknown>) => ({
-      ...initialSearchState,
+      ...idle,
       filters: filters as typeof pokemonFilters,
     });
 
@@ -284,18 +354,6 @@ describe("searchStateReducer", () => {
       expect(next.filters.energy_type ?? null).toBeNull();
     });
 
-    it("a parsed query's filters are copied as-is so the panel matches the results already fetched", () => {
-      const submitted = searchStateReducer(seed(pokemonFilters), {
-        type: "query-submitted",
-        query: "supporter draw",
-      });
-      const parsed = { format: "standard" as const, category: "Trainer" as const, hp: { lte: 100 } };
-
-      const resolved = searchStateReducer(submitted, { type: "query-resolved", filters: parsed });
-
-      expect(resolved.filters).toEqual(parsed);
-    });
-
     it("clicking Supporter after setting an HP range clears the HP range", () => {
       const next = searchStateReducer(seed({ category: "Pokemon", hp: { gte: 100 } }), {
         type: "filter-changed",
@@ -372,91 +430,6 @@ describe("searchStateReducer", () => {
       expect(next.filters.hp ?? null).toBeNull();
       expect(next.filters.stage ?? null).toBeNull();
       expect(next.filters.energy_type).toBe("Special");
-    });
-  });
-
-  it("bumps fetchRevision on every fetch-worthy action, but query-resolved leaves it untouched", () => {
-    // App.tsx keys its fetch effect off `fetchRevision` alone. `query-resolved` only
-    // reconciles state from a response already in hand — bumping it here would cost App a
-    // second, ranking-downgrading round trip (see the field's doc comment in searchState.ts).
-    const submitted = searchStateReducer(initialSearchState, {
-      type: "query-submitted",
-      query: "acceleration",
-    });
-    expect(submitted.fetchRevision).toBe(initialSearchState.fetchRevision + 1);
-
-    const resolved = searchStateReducer(submitted, {
-      type: "query-resolved",
-      filters: { format: "standard" },
-    });
-    expect(resolved.fetchRevision).toBe(submitted.fetchRevision);
-
-    const filtered = searchStateReducer(resolved, { type: "filter-changed", patch: { category: "Pokemon" } });
-    expect(filtered.fetchRevision).toBe(resolved.fetchRevision + 1);
-
-    const faceted = searchStateReducer(filtered, { type: "facet-changed", patch: { rarity: ["Rare"] } });
-    expect(faceted.fetchRevision).toBe(filtered.fetchRevision + 1);
-
-    const paged = searchStateReducer(faceted, { type: "page-changed", offset: 30 });
-    expect(paged.fetchRevision).toBe(faceted.fetchRevision + 1);
-  });
-
-  describe("paging", () => {
-    const resolved = () =>
-      searchStateReducer(
-        searchStateReducer(initialSearchState, { type: "query-submitted", query: "energy acceleration" }),
-        { type: "query-resolved", filters: { format: "standard", category: "Pokemon" } }
-      );
-
-    it("resends the last query while the concept is active so every page keeps the same ranking", () => {
-      const next = searchStateReducer(resolved(), { type: "page-changed", offset: 30 });
-
-      expect(next.query).toBe("energy acceleration");
-      expect(next.conceptActive).toBe(true);
-      expect(next.offset).toBe(30);
-      expect(next.filters).toEqual({ format: "standard", category: "Pokemon" });
-    });
-
-    it("never marks a paged re-fetch as a pending parse, so its response can't touch the panel", () => {
-      const submitted = searchStateReducer(initialSearchState, { type: "query-submitted", query: "acceleration" });
-      expect(submitted.parsePending).toBe(true);
-
-      const settled = searchStateReducer(submitted, { type: "query-resolved", filters: { format: "standard" } });
-      expect(settled.parsePending).toBe(false);
-
-      const paged = searchStateReducer(settled, { type: "page-changed", offset: 30 });
-      expect(paged.parsePending).toBe(false);
-    });
-
-    it("an edit before the submit resolves cancels the pending parse, so the edit's response can't overwrite the panel", () => {
-      const submitted = searchStateReducer(initialSearchState, { type: "query-submitted", query: "acceleration" });
-
-      const edits = [
-        searchStateReducer(submitted, { type: "filter-changed", patch: { stage: "Basic" } }),
-        searchStateReducer(submitted, { type: "facet-changed", patch: { rarity: ["Rare"] } }),
-      ];
-
-      for (const state of edits) expect(state.parsePending).toBe(false);
-    });
-
-    it("sends no query once the concept is gone", () => {
-      const filtered = searchStateReducer(resolved(), { type: "filter-changed", patch: { stage: "Basic" } });
-      const faceted = searchStateReducer(resolved(), { type: "facet-changed", patch: { rarity: ["Rare"] } });
-
-      for (const state of [filtered, faceted]) {
-        const next = searchStateReducer(state, { type: "page-changed", offset: 30 });
-        expect(next.query).toBeNull();
-        expect(next.conceptActive).toBe(false);
-      }
-    });
-
-    it("keeps facets when paging", () => {
-      const faceted = searchStateReducer(initialSearchState, { type: "facet-changed", patch: { rarity: ["Rare"] } });
-
-      const next = searchStateReducer(faceted, { type: "page-changed", offset: 30 });
-
-      expect(next.facets).toEqual({ rarity: ["Rare"] });
-      expect(next.query).toBeNull();
     });
   });
 });

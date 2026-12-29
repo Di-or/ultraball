@@ -61,8 +61,29 @@ class Facets(BaseModel):
     rarity: list[str] | None = None
 
 
+# A filter the text can state, as the player sees it: attack cost and damage are apart.
+type TextFilterField = Literal[
+    "format",
+    "category",
+    "sub_category",
+    "types",
+    "hp",
+    "retreat",
+    "attack.cost",
+    "attack.damage",
+    "stage",
+    "trainer_type",
+    "energy_type",
+    "set_id",
+]
+
+
 class SearchRequest(BaseModel):
+    """A card has to match both the typed `query` and the Filter panel (`filters` and `facets`)."""
+
     query: str | None = None
+    filters_off: list[TextFilterField] = Field(default_factory=list)
+    """The filters stated in `query` that the player crossed out (CONTEXT.md: Search label)."""
     filters: Filters = Field(default_factory=Filters)
     facets: Facets = Field(default_factory=Facets)
     limit: int = Field(default=_DEFAULT_LIMIT, ge=1, le=_MAX_LIMIT)
@@ -77,7 +98,7 @@ class Matched(BaseModel):
 
 
 class MatchedAttack(BaseModel):
-    """An attack that matched the Attack box."""
+    """An attack that matched every attack limit, from the text and the Attack box together."""
 
     name: str
     cost: int
@@ -109,7 +130,7 @@ class SearchResult(BaseModel):
     image: str | None  # the entity's art at `low` size
     matched: Matched | None = None
     group: ResultGroup | None = None  # null when no judge ranked the results
-    matched_attacks: list[MatchedAttack] = Field(default_factory=list)  # empty when the Attack box is unset
+    matched_attacks: list[MatchedAttack] = Field(default_factory=list)  # empty with no attack limit set
 
     @classmethod
     def from_card(
@@ -148,4 +169,9 @@ class SearchResponse(BaseModel):
     total: int
     limit: int
     offset: int
-    filters: Filters  # the gate actually run, so the filter panel can tick on what `query` set
+    # Every filter the text states, also the ones turned off: the labels show them all.
+    text_filters: Filters
+    # The text couldn't be read, so it was matched against card names instead.
+    parse_failed: bool
+    # Whether any card is in the candidate pool: tells the two kinds of "no results" apart.
+    any_card_fits_filters: bool

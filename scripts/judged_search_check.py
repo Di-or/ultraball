@@ -34,7 +34,7 @@ from app.config import Settings
 from app.main import create_app
 from app.search.judged import MAX_WEAK_ROUNDS, SHOWN_FROM, WEAK_BELOW_SHARE, run_judged_search
 from app.search.judged_cache import JudgedSearchCacheEntry
-from app.search.models import Facets
+from app.search.models import Facets, Filters
 from app.search.parse import enforce_filters
 
 _PAGE = 100
@@ -95,7 +95,15 @@ async def _search_with_stored_parse(session: AsyncSession, judge: judge_client.J
     parse = row["parse"]
     request = judge_client.JudgeRequest(row["query"], parse["concept_rewritten"], tuple(parse["tags"]))
     page = await run_judged_search(
-        session, judge, request, row["qv"], enforce_filters(parse["filters"]), Facets(), limit=10_000, offset=0
+        session,
+        judge,
+        request,
+        parse["concept_rewritten"],
+        row["qv"],
+        [enforce_filters(parse["filters"]), Filters()],
+        Facets(),
+        limit=10_000,
+        offset=0,
     )
     if page is None:
         raise RuntimeError(f"not judged: {row['query']}")

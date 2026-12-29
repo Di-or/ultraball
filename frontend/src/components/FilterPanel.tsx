@@ -25,6 +25,7 @@ interface FilterPanelProps {
   onFacetChange: (patch: Partial<Facets>) => void;
 }
 
+/** For the facets, which take several values. */
 function toggle<T>(list: T[] | null | undefined, value: T): T[] {
   const current = list ?? [];
   return current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
@@ -35,6 +36,8 @@ const CATEGORY_PILLS = [
   { value: "Trainer", label: "Trainer" },
 ] as const;
 
+// Type and the ex / Mega / ACE SPEC group take one value at a time, though the filters hold lists:
+// the text can state several ("fire or water").
 export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFacetChange }: FilterPanelProps) {
   const aceSpecActive = (filters.sub_category ?? []).includes("ace-spec");
 
@@ -105,10 +108,7 @@ export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFace
                 <Chip
                   key={value}
                   active={active}
-                  onClick={() => {
-                    const next = toggle(filters.sub_category, value);
-                    onFilterChange({ category: "Pokemon", sub_category: next.length ? next : null });
-                  }}
+                  onClick={() => onFilterChange({ category: "Pokemon", sub_category: active ? null : [value] })}
                 >
                   {label}
                 </Chip>
@@ -144,8 +144,7 @@ export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFace
             <Chip
               active={aceSpecActive}
               onClick={() => {
-                const next = toggle(filters.sub_category, "ace-spec" as const);
-                const sub_category = next.length ? next : null;
+                const sub_category = aceSpecActive ? null : ["ace-spec" as const];
                 onFilterChange(filters.category === "Pokemon" ? { category: null, sub_category } : { sub_category });
               }}
             >
@@ -164,7 +163,7 @@ export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFace
               <Chip
                 key={type}
                 active={active}
-                onClick={() => onFilterChange({ types: toggle(filters.types, type) })}
+                onClick={() => onFilterChange({ types: active ? null : [type] })}
               >
                 {type}
               </Chip>
