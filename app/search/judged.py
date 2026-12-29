@@ -65,7 +65,7 @@ async def run_judged_search(
     judge_client: JudgeClient,
     request: JudgeRequest,
     query_vector: list[float],
-    filters: Filters,
+    filters: Sequence[Filters],
     facets: Facets,
     *,
     limit: int,
@@ -83,7 +83,7 @@ async def run_judged_search(
         return None
 
     candidates = await get_candidates(session, filters, facets)
-    cache_key = make_judged_cache_key(request, filters, facets, candidates, effect_vectors_stamp)
+    cache_key = make_judged_cache_key(request, candidates, effect_vectors_stamp)
     shown = await get_cached_judged(session, cache_key)
     if shown is None:
         effects = await _EffectPool.load(session, candidates, query_vector)

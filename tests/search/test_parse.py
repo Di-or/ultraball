@@ -44,10 +44,9 @@ def test_enforce_filters_drops_an_unknown_field() -> None:
     }
 
 
-def test_enforce_filters_defaults_format_to_standard_when_absent() -> None:
-    filters = enforce_filters({})
-
-    assert filters.format == "standard"
+def test_enforce_filters_states_no_format_when_the_text_names_none() -> None:
+    assert enforce_filters({}).format is None
+    assert enforce_filters({"format": "standard"}).format == "standard"
 
 
 def test_enforce_filters_parses_a_range() -> None:

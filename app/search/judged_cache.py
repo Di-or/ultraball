@@ -11,7 +11,6 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.clients.judge_client import JUDGE_MODEL, JudgeRequest, render_shared_input
 from app.search.embedding_cache import EMBED_VERSION
-from app.search.models import Facets, Filters
 from app.search.parse import normalize_query
 from app.search.queries import Candidate
 
@@ -49,13 +48,12 @@ class JudgedSearchCacheEntry(Base):
 
 def make_judged_cache_key(
     request: JudgeRequest,
-    filters: Filters,
-    facets: Facets,
     candidates: Sequence[Candidate],
     effect_vectors_stamp: str,
 ) -> str:
-    """Hashes the search, its gate and the data behind it: the pool's card texts and tags, and the
-    effect vectors. The player's words are normalized, so retyping them in other casing is the same search."""
+    """Hashes the search and the data behind it: the candidate pool's card texts and tags, and the
+    effect vectors. The filters and facets, from the text and the panel alike, count only through the
+    pool they leave, so filters that mean the same share one list. The player's words are normalized, so retyping them in other casing is the same search."""
     shared_input = render_shared_input(
         JudgeRequest(normalize_query(request.query), normalize_query(request.meaning), request.tags)
     )
@@ -65,8 +63,6 @@ def make_judged_cache_key(
         EMBED_VERSION,
         shared_input,
         sorted(request.tags),
-        filters.model_dump(),
-        facets.model_dump(),
         effect_vectors_stamp,
         [(c.dedupe_key, c.canonical_card_text, sorted(c.tags)) for c in candidates],
     ]

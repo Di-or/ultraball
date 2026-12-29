@@ -43,9 +43,13 @@ export interface Facets {
   rarity?: string[] | null;
 }
 
+/** A filter the text can state, as `filters_off` names it: attack cost and damage are apart. */
+export type TextFilterField = Exclude<keyof Filters, "attack"> | "attack.cost" | "attack.damage";
+
 export interface SearchRequest {
-  query?: string | null;
-  filters: Filters;
+  query: string | null;
+  filters_off: TextFilterField[]; // the ones stated in `query` that the player crossed out
+  filters: Filters; // the Filter panel
   facets: Facets;
   limit: number;
   offset: number;
@@ -89,7 +93,9 @@ export interface SearchResponse {
   total: number;
   limit: number;
   offset: number;
-  filters: Filters;
+  text_filters: Filters; // every filter the text states, also the ones turned off
+  parse_failed: boolean; // the text was matched against card names instead
+  any_card_fits_filters: boolean;
 }
 
 export const EMPTY_FILTERS: Filters = { format: "standard" };

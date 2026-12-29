@@ -16,7 +16,7 @@ function stubFetch(searchResponses: SearchResponse[], options: { cardDetail?: un
     const url = typeof input === "string" ? input : input.toString();
     if (url === "/search") {
       const body = queue.shift();
-      return Promise.resolve(jsonResponse(body ?? { results: [], total: 0, limit: 30, offset: 0, filters: {} }));
+      return Promise.resolve(jsonResponse(body ?? { results: [], total: 0, limit: 30, offset: 0, text_filters: {}, any_card_fits_filters: true, parse_failed: false }));
     }
     if (url.startsWith("/cards/")) {
       return Promise.resolve(jsonResponse(options.cardDetail ?? {}));
@@ -38,137 +38,23 @@ function stubFetch(searchResponses: SearchResponse[], options: { cardDetail?: un
   return fetchMock;
 }
 
+const NOTHING = "Some cards fit these filters, but none does what you typed.";
+
 describe("App", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("submits the NL query, ticks the returned filters on, and a later chip edit sends no query", async () => {
-    const fetchMock = stubFetch([
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard", hp: { lte: 130 } } },
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard", hp: { lte: 130 }, category: "Pokemon" } },
-    ]);
-
-    render(<App />);
-    await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
-
-    fireEvent.change(screen.getByLabelText("Search query"), {
-      target: { value: "energy acceleration under 130 HP" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-
-    await waitFor(() => expect(screen.getByLabelText("Maximum HP")).toHaveValue("130"));
-
-    const parseCall = fetchMock.mock.calls.find(
-      (call) => call[0] === "/search" && JSON.parse(call[1]?.body as string).query === "energy acceleration under 130 HP"
-    );
-    expect(parseCall).toBeDefined();
-
-    fireEvent.click(within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: "Pokémon" }));
-
-    await waitFor(() => {
-      const lastSearchCall = fetchMock.mock.calls.filter((call) => call[0] === "/search").at(-1);
-      const body = JSON.parse(lastSearchCall?.[1]?.body as string);
-      expect(body.query).toBeNull();
-      expect(body.filters.category).toBe("Pokemon");
-    });
-  });
-
-  it("shows a typed search only in the search box, with no concept label", async () => {
-    const fetchMock = stubFetch([
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard", hp: { lte: 130 } } },
-    ]);
-    render(<App />);
-    await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
-
-    fireEvent.change(screen.getByLabelText("Search query"), { target: { value: "healing under 130 HP" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-
-    await waitFor(() => expect(screen.getByLabelText("Maximum HP")).toHaveValue("130"));
-    expect(screen.getByLabelText("Search query")).toHaveValue("healing under 130 HP");
-    expect(screen.queryByText(/concept/i)).not.toBeInTheDocument();
-    expect(fetchMock.mock.calls.filter((call) => call[0] === "/search")).toHaveLength(2);
-  });
-
-  it("keeps the conceptually-ranked response after resolving, without a second fetch that would downgrade it to plain filtering", async () => {
-    const fetchMock = stubFetch([
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
-      {
-        results: [
-          {
-            printing_id: "swsh4-1",
-            name: "Charizard",
-            category: "Pokemon",
-            hp: 170,
-            types: ["Fire"],
-            stage: "Stage 2",
-            sub_category: [],
-            regulation_mark: "F",
-            rarity: "Rare Holo",
-            set_id: "swsh4",
-            set_code: "swsh4",
-            local_id: "1",
-            is_standard_legal: true,
-            image: null,
-            matched: { tags: ["acceleration"], semantic: true },
-            group: null,
-            matched_attacks: [],
-          },
-        ],
-        total: 1,
-        limit: 30,
-        offset: 0,
-        filters: { format: "standard" },
-      },
-    ]);
-
-    render(<App />);
-    await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
-
-    fireEvent.change(screen.getByLabelText("Search query"), { target: { value: "acceleration" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-
-    await waitFor(() => expect(screen.getByText("meaning")).toBeInTheDocument());
-    // The conceptual match chip from the parse-driven response must still be on screen — a
-    // second, `query: null` fetch would have overwritten it with an unranked, unmatched one.
-    expect(screen.getByText("meaning")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.filter((call) => call[0] === "/search")).toHaveLength(2);
-  });
-
-  it("sets both Attack sliders from a typed search", async () => {
-    stubFetch([
-      { results: [], total: 0, limit: 30, offset: 0, filters: { format: "standard" } },
-      {
-        results: [],
-        total: 0,
-        limit: 30,
-        offset: 0,
-        filters: { format: "standard", attack: { cost: { lte: 2 }, damage: { gte: 200 } } },
-      },
-    ]);
-    render(<App />);
-    await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
-
-    fireEvent.change(screen.getByLabelText("Search query"), {
-      target: { value: "200 or more damage for 2 energy or less" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-
-    await waitFor(() => expect(screen.getByLabelText("Maximum Energy cost")).toHaveValue("2"));
-    expect(screen.getByLabelText("Minimum Damage")).toHaveValue("200");
-  });
-
-  describe("paging", () => {
-    // `total` > `limit` so the pager renders; filters differ per call so a paged response that
-    // leaked into the panel would show up.
-    const pageable = (filters: SearchResponse["filters"]): SearchResponse => ({
+  describe("searching", () => {
+    const answer = (fields: Partial<SearchResponse> = {}): SearchResponse => ({
       results: [],
-      total: 90,
+      total: 0,
       limit: 30,
       offset: 0,
-      filters,
+      text_filters: { format: null },
+      parse_failed: false,
+      any_card_fits_filters: true,
+      ...fields,
     });
 
     function searchBodies(fetchMock: ReturnType<typeof stubFetch>) {
@@ -177,87 +63,195 @@ describe("App", () => {
         .map((call) => JSON.parse(call[1]?.body as string));
     }
 
-    async function submitQuery(text: string) {
-      render(<App />);
-      await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
-      fireEvent.change(screen.getByLabelText("Search query"), { target: { value: text } });
-      fireEvent.click(screen.getByRole("button", { name: "Search" }));
-      await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled());
+    const box = () => screen.getByLabelText("Search query");
+    const searchButton = () => screen.getByRole("button", { name: "Search" });
+    const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
+    const chip = (group: string, name: string) =>
+      within(screen.getByRole("group", { name: group })).getByRole("button", { name });
+    const idle = () => waitFor(() => expect(searchButton()).toBeEnabled());
+    const labels = () => screen.getByRole("group", { name: "From your search" });
+
+    async function search(text?: string) {
+      if (text !== undefined) type(text);
+      fireEvent.click(searchButton());
+      await idle();
     }
 
-    it("resends the query on Next and Prev while the concept is showing, leaving the panel alone", async () => {
-      const fetchMock = stubFetch([
-        pageable({ format: "standard" }),
-        pageable({ format: "standard", hp: { lte: 130 } }),
-        pageable({ format: "standard" }),
-        pageable({ format: "standard" }),
-      ]);
-      await submitQuery("energy acceleration under 130 HP");
-      await waitFor(() => expect(screen.getByLabelText("Maximum HP")).toHaveValue("130"));
+    async function open(...answers: SearchResponse[]) {
+      const fetchMock = stubFetch([answer(), ...answers]);
+      render(<App />);
+      await idle();
+      return fetchMock;
+    }
 
+    it("shows the text's filters as labels and leaves the panel alone", async () => {
+      await open(answer({ text_filters: { format: null, types: ["Fire"], hp: { gte: 101, lte: null } } }));
+      await search("fire over 100 HP that heal");
+
+      expect(within(labels()).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Fire×", "HP over 100×"]);
+      expect(chip("Type", "Fire")).toHaveAttribute("aria-pressed", "false");
+      expect(screen.getByLabelText("Minimum HP")).toHaveValue("0");
+      expect(box()).toHaveValue("fire over 100 HP that heal");
+      expect(box().compareDocumentPosition(labels()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("runs no search on edits, slider moves, label clicks and Clear, then exactly one on Search", async () => {
+      const fetchMock = await open(answer({ text_filters: { format: null, types: ["Fire"] } }));
+      await search("fire that heal");
+      expect(searchBodies(fetchMock)).toHaveLength(2);
+
+      fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+      fireEvent.click(chip("Pokémon", "Basic"));
+      fireEvent.click(chip("Regulation mark", "H"));
+      for (const hp of ["50", "80", "100"]) {
+        fireEvent.change(screen.getByLabelText("Minimum HP"), { target: { value: hp } });
+      }
+      fireEvent.click(screen.getByRole("button", { name: "Ignore Fire" }));
+      expect(searchBodies(fetchMock)).toHaveLength(2);
+
+      await search();
+      expect(searchBodies(fetchMock)).toHaveLength(3);
+      expect(searchBodies(fetchMock).at(-1)).toMatchObject({
+        query: "fire that heal",
+        filters_off: ["types"],
+        filters: { format: "standard", category: "Pokemon", stage: "Basic", hp: { gte: 100 } },
+        facets: { regulation_mark: ["H"] },
+        offset: 0,
+      });
+    });
+
+    it("searches on Enter, and with an empty box", async () => {
+      const fetchMock = await open();
+      fireEvent.click(chip("Type", "Fire"));
+      fireEvent.submit(box().closest("form")!);
+      await idle();
+      expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, filters: { types: ["Fire"] } });
+    });
+
+    it("crosses a label out until the text changes, and brings it back", async () => {
+      const fire = answer({ text_filters: { format: null, types: ["Fire"] } });
+      const fetchMock = await open(fire, fire, fire, fire);
+      await search("fire that heal");
+
+      const cross = () => screen.getByRole("button", { name: "Ignore Fire" });
+      fireEvent.click(cross());
+      expect(cross()).toHaveAttribute("aria-pressed", "true");
+      await search();
+      expect(cross()).toHaveAttribute("aria-pressed", "true");
+      expect(searchBodies(fetchMock).at(-1).filters_off).toEqual(["types"]);
+
+      fireEvent.click(cross());
+      await search();
+      expect(searchBodies(fetchMock).at(-1).filters_off).toEqual([]);
+
+      fireEvent.click(cross());
+      await search("fire that draw");
+      expect(searchBodies(fetchMock).at(-1).filters_off).toEqual([]);
+      expect(cross()).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("notes when a label and the panel set the same thing, unless the label is off", async () => {
+      await open(answer({ text_filters: { format: null, types: ["Fire"], hp: { gte: 101 } } }));
+      await search("fire over 100 HP");
+      const note = "Your text also asks for HP over 100. Both apply.";
+      expect(screen.queryByText(note)).not.toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText("Maximum HP"), { target: { value: "200" } });
+      expect(screen.getByText(note)).toBeInTheDocument();
+      expect(screen.queryByText(/also asks for Fire/)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Ignore HP over 100" }));
+      expect(screen.queryByText(note)).not.toBeInTheDocument();
+    });
+
+    it.each(["succeeds", "fails"])("locks everything while a search runs, until it %s", async (end) => {
+      const fetchMock = await open(answer({ total: 90, text_filters: { format: null, types: ["Fire"] } }));
+      fireEvent.click(chip("Type", "Water"));
+      await search("fire that heal");
+
+      let finish = (_: Response) => {};
+      const route = fetchMock.getMockImplementation()!;
+      fetchMock.mockImplementation((input, init) =>
+        input === "/search" ? new Promise<Response>((resolve) => (finish = resolve)) : route(input, init)
+      );
+      const controls = () => [
+        box(),
+        searchButton(),
+        screen.getByRole("button", { name: "Clear search" }),
+        screen.getByRole("button", { name: "Clear filters" }),
+        screen.getByRole("button", { name: "Ignore Fire" }),
+        chip("Type", "Water"),
+        screen.getByLabelText("Minimum HP"),
+        screen.getByLabelText("Set"),
+        screen.getByLabelText("Include non-Standard cards"),
+        screen.getByRole("button", { name: "Next" }),
+      ];
+      for (const control of controls()) expect(control).toBeEnabled();
+
+      fireEvent.click(searchButton());
+      for (const control of controls()) expect(control).toBeDisabled();
+      await waitFor(() => expect(searchBodies(fetchMock)).toHaveLength(3));
+
+      finish(end === "succeeds" ? jsonResponse(answer({ total: 90, text_filters: { types: ["Fire"] } })) : jsonResponse({}, 500));
+      await idle();
+      for (const control of controls()) expect(control).toBeEnabled();
+      expect(screen.queryAllByRole("alert")).toHaveLength(end === "succeeds" ? 0 : 1);
+    });
+
+    it("pages through the last search that ran and keeps edits that weren't searched", async () => {
+      const page = answer({ total: 90 });
+      const fetchMock = await open(page, page, page);
+      await search("acceleration");
+
+      type("something else");
+      fireEvent.click(chip("Type", "Fire"));
       fireEvent.click(screen.getByRole("button", { name: "Next" }));
       await waitFor(() => expect(screen.getByText("Page 2 of 3")).toBeInTheDocument());
-      await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled());
 
-      expect(searchBodies(fetchMock).at(-1)).toMatchObject({
-        query: "energy acceleration under 130 HP",
-        offset: 30,
-      });
-      expect(screen.getByLabelText("Maximum HP")).toHaveValue("130");
-      expect(screen.getByLabelText("Search query")).toHaveValue("energy acceleration under 130 HP");
+      expect(searchBodies(fetchMock).at(-1)).toEqual({ ...searchBodies(fetchMock).at(-2), offset: 30 });
+      expect(box()).toHaveValue("something else");
+      expect(chip("Type", "Fire")).toHaveAttribute("aria-pressed", "true");
 
       fireEvent.click(screen.getByRole("button", { name: "Previous" }));
       await waitFor(() => expect(screen.getByText("Page 1 of 3")).toBeInTheDocument());
-      await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled());
-
-      expect(searchBodies(fetchMock).at(-1)).toMatchObject({
-        query: "energy acceleration under 130 HP",
-        offset: 0,
-      });
-      expect(screen.getByLabelText("Maximum HP")).toHaveValue("130");
+      expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: "acceleration", offset: 0 });
     });
 
-    it("a filter edit made while the submit is in flight is not overwritten by the edit's own response", async () => {
-      // Hold the submit's response open so the edit lands first and aborts it.
-      const fetchMock = stubFetch([pageable({ format: "standard" })]);
-      const defaultImpl = fetchMock.getMockImplementation()!;
-      fetchMock.mockImplementation((input, init) => {
-        const body = init?.body ? JSON.parse(init.body as string) : null;
-        if (input === "/search" && body?.query) return new Promise<Response>(() => {});
-        if (input === "/search" && body?.filters?.category === "Pokemon") {
-          return Promise.resolve(jsonResponse(pageable({ format: "standard", hp: { lte: 130 } })));
-        }
-        return defaultImpl(input, init);
-      });
+    it("has a Clear button for each side, enabled only when it has something to clear", async () => {
+      const fetchMock = await open(answer({ text_filters: { types: ["Fire"] } }));
+      const clearSearch = () => screen.getByRole("button", { name: "Clear search" });
+      const clearFilters = () => screen.getByRole("button", { name: "Clear filters" });
+      expect(clearSearch()).toBeDisabled();
+      expect(clearFilters()).toBeDisabled();
 
-      render(<App />);
-      await waitFor(() => expect(screen.queryByText("Searching…")).not.toBeInTheDocument());
-      fireEvent.change(screen.getByLabelText("Search query"), { target: { value: "acceleration" } });
-      fireEvent.click(screen.getByRole("button", { name: "Search" }));
-      fireEvent.click(within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: "Pokémon" }));
+      fireEvent.click(screen.getByLabelText("Include non-Standard cards"));
+      expect(clearFilters()).toBeEnabled();
+      await search("fire that heal");
 
-      await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled());
-      expect(screen.getByLabelText("Maximum HP")).not.toHaveValue("130");
+      fireEvent.click(clearSearch());
+      expect(box()).toHaveValue("");
+      expect(screen.queryByRole("group", { name: "From your search" })).not.toBeInTheDocument();
+      expect(clearSearch()).toBeDisabled();
+      await search();
+      expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, filters: { format: null } });
+
+      fireEvent.click(clearFilters());
+      expect(clearFilters()).toBeDisabled();
+      await search();
+      expect(searchBodies(fetchMock).at(-1)).toEqual(searchBodies(fetchMock)[0]);
     });
 
-    it.each([
-      ["a filter edit", () => fireEvent.click(within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: "Pokémon" }))],
-      ["a facet edit", () => fireEvent.click(within(screen.getByRole("group", { name: "Regulation mark" })).getByRole("button", { name: "H" }))],
-    ])("sends no query on Next after %s", async (_label, dropConcept) => {
-      const fetchMock = stubFetch([
-        pageable({ format: "standard" }),
-        pageable({ format: "standard" }),
-        pageable({ format: "standard" }),
-        pageable({ format: "standard" }),
-      ]);
-      await submitQuery("acceleration");
+    it("keeps the labels and says why when nothing is found, and when the text couldn't be read", async () => {
+      await open(
+        answer({ any_card_fits_filters: false, text_filters: { types: ["Fire"] } }),
+        answer({ parse_failed: true })
+      );
+      await search("fire that heal");
+      expect(screen.getByText("No card fits these filters.")).toBeInTheDocument();
+      expect(labels()).toBeInTheDocument();
 
-      dropConcept();
-      await waitFor(() => expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, offset: 0 }));
-      await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled());
-
-      fireEvent.click(screen.getByRole("button", { name: "Next" }));
-      await waitFor(() => expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, offset: 30 }));
+      await search("charizard");
+      expect(screen.getByText(/couldn’t be read/)).toBeInTheDocument();
     });
   });
 
@@ -289,7 +283,9 @@ describe("App", () => {
           total: 1,
           limit: 30,
           offset: 0,
-          filters: { format: "standard" },
+          text_filters: { format: null },
+          parse_failed: false,
+          any_card_fits_filters: true,
         },
       ],
       {
@@ -363,7 +359,9 @@ describe("App", () => {
           total: 1,
           limit: 30,
           offset: 0,
-          filters: { format: "standard" },
+          text_filters: { format: null },
+          parse_failed: false,
+          any_card_fits_filters: true,
         },
       ],
       {
@@ -426,12 +424,12 @@ describe("App", () => {
   it("lays out search and filters on top of the main column, results below, and the deck beside them", async () => {
     stubFetch([]);
     render(<App />);
-    await screen.findByText("No cards match.");
+    await screen.findByText(NOTHING);
 
     const mainColumn = screen.getByRole("region", { name: "Search" });
     const searchBox = within(mainColumn).getByLabelText("Search query");
     const filters = within(mainColumn).getByRole("region", { name: "Filters" });
-    const results = within(mainColumn).getByText("No cards match.");
+    const results = within(mainColumn).getByText(NOTHING);
     expect(searchBox.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(filters.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
@@ -466,7 +464,9 @@ describe("App", () => {
         total: 1,
         limit: 30,
         offset: 0,
-        filters: { format: "standard" },
+        text_filters: { format: null },
+          parse_failed: false,
+          any_card_fits_filters: true,
       },
     ]);
 

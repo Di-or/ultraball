@@ -5,16 +5,16 @@ import { FilterPanel } from "./components/FilterPanel";
 import { Pagination } from "./components/Pagination";
 import { ResultsGrid } from "./components/ResultsGrid";
 import { SearchBox } from "./components/SearchBox";
+import { SearchLabels } from "./components/SearchLabels";
 import { getSets, search } from "./lib/api";
 import type { Category, SearchResponse, SearchResult, SetSummary } from "./lib/types";
 import { deckStateReducer, initialDeckState } from "./state/deckState";
-import { initialSearchState, searchStateReducer } from "./state/searchState";
+import { initialSearchState, isPanelSet, searchStateReducer, visibleLabels } from "./state/searchState";
 
 export function App() {
   const [state, dispatch] = useReducer(searchStateReducer, initialSearchState);
   const [deckState, deckDispatch] = useReducer(deckStateReducer, initialDeckState);
   const [response, setResponse] = useState<SearchResponse | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sets, setSets] = useState<SetSummary[]>([]);
   const [selectedCard, setSelectedCard] = useState<SearchResult | null>(null);
@@ -26,45 +26,26 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!state.running) return;
     const controller = new AbortController();
-    setLoading(true);
     setError(null);
 
-    search(
-      {
-        // Non-null right after an NL submit and on every page change while the concept is
-        // active; the reducer clears it otherwise, so a filter/facet edit never re-parses.
-        query: state.query,
-        filters: state.filters,
-        facets: state.facets,
-        limit: state.limit,
-        offset: state.offset,
-      },
-      controller.signal
-    )
+    search(state.running, controller.signal)
       .then((result) => {
         setResponse(result);
-        // The parse ticked these filters on — surface them in the panel (CONTEXT.md: Filter
-        // panel). Reconciling this into state deliberately doesn't bump `fetchRevision`
-        // (see its doc comment), so this never causes a second, ranking-downgrading fetch.
-        // Only the submit's own response does this — a paged re-fetch leaves the panel alone.
-        if (state.parsePending) {
-          dispatch({ type: "query-resolved", filters: result.filters });
-        }
+        dispatch({ type: "search-succeeded", textFilters: result.text_filters });
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setError(err instanceof Error ? err.message : "search failed");
-      })
-      .finally(() => setLoading(false));
+        dispatch({ type: "search-failed" });
+      });
 
     return () => controller.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.fetchRevision]);
+  }, [state.running]);
 
-  function handleNlSubmit(query: string) {
-    dispatch({ type: "query-submitted", query });
-  }
+  const loading = state.running !== null;
+  const labels = visibleLabels(state);
 
   function handleAddToDeck(card: SearchResult) {
     deckDispatch({
@@ -93,8 +74,31 @@ export function App() {
           the results below, and the deck beside it, always in view while searching. */}
       <main className="split-view">
         <section className="main-column" aria-label="Search">
-          <div className="search-controls">
-            <SearchBox onSubmit={handleNlSubmit} disabled={loading} />
+          {/* Disabling a fieldset locks every control in it while a search runs. */}
+          <fieldset className="search-controls" disabled={loading}>
+            <SearchBox
+              text={state.text}
+              onTextChange={(text) => dispatch({ type: "text-changed", text })}
+              onSearch={() => dispatch({ type: "search-submitted" })}
+              onClear={() => dispatch({ type: "search-cleared" })}
+            />
+            {labels && (
+              <SearchLabels
+                filters={labels.filters}
+                off={labels.off}
+                panel={state.filters}
+                sets={sets}
+                onToggle={(fields) => dispatch({ type: "label-toggled", fields })}
+              />
+            )}
+            <button
+              type="button"
+              className="clear-filters"
+              disabled={!isPanelSet(state)}
+              onClick={() => dispatch({ type: "filters-cleared" })}
+            >
+              Clear filters
+            </button>
             <FilterPanel
               filters={state.filters}
               facets={state.facets}
@@ -102,22 +106,26 @@ export function App() {
               onFilterChange={(patch) => dispatch({ type: "filter-changed", patch })}
               onFacetChange={(patch) => dispatch({ type: "facet-changed", patch })}
             />
-          </div>
+          </fieldset>
           <ResultsGrid
             results={response?.results ?? []}
             total={response?.total ?? 0}
             loading={loading}
             error={error}
+            anyCardFitsFilters={response?.any_card_fits_filters ?? true}
+            parseFailed={response?.parse_failed ?? false}
             onSelectCard={setSelectedCard}
             onAddToDeck={handleAddToDeck}
           />
           {response && (
-            <Pagination
-              offset={state.offset}
-              limit={state.limit}
-              total={response.total}
-              onPageChange={(offset) => dispatch({ type: "page-changed", offset })}
-            />
+            <fieldset disabled={loading}>
+              <Pagination
+                offset={state.lastSearch.offset}
+                limit={state.lastSearch.limit}
+                total={response.total}
+                onPageChange={(offset) => dispatch({ type: "page-changed", offset })}
+              />
+            </fieldset>
           )}
         </section>
         <DeckPanel lines={deckState.lines} dispatch={deckDispatch} />

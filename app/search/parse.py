@@ -1,12 +1,12 @@
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from typing import Any
 
 from pydantic import ValidationError
 
 from app.enrichment.taxonomy import KIND_TAGS
-from app.search.models import Filters
+from app.search.models import Filters, TextFilterField
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +41,22 @@ def add_kind_tags(query: str, tags: Sequence[str]) -> list[str]:
     return widened
 
 
+def without_filters(filters: Filters, off: Collection[TextFilterField]) -> Filters:
+    """`filters` with the fields in `off` unset."""
+    kept = filters.model_copy(deep=True)
+    for field in off:
+        name, _, part = field.partition(".")
+        if not part:
+            setattr(kept, name, None)
+        elif kept.attack is not None:
+            setattr(kept.attack, part, None)
+    return kept
+
+
 def enforce_filters(raw_filters: dict[str, Any]) -> Filters:
-    """Builds a `Filters` object, dropping (and logging) any field that fails validation.
+    """The filters the text states (CONTEXT.md: Search label), dropping (and logging) any field
+    that fails validation. A text that names no format states none: Standard is then up to the
+    Filter panel.
 
     Validated one field at a time against the `Filters` model itself, so the
     model's own enums/ranges are the single source of truth and one bad value
@@ -61,4 +75,4 @@ def enforce_filters(raw_filters: dict[str, Any]) -> Filters:
             continue
         valid[name] = value
 
-    return Filters(**valid)
+    return Filters(**{"format": None, **valid})

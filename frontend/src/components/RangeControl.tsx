@@ -11,8 +11,7 @@ interface RangeControlProps {
 }
 
 // A bound left at its extreme is omitted, and a range with neither bound is null, so an untouched
-// slider never filters (a numeric bound would exclude cards that lack the field entirely). After a
-// typed search the backend's answer spells an unset bound out as null, which counts as omitted too.
+// slider never filters (a numeric bound would exclude cards that lack the field entirely).
 function normalize(range: IntRange, min: number, max: number): IntRange | null {
   const next: IntRange = {};
   if (range.gte != null && range.gte > min) next.gte = range.gte;

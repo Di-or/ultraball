@@ -1,4 +1,4 @@
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, and_, exists, func, select, true
@@ -44,32 +44,54 @@ def _range_predicate(column: ColumnElement, rng: IntRange) -> ColumnElement:
     return and_(*conditions) if conditions else true()
 
 
-def _attack_matches(attacks: AttackColumns, attack: AttackFilter) -> ColumnElement:
-    """Everything set in the Attack box, on one attack."""
+def _attack_limits(filters: Sequence[Filters]) -> list[AttackFilter]:
+    return [each.attack for each in filters if each.attack is not None and each.attack.has_bounds]
+
+
+def _attack_matches(attacks: AttackColumns, limits: Sequence[AttackFilter]) -> ColumnElement:
+    """Every attack limit, from the text and the panel together, on one attack."""
     return and_(
         true(),
         *(
             _range_predicate(value, rng)
-            for value, rng in ((attacks.cost, attack.cost), (attacks.damage, attack.damage))
+            for limit in limits
+            for value, rng in ((attacks.cost, limit.cost), (attacks.damage, limit.damage))
             if rng is not None
         ),
     )
 
 
-def _attack_predicate(rep: type[Card], attack: AttackFilter) -> ColumnElement:
-    """Some single attack matches the whole Attack box. No bounds means no filter."""
-    if not attack.has_bounds:
-        return true()
+def _attack_predicate(rep: type[Card], limits: Sequence[AttackFilter]) -> ColumnElement:
+    """Some single attack matches every limit."""
     attacks = AttackColumns(rep)
-    return exists(select(1).select_from(attacks.rows).where(_attack_matches(attacks, attack)))
+    return exists(select(1).select_from(attacks.rows).where(_attack_matches(attacks, limits)))
 
 
-def _build_predicates(rep: type[Card], filters: Filters, facets: Facets) -> list[ColumnElement]:
-    """Fields conjoin (AND); a multi-valued field disjoins (OR/overlap) within itself."""
+def _build_predicates(rep: type[Card], filters: Sequence[Filters], facets: Facets) -> list[ColumnElement]:
+    """The candidate pool (CONTEXT.md: Candidate pool): a card has to match every one of `filters`
+    (the text's and the panel's) and the facets."""
     predicates: list[ColumnElement] = [
         # Basic Energy (in the tray) and textless printings (no card entity) never reach search.
         corpus_clause(rep),
     ]
+    for each in filters:
+        predicates += _filter_predicates(rep, each)
+    # Across all of `filters` at once: one attack has to match every limit.
+    if limits := _attack_limits(filters):
+        predicates.append(_attack_predicate(rep, limits))
+
+    if facets.regulation_mark:
+        predicates.append(rep.regulation_mark.in_(facets.regulation_mark))
+    if facets.rarity:
+        predicates.append(rep.rarity.in_(facets.rarity))
+
+    return predicates
+
+
+def _filter_predicates(rep: type[Card], filters: Filters) -> list[ColumnElement]:
+    """All but the attack limits. Fields conjoin (AND); a multi-valued field disjoins (OR/overlap)
+    within itself."""
+    predicates: list[ColumnElement] = []
 
     if filters.format == "standard":
         predicates.append(rep.is_standard_legal.is_(True))
@@ -91,20 +113,13 @@ def _build_predicates(rep: type[Card], filters: Filters, facets: Facets) -> list
         predicates.append(_range_predicate(rep.hp, filters.hp))
     if filters.retreat is not None:
         predicates.append(_range_predicate(rep.retreat, filters.retreat))
-    if filters.attack is not None:
-        predicates.append(_attack_predicate(rep, filters.attack))
-
-    if facets.regulation_mark:
-        predicates.append(rep.regulation_mark.in_(facets.regulation_mark))
-    if facets.rarity:
-        predicates.append(rep.rarity.in_(facets.rarity))
 
     return predicates
 
 
 async def run_search(
     session: AsyncSession,
-    filters: Filters,
+    filters: Sequence[Filters],
     facets: Facets,
     *,
     limit: int,
@@ -133,14 +148,21 @@ async def run_search(
     return results, total or 0
 
 
-async def get_matched_attacks(
-    session: AsyncSession, printing_ids: Collection[str], attack: AttackFilter | None
-) -> dict[str, list[MatchedAttack]]:
-    """The attacks of these printings that match the Attack box, in printed order, by printing id.
+async def any_card_fits(session: AsyncSession, filters: Sequence[Filters], facets: Facets) -> bool:
+    """Whether the candidate pool holds any card at all."""
+    rep = aliased(Card, _representative_printings())
+    return bool(await session.scalar(select(exists(select(1).where(*_build_predicates(rep, filters, facets))))))
 
-    Empty when the box has no bounds: then no attack was asked for.
+
+async def get_matched_attacks(
+    session: AsyncSession, printing_ids: Collection[str], filters: Sequence[Filters]
+) -> dict[str, list[MatchedAttack]]:
+    """The attacks of these printings that match every attack limit, in printed order, by printing id.
+
+    Empty when there is no limit: then no attack was asked for.
     """
-    if attack is None or not attack.has_bounds or not printing_ids:
+    limits = _attack_limits(filters)
+    if not limits or not printing_ids:
         return {}
     attacks = AttackColumns(Card)
     rows = await session.execute(
@@ -152,7 +174,7 @@ async def get_matched_attacks(
         )
         .select_from(Card)
         .join(attacks.rows, true())
-        .where(Card.id.in_(printing_ids), _attack_matches(attacks, attack))
+        .where(Card.id.in_(printing_ids), _attack_matches(attacks, limits))
         .order_by(Card.id, attacks.position)
     )
     matched: dict[str, list[MatchedAttack]] = {}
@@ -170,7 +192,7 @@ class Candidate:
     tags: frozenset[str]
 
 
-async def get_candidates(session: AsyncSession, filters: Filters, facets: Facets) -> list[Candidate]:
+async def get_candidates(session: AsyncSession, filters: Sequence[Filters], facets: Facets) -> list[Candidate]:
     """The whole candidate pool, name-sorted. Tags count under the same statuses as tag-match."""
     rep = aliased(Card, _representative_printings())
     rows = await session.execute(
@@ -242,7 +264,7 @@ def _tag_ranked_pool(rep: type[Card], predicates: list[ColumnElement], tags: lis
 
 async def run_tag_match_search(
     session: AsyncSession,
-    filters: Filters,
+    filters: Sequence[Filters],
     facets: Facets,
     tags: list[str],
     *,
@@ -316,7 +338,7 @@ def _semantic_ranked_pool(rep: type[Card], predicates: list[ColumnElement], quer
 
 async def run_semantic_search(
     session: AsyncSession,
-    filters: Filters,
+    filters: Sequence[Filters],
     facets: Facets,
     query_vector: list[float],
     *,
@@ -352,7 +374,7 @@ async def run_semantic_search(
 
 async def run_rrf_search(
     session: AsyncSession,
-    filters: Filters,
+    filters: Sequence[Filters],
     facets: Facets,
     tags: list[str],
     query_vector: list[float],

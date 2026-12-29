@@ -212,7 +212,7 @@ async def test_search_a_typed_attack_search_sets_the_box_and_lists_the_matching_
     body = response.json()
     assert [r["name"] for r in body["results"]] == ["Fits"]
     assert body["results"][0]["matched_attacks"] == [{"name": "Slam", "cost": 1, "damage": "200"}]
-    assert body["filters"]["attack"] == {"cost": {"gte": None, "lte": 2}, "damage": {"gte": 200, "lte": None}}
+    assert body["text_filters"]["attack"] == {"cost": {"gte": None, "lte": 2}, "damage": {"gte": 200, "lte": None}}
 
 
 async def test_search_empty_gate_is_not_an_error(client: AsyncClient, db_session: AsyncSession) -> None:
@@ -244,28 +244,31 @@ async def test_search_query_fills_the_gate_from_the_parse_object(
     body = response.json()
     assert body["total"] == 1
     assert body["results"][0]["name"] == "Regieleki"
-    assert body["filters"]["hp"] == {"gte": None, "lte": 130}
-    assert body["filters"]["format"] == "standard"
+    assert body["text_filters"]["hp"] == {"gte": None, "lte": 130}
 
 
-async def test_search_a_parse_failure_degrades_to_keyword_plus_standard(
+async def test_search_a_parse_failure_degrades_to_the_name_within_the_panel_s_filters(
     postgres_container: PostgresContainer, db_session: AsyncSession
 ) -> None:
     db_session.add_all(
         [
             _card(id="a", dedupe_key="a", name="Charizard", is_standard_legal=True),
-            _card(id="b", dedupe_key="b", name="Blastoise", is_standard_legal=False),
+            _card(id="b", dedupe_key="b", name="Dark Charizard", types=["Darkness"]),
+            _card(id="c", dedupe_key="c", name="Old Charizard", is_standard_legal=False),
+            _card(id="d", dedupe_key="d", name="Blastoise"),
         ]
     )
     await db_session.commit()
 
     async with _client_with_parse_client(postgres_container, _FailingParseClient()) as client:
-        response = await client.post("/search", json={"query": "charizard"})
+        default_panel = await client.post("/search", json={"query": "charizard"})
+        darkness = await client.post("/search", json={"query": "charizard", "filters": {"types": ["Darkness"]}})
 
-    assert response.status_code == 200
-    body = response.json()
-    assert body["filters"]["format"] == "standard"
-    assert [r["name"] for r in body["results"]] == ["Charizard"]
+    assert default_panel.status_code == 200
+    body = default_panel.json()
+    assert [r["name"] for r in body["results"]] == ["Charizard", "Dark Charizard"]
+    assert body["parse_failed"] is True
+    assert [r["name"] for r in darkness.json()["results"]] == ["Dark Charizard"]
 
 
 async def test_search_a_repeat_query_does_not_re_invoke_the_parse_model(
@@ -276,7 +279,7 @@ async def test_search_a_repeat_query_does_not_re_invoke_the_parse_model(
 
     async with _client_with_parse_client(postgres_container, counting_client) as client:
         await client.post("/search", json={"query": "  Energy   Accel  "})
-        await client.post("/search", json={"query": "energy accel"})
+        await client.post("/search", json={"query": "energy accel", "filters": {"types": ["Fire"]}, "filters_off": ["category"]})
 
     assert counting_client.call_count == 1
     cached = await db_session.scalars(select(ParseCacheEntry))

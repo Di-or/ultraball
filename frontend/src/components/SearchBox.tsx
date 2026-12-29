@@ -1,30 +1,31 @@
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 
 interface SearchBoxProps {
-  onSubmit: (query: string) => void;
-  disabled?: boolean;
+  text: string;
+  onTextChange: (text: string) => void;
+  onSearch: () => void;
+  onClear: () => void;
 }
 
-export function SearchBox({ onSubmit, disabled }: SearchBoxProps) {
-  const [value, setValue] = useState("");
-
+/** Search runs the text and the Filter panel together, so it also works with an empty box. */
+export function SearchBox({ text, onTextChange, onSearch, onClear }: SearchBoxProps) {
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const trimmed = value.trim();
-    if (trimmed) onSubmit(trimmed);
+    onSearch();
   }
 
   return (
     <form onSubmit={handleSubmit} className="search-box">
       <input
         type="text"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
+        value={text}
+        onChange={(event) => onTextChange(event.target.value)}
         placeholder="Describe what a card does…"
         aria-label="Search query"
       />
-      <button type="submit" disabled={disabled || !value.trim()}>
-        Search
+      <button type="submit">Search</button>
+      <button type="button" disabled={text === ""} onClick={onClear}>
+        Clear search
       </button>
     </form>
   );
