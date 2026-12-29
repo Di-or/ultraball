@@ -5,6 +5,7 @@ from datetime import date
 
 from app.catalog.energy import EnergyType, derive_energy_type
 from app.catalog.identity import build_card_identity
+from app.catalog.keyword_text import build_keyword_text
 from app.catalog.legality import derive_is_standard_legal
 from app.catalog.set_codes import derive_set_code
 from app.catalog.sub_category import derive_sub_category
@@ -37,6 +38,7 @@ class CardProjection:
     image: str | None
     dedupe_key: str
     canonical_card_text: str
+    keyword_text: str
     is_textless: bool  # stored, but no card entity: kept out of enrichment and search
     is_standard_legal: bool
     release_date: date
@@ -83,6 +85,9 @@ def project_card(
         image=raw.get("image"),
         dedupe_key=identity.dedupe_key,
         canonical_card_text=identity.canonical_card_text,
+        keyword_text=build_keyword_text(
+            name=raw["name"], abilities=raw.get("abilities") or [], attacks=attacks, effect=raw.get("effect")
+        ),
         is_textless=_is_textless(category=raw["category"], has_rules_text=identity.has_rules_text),
         is_standard_legal=derive_is_standard_legal(
             regulation_mark=regulation_mark,

@@ -1,12 +1,13 @@
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, and_, exists, func, select, true
+from sqlalchemy import ColumnElement, and_, case, exists, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.catalog.attacks import AttackColumns
 from app.catalog.corpus import corpus_clause
+from app.catalog.keyword_text import FIELD_END, as_field, keyword_words
 from app.catalog.models import Card
 from app.catalog.representative import representative_order
 from app.enrichment import status
@@ -84,8 +85,30 @@ def _build_predicates(rep: type[Card], filters: Sequence[Filters], facets: Facet
         predicates.append(rep.regulation_mark.in_(facets.regulation_mark))
     if facets.rarity:
         predicates.append(rep.rarity.in_(facets.rarity))
+    predicates += _has_words(rep.keyword_text, _typed_words(facets))
 
     return predicates
+
+
+def _typed_words(facets: Facets) -> list[str]:
+    return keyword_words(facets.keyword or "")
+
+
+def _has_words(keyword_text: ColumnElement, words: Sequence[str]) -> list[ColumnElement]:
+    """Each word starts a word of this text."""
+    return [keyword_text.contains(as_field([word]), autoescape=True) for word in words]
+
+
+def _keyword_order(rep: type[Card], words: list[str]) -> ColumnElement:
+    """The closest keyword matches first (CONTEXT.md: Keyword search). `words` isn't empty."""
+    name = func.split_part(rep.keyword_text, FIELD_END, 1)
+    typed = as_field(words)
+    return case(
+        (name == typed, 0),
+        (and_(*_has_words(name, words)), 1),
+        (rep.keyword_text.contains(typed, autoescape=True), 2),
+        else_=3,
+    )
 
 
 def _filter_predicates(rep: type[Card], filters: Filters) -> list[ColumnElement]:
@@ -124,25 +147,28 @@ async def run_search(
     *,
     limit: int,
     offset: int,
-    keyword: str | None = None,
+    name_contains: str | None = None,
 ) -> tuple[list[Card], int]:
-    """The gated candidate pool (CONTEXT.md: Candidate pool), name-sorted (Faceted mode).
+    """The gated candidate pool (CONTEXT.md: Candidate pool), name-sorted (Faceted mode),
+    with the closest matches of a keyword first.
 
-    `keyword` is set only on a degraded parse (CONTEXT.md: Parse object) — a plain
+    `name_contains` is set only on a degraded parse (CONTEXT.md: Parse object) — a plain
     substring match on `name`, layered onto the gate rather than replacing it.
     No concept/tags ranking here — this is the plain conventional gate; the
     semantic/tag-match ranking paths (#23/#24/#25) rank *within* this same pool.
     """
     rep = aliased(Card, _representative_printings())
     predicates = _build_predicates(rep, filters, facets)
-    if keyword:
-        predicates.append(rep.name.ilike(f"%{keyword}%"))
+    if name_contains:
+        predicates.append(rep.name.ilike(f"%{name_contains}%"))
 
     gated = select(rep).where(*predicates)
 
     total = await session.scalar(select(func.count()).select_from(gated.subquery()))
 
-    paged = gated.order_by(rep.name.asc(), rep.dedupe_key.asc()).limit(limit).offset(offset)
+    words = _typed_words(facets)
+    closest_first = [_keyword_order(rep, words)] if words else []
+    paged = gated.order_by(*closest_first, rep.name.asc(), rep.dedupe_key.asc()).limit(limit).offset(offset)
     results = list(await session.scalars(paged))
 
     return results, total or 0

@@ -167,6 +167,7 @@ describe("App", () => {
     it.each(["succeeds", "fails"])("locks everything while a search runs, until it %s", async (end) => {
       const fetchMock = await open(answer({ total: 90, text_filters: { format: null, types: ["Fire"] } }));
       fireEvent.click(chip("Type", "Water"));
+      fireEvent.change(screen.getByLabelText("Card name or text"), { target: { value: "ball" } });
       await search("fire that heal");
 
       let finish = (_: Response) => {};
@@ -181,6 +182,8 @@ describe("App", () => {
         screen.getByRole("button", { name: "Clear filters" }),
         screen.getByRole("button", { name: "Ignore Fire" }),
         chip("Type", "Water"),
+        screen.getByLabelText("Card name or text"),
+        screen.getByRole("button", { name: "Clear keyword" }),
         screen.getByLabelText("Minimum HP"),
         screen.getByLabelText("Set"),
         screen.getByLabelText("Include non-Standard cards"),
@@ -252,6 +255,114 @@ describe("App", () => {
 
       await search("charizard");
       expect(screen.getByText(/couldn’t be read/)).toBeInTheDocument();
+    });
+
+    describe("the keyword box", () => {
+      const keywordBox = () => screen.getByLabelText("Card name or text");
+      const clearKeyword = () => screen.getByRole("button", { name: "Clear keyword" });
+      const typeKeyword = (keyword: string) => fireEvent.change(keywordBox(), { target: { value: keyword } });
+
+      it("filters with Search or Enter, not while typing", async () => {
+        const fetchMock = await open();
+        typeKeyword("ultra");
+        typeKeyword("ultra ball");
+        expect(searchBodies(fetchMock)).toHaveLength(1);
+
+        await search();
+        expect(searchBodies(fetchMock)).toHaveLength(2);
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, facets: { keyword: "ultra ball" } });
+
+        typeKeyword("nest ball");
+        fireEvent.submit(keywordBox().closest("form")!);
+        await idle();
+        expect(searchBodies(fetchMock)).toHaveLength(3);
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: null, facets: { keyword: "nest ball" } });
+      });
+
+      it("takes at most 100 characters", async () => {
+        await open();
+        expect(keywordBox()).toHaveAttribute("maxlength", "100");
+      });
+
+      it("is emptied by its × and by Clear filters, from the next Search on, but not by Clear search", async () => {
+        const fetchMock = await open();
+        expect(clearKeyword()).toBeDisabled();
+
+        typeKeyword("ultra ball");
+        await search("search my deck");
+        fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+        expect(keywordBox()).toHaveValue("ultra ball");
+
+        fireEvent.click(clearKeyword());
+        expect(keywordBox()).toHaveValue("");
+        expect(clearKeyword()).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Clear filters" })).toBeDisabled();
+        expect(searchBodies(fetchMock)).toHaveLength(2);
+        await search();
+        expect(searchBodies(fetchMock).at(-1).facets.keyword ?? null).toBeNull();
+
+        typeKeyword("nest ball");
+        fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+        expect(keywordBox()).toHaveValue("");
+        expect(searchBodies(fetchMock)).toHaveLength(3);
+        await search();
+        expect(searchBodies(fetchMock).at(-1)).toEqual(searchBodies(fetchMock)[0]);
+      });
+
+      it("counts as nothing to clear once its text is deleted by hand", async () => {
+        await open();
+        typeKeyword("u");
+        expect(screen.getByRole("button", { name: "Clear filters" })).toBeEnabled();
+        typeKeyword("");
+        expect(screen.getByRole("button", { name: "Clear filters" })).toBeDisabled();
+      });
+
+      it("keeps the searched keyword on another page", async () => {
+        const page = answer({ total: 90 });
+        const fetchMock = await open(page, page);
+        typeKeyword("ball");
+        await search();
+
+        typeKeyword("something else");
+        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        await waitFor(() => expect(screen.getByText("Page 2 of 3")).toBeInTheDocument());
+
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({ facets: { keyword: "ball" }, offset: 30 });
+        expect(keywordBox()).toHaveValue("something else");
+      });
+
+      it("stays when a filter or the category changes, and leaves the filters alone", async () => {
+        const fetchMock = await open();
+        fireEvent.click(chip("Regulation mark", "H"));
+        typeKeyword("ball");
+        fireEvent.click(chip("Pokémon", "Basic"));
+        await search();
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({
+          filters: { category: "Pokemon", stage: "Basic" },
+          facets: { keyword: "ball", regulation_mark: ["H"] },
+        });
+
+        fireEvent.click(chip("Category", "Trainer"));
+        expect(keywordBox()).toHaveValue("ball");
+        typeKeyword("nest ball");
+        await search();
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({
+          filters: { category: "Trainer" },
+          facets: { keyword: "nest ball", regulation_mark: ["H"] },
+        });
+      });
+
+      it.each(["keyword", "concept"])("stacks with a concept search when the %s comes first", async (first) => {
+        const fetchMock = await open();
+        if (first === "keyword") typeKeyword("ball");
+        await search("search my deck");
+        typeKeyword("ball");
+        await search();
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: "search my deck", facets: { keyword: "ball" } });
+
+        await search("draw cards");
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({ query: "draw cards", facets: { keyword: "ball" } });
+      });
     });
   });
 

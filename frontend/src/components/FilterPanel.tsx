@@ -15,6 +15,7 @@ import {
 import type { Facets, Filters, SetSummary } from "../lib/types";
 import { AttackBox } from "./AttackBox";
 import { Chip } from "./Chip";
+import { KeywordBox } from "./KeywordBox";
 import { RangeControl } from "./RangeControl";
 
 interface FilterPanelProps {
@@ -23,9 +24,10 @@ interface FilterPanelProps {
   sets?: SetSummary[];
   onFilterChange: (patch: Partial<Filters>) => void;
   onFacetChange: (patch: Partial<Facets>) => void;
+  onSearch: () => void;
 }
 
-/** For the facets, which take several values. */
+/** For the regulation mark and rarity, which take several values. */
 function toggle<T>(list: T[] | null | undefined, value: T): T[] {
   const current = list ?? [];
   return current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
@@ -38,11 +40,13 @@ const CATEGORY_PILLS = [
 
 // Type and the ex / Mega / ACE SPEC group take one value at a time, though the filters hold lists:
 // the text can state several ("fire or water").
-export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFacetChange }: FilterPanelProps) {
+export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFacetChange, onSearch }: FilterPanelProps) {
   const aceSpecActive = (filters.sub_category ?? []).includes("ace-spec");
 
   return (
     <section className="filter-panel" aria-label="Filters">
+      <KeywordBox value={facets.keyword} onChange={(keyword) => onFacetChange({ keyword })} onSearch={onSearch} />
+
       <label className="format-toggle">
         <input
           type="checkbox"

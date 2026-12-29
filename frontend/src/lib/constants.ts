@@ -53,3 +53,6 @@ export const RARITIES = [
   "Special Illustration Rare",
   "Hyper Rare",
 ] as const;
+
+// The longest `facets.keyword` the backend accepts (app/search/models.py).
+export const KEYWORD_MAX_LENGTH = 100;

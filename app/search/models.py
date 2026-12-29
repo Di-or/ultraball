@@ -55,10 +55,12 @@ class Filters(BaseModel):
 
 
 class Facets(BaseModel):
-    """UI-only facets (CONTEXT.md: Filter panel) — not part of the parse schema."""
+    """UI-only facets (CONTEXT.md: Filter panel) — not part of the parse schema, so the parse never fills them."""
 
     regulation_mark: list[str] | None = None
     rarity: list[str] | None = None
+    # Words that all have to be on the card (CONTEXT.md: Keyword search).
+    keyword: str | None = Field(default=None, max_length=100)
 
 
 # A filter the text can state, as the player sees it: attack cost and damage are apart.

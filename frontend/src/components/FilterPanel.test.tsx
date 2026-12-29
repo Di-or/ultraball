@@ -34,11 +34,12 @@ const ATTACK_COVERAGE = {
 const FACET_COVERAGE = {
   regulation_mark: { exposed: "Regulation mark" },
   rarity: { exposed: "Rarity" },
+  keyword: { exposed: "Card name or text" },
 } satisfies Record<keyof Required<Facets>, Coverage>;
 
 describe("FilterPanel drift guard", () => {
   it("has a control for every field marked exposed", () => {
-    render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
 
     const coverage: Record<string, Coverage> = { ...FILTER_COVERAGE, ...ATTACK_COVERAGE, ...FACET_COVERAGE };
     for (const [field, entry] of Object.entries(coverage)) {
@@ -53,7 +54,7 @@ describe("FilterPanel drift guard", () => {
 
 describe("FilterPanel", () => {
   it("shows G, H, I and J regulation-mark chips", () => {
-    render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
 
     const group = screen.getByRole("group", { name: "Regulation mark" });
     const chips = within(group)
@@ -64,7 +65,7 @@ describe("FilterPanel", () => {
 
   it("clicking the J chip filters to J cards", () => {
     const onFacetChange = vi.fn();
-    render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={onFacetChange} />);
+    render(<FilterPanel filters={{}} facets={{}} onFilterChange={vi.fn()} onFacetChange={onFacetChange} onSearch={vi.fn()} />);
 
     const group = screen.getByRole("group", { name: "Regulation mark" });
     fireEvent.click(within(group).getByRole("button", { name: "J" }));
@@ -76,7 +77,7 @@ describe("FilterPanel", () => {
 describe("FilterPanel Type chips", () => {
   function clickType(filters: Filters, name: string) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     fireEvent.click(within(screen.getByRole("group", { name: "Type" })).getByRole("button", { name }));
     return onFilterChange;
   }
@@ -93,7 +94,7 @@ describe("FilterPanel Type chips", () => {
 describe("FilterPanel non-Standard checkbox", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     return onFilterChange;
   }
 
@@ -135,7 +136,7 @@ describe("FilterPanel non-Standard checkbox", () => {
 describe("FilterPanel HP range", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     return onFilterChange;
   }
 
@@ -179,7 +180,7 @@ describe("FilterPanel HP range", () => {
 describe("FilterPanel retreat range", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     return onFilterChange;
   }
 
@@ -204,7 +205,7 @@ describe("FilterPanel retreat range", () => {
 describe("FilterPanel Attack box", () => {
   function renderPanel(attack?: AttackFilter | null) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={{ attack }} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={{ attack }} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     return onFilterChange;
   }
 
@@ -278,7 +279,7 @@ describe("FilterPanel Attack box", () => {
 describe("FilterPanel Pokémon chip row", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     return onFilterChange;
   }
 
@@ -356,7 +357,7 @@ describe("FilterPanel Pokémon chip row", () => {
 describe("FilterPanel Trainer and Energy chips", () => {
   function renderPanel(filters: Filters = {}) {
     const onFilterChange = vi.fn();
-    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={filters} facets={{}} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     return onFilterChange;
   }
 
@@ -482,7 +483,7 @@ describe("FilterPanel set dropdown", () => {
   ];
 
   it("offers Any plus every set labelled by code", () => {
-    render(<FilterPanel filters={{}} facets={{}} sets={sets} onFilterChange={vi.fn()} onFacetChange={vi.fn()} />);
+    render(<FilterPanel filters={{}} facets={{}} sets={sets} onFilterChange={vi.fn()} onFacetChange={vi.fn()} onSearch={vi.fn()} />);
     const options = within(screen.getByLabelText("Set")).getAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual(["Any", "SVI", "BS"]);
   });
@@ -490,7 +491,7 @@ describe("FilterPanel set dropdown", () => {
   it("sends the set id when a set is picked, and clears it on Any", () => {
     const onFilterChange = vi.fn();
     render(
-      <FilterPanel filters={{ set_id: "sv1" }} facets={{}} sets={sets} onFilterChange={onFilterChange} onFacetChange={vi.fn()} />
+      <FilterPanel filters={{ set_id: "sv1" }} facets={{}} sets={sets} onFilterChange={onFilterChange} onFacetChange={vi.fn()} onSearch={vi.fn()} />
     );
     const select = screen.getByLabelText("Set");
     fireEvent.change(select, { target: { value: "base1" } });
@@ -501,7 +502,7 @@ describe("FilterPanel set dropdown", () => {
 
   it("shows the set that is picked", () => {
     render(
-      <FilterPanel filters={{ set_id: "base1" }} facets={{}} sets={sets} onFilterChange={vi.fn()} onFacetChange={vi.fn()} />
+      <FilterPanel filters={{ set_id: "base1" }} facets={{}} sets={sets} onFilterChange={vi.fn()} onFacetChange={vi.fn()} onSearch={vi.fn()} />
     );
     expect((screen.getByLabelText("Set") as HTMLSelectElement).value).toBe("base1");
   });

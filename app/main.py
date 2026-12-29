@@ -160,7 +160,7 @@ def create_app(
                 request.facets,
                 limit=request.limit,
                 offset=request.offset,
-                keyword=gate.keyword,
+                name_contains=gate.name_contains,
             )
             page = [(card, None) for card in cards]
 

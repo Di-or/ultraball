@@ -41,6 +41,8 @@ export interface SetSummary {
 export interface Facets {
   regulation_mark?: string[] | null;
   rarity?: string[] | null;
+  /** Words that all have to be on the card. At most `KEYWORD_MAX_LENGTH` characters. */
+  keyword?: string | null;
 }
 
 /** A filter the text can state, as `filters_off` names it: attack cost and damage are apart. */
