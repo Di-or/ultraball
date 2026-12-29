@@ -28,8 +28,8 @@ Concept search has no notion of "how good is this match".
    Functional tags, grouped by their 7 families. A ticked tag is part of the hard gate, like Type
    or HP: a card without it isn't in the Candidate pool.
 2. **The parse ticks them.** The Parse object already emits `tags`. They would tick the Effects
-   controls the same way `filters` tick the rest of the Filter panel today ("parse ticks the
-   controls on"), and the user can untick or add them.
+   controls the same way `filters` ticked the rest of the Filter panel until #176 (they now show as
+   search labels instead), and the user can untick or add them.
 3. **Meaning ranks what's left.** Within the gated pool, cards are ordered by cosine distance
    between `concept_rewritten` and the card's vector.
 4. **Distance becomes a confidence tier.** Results are shown in three sections, High, Medium and

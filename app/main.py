@@ -105,6 +105,7 @@ def create_app(
                 session,
                 judge_client,
                 JudgeRequest(gate.judge_query, gate.judge_meaning, tuple(gate.tags)),
+                gate.concept_rewritten,
                 gate.query_vector,
                 gate.filters,
                 request.facets,

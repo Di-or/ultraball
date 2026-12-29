@@ -35,7 +35,11 @@ class _CountingParseClient(ParseClient):
 
 
 class _FailingParseClient(ParseClient):
+    def __init__(self) -> None:
+        self.call_count = 0
+
     async def parse(self, query: str, sets: Sequence[CatalogSet]) -> ParseResult:
+        self.call_count += 1
         raise RuntimeError("hosted parse model unavailable")
 
 
@@ -269,6 +273,18 @@ async def test_search_a_parse_failure_degrades_to_the_name_within_the_panel_s_fi
     assert [r["name"] for r in body["results"]] == ["Charizard", "Dark Charizard"]
     assert body["parse_failed"] is True
     assert [r["name"] for r in darkness.json()["results"]] == ["Dark Charizard"]
+
+
+async def test_search_a_failed_parse_is_not_cached_so_it_is_retried(
+    postgres_container: PostgresContainer, db_session: AsyncSession
+) -> None:
+    parse_client = _FailingParseClient()
+
+    async with _client_with_parse_client(postgres_container, parse_client) as client:
+        await client.post("/search", json={"query": "charizard"})
+        await client.post("/search", json={"query": "charizard"})
+
+    assert parse_client.call_count == 2
 
 
 async def test_search_a_repeat_query_does_not_re_invoke_the_parse_model(

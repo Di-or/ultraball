@@ -98,7 +98,7 @@ class Matched(BaseModel):
 
 
 class MatchedAttack(BaseModel):
-    """An attack that matched the Attack box."""
+    """An attack that matched every attack limit, from the text and the Attack box together."""
 
     name: str
     cost: int
@@ -130,7 +130,7 @@ class SearchResult(BaseModel):
     image: str | None  # the entity's art at `low` size
     matched: Matched | None = None
     group: ResultGroup | None = None  # null when no judge ranked the results
-    matched_attacks: list[MatchedAttack] = Field(default_factory=list)  # empty when the Attack box is unset
+    matched_attacks: list[MatchedAttack] = Field(default_factory=list)  # empty with no attack limit set
 
     @classmethod
     def from_card(

@@ -176,9 +176,10 @@ export function searchStateReducer(state: SearchState, action: SearchAction): Se
   }
 }
 
-/** The labels once `finished` is answered. Label clicks made since its text was last searched stay. */
+/** The labels once `finished` is answered: a repeat of the labelled text keeps what is crossed out, and
+ * any other text (or the same one after Clear search) starts with all of them on. */
 function labelsAfter(state: SearchState, finished: SearchRequest, textFilters: Filters): SearchState["labels"] {
   if (finished.query === null) return null;
   const isRepeat = state.labels !== null && isSameText(state.labels.text, finished.query);
-  return { text: finished.query, filters: textFilters, off: isRepeat ? state.labels!.off : finished.filters_off };
+  return { text: finished.query, filters: textFilters, off: isRepeat ? state.labels!.off : [] };
 }

@@ -98,6 +98,7 @@ async def _search_with_stored_parse(session: AsyncSession, judge: judge_client.J
         session,
         judge,
         request,
+        parse["concept_rewritten"],
         row["qv"],
         [enforce_filters(parse["filters"]), Filters()],
         Facets(),

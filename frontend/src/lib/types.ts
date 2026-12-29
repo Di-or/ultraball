@@ -85,7 +85,7 @@ export interface SearchResult {
   image: string | null; // the entity's art, low size
   matched: Matched | null;
   group: ResultGroup | null; // null when no judge ranked the results
-  matched_attacks: MatchedAttack[]; // empty when the Attack box is unset
+  matched_attacks: MatchedAttack[]; // empty when neither the text nor the panel limits attacks
 }
 
 export interface SearchResponse {

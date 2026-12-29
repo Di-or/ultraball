@@ -131,6 +131,18 @@ describe("searchStateReducer", () => {
       expect(visibleLabels(run(running, finished(FIRE)))?.off).toEqual([]);
     });
 
+    it("Clear search forgets what was crossed out, even when another page loads before the text is retyped", () => {
+      const searchedOff = run(crossedOut, SEARCH, finished(FIRE), { type: "search-cleared" });
+      const page: SearchAction = { type: "page-changed", offset: 30 };
+
+      const pagedFirst = run(searchedOff, page, finished(FIRE), typed("fire that heal"));
+      const retypedFirst = run(searchedOff, typed("fire that heal"), page, finished(FIRE));
+      for (const state of [pagedFirst, retypedFirst]) {
+        expect(visibleLabels(state)?.off ?? []).toEqual([]);
+        expect(run(state, SEARCH).running?.filters_off).toEqual([]);
+      }
+    });
+
     it("a label of two fields goes on and off as one", () => {
       const energy = run(idle, typed("special energy"), SEARCH, finished({ category: "Energy", energy_type: "Special" }));
       const off = run(energy, { type: "label-toggled", fields: ["category", "energy_type"] });

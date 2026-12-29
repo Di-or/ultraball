@@ -604,6 +604,23 @@ async def test_the_judge_hears_nothing_of_an_off_label_when_the_search_names_no_
     assert on.tags == off.tags == _EVERY_SEARCH_TAG
 
 
+async def test_searches_the_judge_reads_alike_but_that_embed_different_words_are_judged_apart(
+    db_session: AsyncSession, open_search
+) -> None:
+    # The embedded words pick the cards to read, so they can lead to another list.
+    await _seed(db_session, _card("ball", 0.9))
+    judge = StubJudgeClient({"ball": 1.0})
+    reading = {"tags": ("any-card-search",), "filters": {"types": ["Fire"]}, "concept": "search my deck"}
+
+    async with open_search(judge, rewritten="Search your deck for a card.", **reading) as search:
+        await search("Fire cards that search my deck", filters_off=["types"])
+    async with open_search(judge, rewritten="Look through your deck.", **reading) as search:
+        await search("Fire-type cards that search my deck", filters_off=["types"])
+
+    assert judge.requests[0] == judge.requests[1]
+    assert len(judge.rounds) == 2
+
+
 # ---------------------------------------------------------------- when something fails
 
 
