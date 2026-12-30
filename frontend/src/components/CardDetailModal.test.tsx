@@ -37,27 +37,6 @@ const CHARIZARD: CardDetail = {
 };
 
 describe("CardDetailModal", () => {
-  describe("art", () => {
-    const REPRESENTATIVE_ART = "https://assets.tcgdex.net/en/swsh/swsh4/1/high.webp";
-    const OLDER_ART = "https://assets.tcgdex.net/en/swsh/swsh1/1/high.webp";
-    const [representative, older] = CHARIZARD.printings;
-
-    it.each([
-      { opened: "the printing with its own art", olderImage: OLDER_ART, shown: OLDER_ART },
-      { opened: "a printing with none, the card's art", olderImage: null, shown: REPRESENTATIVE_ART },
-    ])("shows, for $opened", async ({ olderImage, shown }) => {
-      const printings = [
-        { ...representative, image: REPRESENTATIVE_ART },
-        { ...older, image: olderImage },
-      ];
-      vi.mocked(fetch).mockResolvedValueOnce(detailResponse({ ...CHARIZARD, image: REPRESENTATIVE_ART, printings }));
-
-      render(<CardDetailModal printingId={older.printing_id} onClose={vi.fn()} onAddToDeck={vi.fn()} />);
-
-      expect(await screen.findByRole("img", { name: "Charizard" })).toHaveAttribute("src", shown);
-    });
-  });
-
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
   });
@@ -88,6 +67,27 @@ describe("CardDetailModal", () => {
     render(<CardDetailModal printingId="swsh4-1" onClose={vi.fn()} onAddToDeck={vi.fn()} />);
 
     expect(await screen.findByRole("img", { name: "Charizard" })).toHaveAttribute("src", art);
+  });
+
+  describe("art", () => {
+    const REPRESENTATIVE_ART = "https://assets.tcgdex.net/en/swsh/swsh4/1/high.webp";
+    const OLDER_ART = "https://assets.tcgdex.net/en/swsh/swsh1/1/high.webp";
+    const [representative, older] = CHARIZARD.printings;
+
+    it.each([
+      { opened: "the printing with its own art", olderImage: OLDER_ART, shown: OLDER_ART },
+      { opened: "a printing with none, the card's art", olderImage: null, shown: REPRESENTATIVE_ART },
+    ])("shows, for $opened", async ({ olderImage, shown }) => {
+      const printings = [
+        { ...representative, image: REPRESENTATIVE_ART },
+        { ...older, image: olderImage },
+      ];
+      vi.mocked(fetch).mockResolvedValueOnce(detailResponse({ ...CHARIZARD, image: REPRESENTATIVE_ART, printings }));
+
+      render(<CardDetailModal printingId={older.printing_id} onClose={vi.fn()} onAddToDeck={vi.fn()} />);
+
+      expect(await screen.findByRole("img", { name: "Charizard" })).toHaveAttribute("src", shown);
+    });
   });
 
   it("shows a placeholder with the card name in the header when no printing has art", async () => {

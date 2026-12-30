@@ -246,7 +246,7 @@ async def get_candidates(session: AsyncSession, filters: Sequence[Filters], face
     return [Candidate(row.dedupe_key, row.canonical_card_text, frozenset(row.tags or ())) for row in rows]
 
 
-async def get_matching_printings(
+async def get_shown_printings(
     session: AsyncSession, dedupe_keys: Collection[str], filters: Sequence[Filters], facets: Facets
 ) -> dict[str, Card]:
     """The printing a result shows for each of these card entities in the candidate pool, by

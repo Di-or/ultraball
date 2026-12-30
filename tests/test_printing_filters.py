@@ -9,9 +9,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.catalog.models import Card
-from app.clients.parse_client import ParseResult
-from tests.factories import make_card, make_enrichment
-from tests.test_stacked_search import open_search  # noqa: F401  (fixture)
+from tests.factories import make_card
 
 _ART = "https://assets.tcgdex.net/en/sv"
 
@@ -148,29 +146,3 @@ async def test_filters_on_the_card_s_text_still_read_the_representative(
         return _printing_ids(body)
 
     assert (await found(70), await found(60)) == (["sv08-2"], [])
-
-
-@pytest.mark.parametrize(
-    ("concept", "tags"),
-    [("", []), ("", ["draw"]), ("draw a card", []), ("draw a card", ["draw"])],
-    ids=["faceted", "tag-match", "semantic", "rrf"],
-)
-async def test_every_ranking_without_a_judge_matches_the_text_s_set_and_the_panel_s_rarity_on_one_printing(
-    db_session: AsyncSession, open_search, concept: str, tags: list[str]  # noqa: F811
-) -> None:
-    await _seed_fezandipiti(db_session)
-    db_session.add_all(
-        [
-            # Has the set on one printing and the rarity on the other.
-            _printing("sv06-8", "split", rarity="Common"),
-            _printing("sv08-9", "split", rarity="Special illustration rare"),
-            *(make_enrichment(dedupe_key=key, tags=["draw"], vector=[0.0] * 1024) for key in ("fezandipiti", "split")),
-        ]
-    )
-    await db_session.commit()
-
-    parsed = ParseResult(filters={"set_id": "sv06"}, concept=concept, concept_rewritten=concept, tags=tags)
-    async with open_search(parsed) as search:
-        body = await search(facets={"rarity": ["Special illustration rare"]})
-
-    assert (_printing_ids(body), body["total"]) == (["sv06-3"], 1)

@@ -40,7 +40,7 @@ from app.search.judged import run_judged_search
 from app.search.models import Matched, ResultGroup, SearchRequest, SearchResponse, SearchResult
 from app.search.queries import (
     any_card_fits,
-    get_matching_printings,
+    get_shown_printings,
     get_matched_attacks,
     run_rrf_search,
     run_search,
@@ -166,9 +166,9 @@ def create_app(
             )
             page = [(card, None) for card in cards]
 
-        # The routes above rank card entities, by their representative; a result shows the printing
+        # The searches above rank card entities, by their representative; a result shows the printing
         # that matched. Picked here, so a cached judged list follows the filters too (issue #182).
-        shown = await get_matching_printings(
+        shown = await get_shown_printings(
             session, [card.dedupe_key for card, _ in page], gate.filters, request.facets
         )
         page = [(shown[card.dedupe_key], matched) for card, matched in page]
