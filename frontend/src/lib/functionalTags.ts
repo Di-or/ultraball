@@ -15,11 +15,11 @@ export const TAG_FAMILIES: { family: string; tags: FunctionalTag[] }[] = [
       { tag: "pokemon-search", label: "Search Pokémon", hint: "Takes a Pokémon from your deck" },
       { tag: "energy-search", label: "Search Energy", hint: "Takes an Energy card from your deck" },
       { tag: "trainer-search", label: "Search Trainers", hint: "Takes a Trainer card from your deck" },
-      { tag: "any-card-search", label: "Search any card", hint: "Takes any card you like from your deck" },
+      { tag: "any-card-search", label: "Search any card", hint: "Takes a card of any kind from your deck" },
       { tag: "pokemon-recovery", label: "Recover Pokémon", hint: "Takes a Pokémon from your discard pile" },
       { tag: "energy-recovery", label: "Recover Energy", hint: "Takes an Energy card from your discard pile" },
       { tag: "trainer-recovery", label: "Recover Trainers", hint: "Takes a Trainer card from your discard pile" },
-      { tag: "any-card-recovery", label: "Recover any card", hint: "Takes any card you like from your discard pile" },
+      { tag: "any-card-recovery", label: "Recover any card", hint: "Takes a card of any kind from your discard pile" },
     ],
   },
   {
@@ -68,7 +68,7 @@ export const TAG_FAMILIES: { family: string; tags: FunctionalTag[] }[] = [
       { tag: "healing", label: "Heal", hint: "Removes damage counters from your Pokémon" },
       { tag: "condition-heal", label: "Cure conditions", hint: "Removes Special Conditions from your Pokémon" },
       { tag: "damage-reduction", label: "Reduce damage", hint: "Your Pokémon take less damage from attacks" },
-      { tag: "damage-prevention", label: "Prevent damage", hint: "Your Pokémon take no damage from some attacks" },
+      { tag: "damage-prevention", label: "Prevent damage", hint: "Your Pokémon take no damage from attacks, under some condition" },
       { tag: "effect-prevention", label: "Prevent effects", hint: "Stops effects of the opponent’s attacks or Abilities" },
       { tag: "increase-hp", label: "More HP", hint: "Gives Pokémon more HP" },
       { tag: "retaliation", label: "Punish attackers", hint: "Hurts or hinders a Pokémon that attacks yours" },
@@ -78,7 +78,7 @@ export const TAG_FAMILIES: { family: string; tags: FunctionalTag[] }[] = [
     family: "Prizes & stalling",
     tags: [
       { tag: "prize-manipulation", label: "Change Prizes", hint: "Changes how many Prize cards are taken" },
-      { tag: "stall", label: "Stop attacks", hint: "The opponent can’t attack, or might not be able to" },
+      { tag: "stall", label: "Stop attacks", hint: "The opponent can’t attack, can’t use one attack, might fail to, or skips a turn" },
     ],
   },
 ];
