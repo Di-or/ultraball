@@ -35,6 +35,7 @@ const FACET_COVERAGE = {
   regulation_mark: { exposed: "Regulation mark" },
   rarity: { exposed: "Rarity" },
   keyword: { exposed: "Card name or text" },
+  tags: { exposed: "Advanced filters" },
 } satisfies Record<keyof Required<Facets>, Coverage>;
 
 describe("FilterPanel drift guard", () => {

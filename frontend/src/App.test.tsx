@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { TAG_FAMILIES } from "./lib/functionalTags";
 import type { SearchResponse } from "./lib/types";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -16,7 +17,7 @@ function stubFetch(searchResponses: SearchResponse[], options: { cardDetail?: un
     const url = typeof input === "string" ? input : input.toString();
     if (url === "/search") {
       const body = queue.shift();
-      return Promise.resolve(jsonResponse(body ?? { results: [], total: 0, limit: 30, offset: 0, text_filters: {}, any_card_fits_filters: true, parse_failed: false }));
+      return Promise.resolve(jsonResponse(body ?? { results: [], total: 0, limit: 30, offset: 0, text_filters: {}, any_card_fits_filters: true, any_card_has_tags: true, parse_failed: false }));
     }
     if (url.startsWith("/cards/")) {
       return Promise.resolve(jsonResponse(options.cardDetail ?? {}));
@@ -57,6 +58,7 @@ describe("App", () => {
       text_filters: { format: null },
       parse_failed: false,
       any_card_fits_filters: true,
+      any_card_has_tags: true,
       ...fields,
     });
 
@@ -260,6 +262,118 @@ describe("App", () => {
       expect(screen.getByText(/couldn’t be read/)).toBeInTheDocument();
     });
 
+    describe("the functional tags", () => {
+      const advanced = () => screen.getByRole("button", { name: "Advanced filters" });
+      const remove = (label: string) => screen.queryByRole("button", { name: `Remove ${label}` });
+      const pick = (family: string, label: string) => {
+        if (advanced().getAttribute("aria-expanded") === "false") fireEvent.click(advanced());
+        fireEvent.click(chip(family, label));
+      };
+      const lastTags = (fetchMock: ReturnType<typeof stubFetch>) => searchBodies(fetchMock).at(-1).facets.tags ?? [];
+
+      it("start closed, and open to every tag by family with an explanation", async () => {
+        await open();
+        expect(advanced()).toHaveAttribute("aria-expanded", "false");
+        expect(screen.queryByRole("group", { name: "Cards & hand" })).not.toBeInTheDocument();
+
+        fireEvent.click(advanced());
+        for (const { family, tags } of TAG_FAMILIES) {
+          for (const { label, hint } of tags) expect(chip(family, label)).toHaveAccessibleDescription(hint);
+        }
+
+        fireEvent.click(advanced());
+        expect(screen.queryByRole("group", { name: "Cards & hand" })).not.toBeInTheDocument();
+      });
+
+      it("filter by every picked tag from the next Search on", async () => {
+        const fetchMock = await open();
+        pick("Cards & hand", "Draw cards");
+        pick("Disruption", "Disrupt hand");
+        expect(chip("Cards & hand", "Draw cards")).toHaveAttribute("aria-pressed", "true");
+        expect(searchBodies(fetchMock)).toHaveLength(1);
+
+        await search();
+        expect(searchBodies(fetchMock)).toHaveLength(2);
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({
+          query: null,
+          facets: { tags: ["draw", "hand-disruption"] },
+        });
+      });
+
+      it("show as chips while the list is closed, and go with their × or a second click", async () => {
+        const fetchMock = await open();
+        pick("Cards & hand", "Draw cards");
+        pick("Movement & evolution", "Switch your Active");
+        pick("Defense", "Heal");
+        fireEvent.click(chip("Defense", "Heal"));
+        expect(remove("Heal")).not.toBeInTheDocument();
+
+        fireEvent.click(advanced());
+        fireEvent.click(remove("Draw cards")!);
+        expect(remove("Draw cards")).not.toBeInTheDocument();
+        expect(remove("Switch your Active")).toBeInTheDocument();
+        expect(searchBodies(fetchMock)).toHaveLength(1);
+
+        await search();
+        expect(lastTags(fetchMock)).toEqual(["switch"]);
+      });
+
+      it("go with Clear filters, but not with Clear search", async () => {
+        const fetchMock = await open();
+        const clearFilters = () => screen.getByRole("button", { name: "Clear filters" });
+        pick("Cards & hand", "Draw cards");
+        await search("cards that heal");
+        fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+        expect(remove("Draw cards")).toBeInTheDocument();
+
+        fireEvent.click(clearFilters());
+        expect(remove("Draw cards")).not.toBeInTheDocument();
+        expect(clearFilters()).toBeDisabled();
+        expect(searchBodies(fetchMock)).toHaveLength(2);
+        await search();
+        expect(searchBodies(fetchMock).at(-1)).toEqual(searchBodies(fetchMock)[0]);
+
+        pick("Cards & hand", "Draw cards");
+        fireEvent.click(remove("Draw cards")!);
+        expect(clearFilters()).toBeDisabled();
+      });
+
+      it("keep the searched ones on another page", async () => {
+        const page = answer({ total: 90 });
+        const fetchMock = await open(page, page);
+        pick("Cards & hand", "Draw cards");
+        await search();
+
+        pick("Defense", "Heal");
+        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        await waitFor(() => expect(screen.getByText("Page 2 of 3")).toBeInTheDocument());
+        expect(searchBodies(fetchMock).at(-1)).toMatchObject({ facets: { tags: ["draw"] }, offset: 30 });
+        expect(remove("Heal")).toBeInTheDocument();
+      });
+
+      it("stay when the text or the category changes", async () => {
+        const fetchMock = await open();
+        pick("Cards & hand", "Draw cards");
+        await search("cards that heal");
+        expect(lastTags(fetchMock)).toEqual(["draw"]);
+
+        for (const category of ["Trainer", "Pokémon", "Special Energy", "Any"]) {
+          fireEvent.click(chip("Category", category));
+          expect(remove("Draw cards")).toBeInTheDocument();
+          await search(`something else for ${category}`);
+          expect(lastTags(fetchMock)).toEqual(["draw"]);
+        }
+      });
+
+      it("say when no card has all of them", async () => {
+        await open(answer({ any_card_fits_filters: false, any_card_has_tags: false }));
+        pick("Cards & hand", "Draw cards");
+        await search();
+        expect(screen.getByText("No card has all of these effects.")).toBeInTheDocument();
+        expect(remove("Draw cards")).toBeInTheDocument();
+      });
+    });
+
     describe("the keyword box", () => {
       const keywordBox = () => screen.getByLabelText("Card name or text");
       const clearKeyword = () => screen.getByRole("button", { name: "Clear keyword" });
@@ -400,6 +514,7 @@ describe("App", () => {
           text_filters: { format: null },
           parse_failed: false,
           any_card_fits_filters: true,
+          any_card_has_tags: true,
         },
       ],
       {
@@ -476,6 +591,7 @@ describe("App", () => {
           text_filters: { format: null },
           parse_failed: false,
           any_card_fits_filters: true,
+          any_card_has_tags: true,
         },
       ],
       {
@@ -601,6 +717,7 @@ describe("App", () => {
         text_filters: { format: null },
           parse_failed: false,
           any_card_fits_filters: true,
+          any_card_has_tags: true,
       },
     ]);
 

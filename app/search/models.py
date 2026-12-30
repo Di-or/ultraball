@@ -59,6 +59,8 @@ class Facets(BaseModel):
 
     regulation_mark: list[str] | None = None
     rarity: list[str] | None = None
+    # The card has to carry all of these functional tags.
+    tags: list[str] | None = None
     # Words that all have to be on the card (CONTEXT.md: Keyword search).
     keyword: str | None = Field(default=None, max_length=100)
 
@@ -178,3 +180,5 @@ class SearchResponse(BaseModel):
     parse_failed: bool
     # Whether any card is in the candidate pool: tells the two kinds of "no results" apart.
     any_card_fits_filters: bool
+    # Whether any card carries all the picked tags, whatever the other filters. True with none picked.
+    any_card_has_tags: bool

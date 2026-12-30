@@ -119,6 +119,7 @@ export function App() {
             loading={loading}
             error={error}
             anyCardFitsFilters={response?.any_card_fits_filters ?? true}
+            anyCardHasTags={response?.any_card_has_tags ?? true}
             parseFailed={response?.parse_failed ?? false}
             onSelectCard={setSelectedCard}
             onAddToDeck={handleAddToDeck}

@@ -41,6 +41,8 @@ export interface SetSummary {
 export interface Facets {
   regulation_mark?: string[] | null;
   rarity?: string[] | null;
+  /** The card has to carry all of these functional tags (`functionalTags.ts`). */
+  tags?: string[] | null;
   /** Words that all have to be on the card. At most `KEYWORD_MAX_LENGTH` characters. */
   keyword?: string | null;
 }
@@ -98,6 +100,7 @@ export interface SearchResponse {
   text_filters: Filters; // every filter the text states, also the ones turned off
   parse_failed: boolean; // the text was matched against card names instead
   any_card_fits_filters: boolean;
+  any_card_has_tags: boolean; // whether any card carries all the picked tags, whatever the other filters
 }
 
 export const EMPTY_FILTERS: Filters = { format: "standard" };

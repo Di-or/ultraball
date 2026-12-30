@@ -40,6 +40,7 @@ from app.search.judged import run_judged_search
 from app.search.models import Matched, ResultGroup, SearchRequest, SearchResponse, SearchResult
 from app.search.queries import (
     any_card_fits,
+    any_card_has_tags,
     get_shown_printings,
     get_matched_attacks,
     run_rrf_search,
@@ -186,6 +187,7 @@ def create_app(
             for card, matched in page
         ]
 
+        fits_filters = total > 0 or await any_card_fits(session, gate.filters, request.facets)
         return SearchResponse(
             results=results,
             total=total,
@@ -193,7 +195,12 @@ def create_app(
             offset=request.offset,
             text_filters=gate.text_filters,
             parse_failed=gate.parse_failed,
-            any_card_fits_filters=total > 0 or await any_card_fits(session, gate.filters, request.facets),
+            any_card_fits_filters=fits_filters,
+            any_card_has_tags=(
+                fits_filters
+                or not request.facets.tags
+                or await any_card_has_tags(session, request.facets.tags)
+            ),
         )
 
     @app.get("/cards/{printing_id}")

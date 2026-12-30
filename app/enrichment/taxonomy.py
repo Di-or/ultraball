@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-# The v8 functional-tag taxonomy — 38 effects-only tags across 7 documentation-only
-# families (v7 plus `ignore-effects` and `increase-hp`, with the definitions the owner's review
+# The v8 functional-tag taxonomy — 38 effects-only tags across 7 families,
+# which only group them for reading (v7 plus `ignore-effects` and `increase-hp`, with the definitions the owner's review
 # of the full catalog redrew: research/tag-taxonomy-v8.md). Flat enum in code (Q4): the enricher and the query rewriter share this exact
 # vocabulary. See CONTEXT.md: Functional tag.
 TAXONOMY_VERSION = "v8"

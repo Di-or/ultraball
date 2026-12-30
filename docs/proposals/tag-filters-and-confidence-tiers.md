@@ -1,6 +1,8 @@
 # Proposal: Functional tags as filters, ranked by meaning, shown in confidence tiers
 
-Status: **draft, to be grilled** (`/grill-with-docs`). Nothing here is decided. It came out of
+Status: **settled**. The tags became filters (issue #184,
+[ADR-0001](../adr/0001-only-the-player-picks-functional-tags.md)), and Exact / Partly (issue #170)
+replaced the tiers. This is the original draft, kept for the reasoning. It came out of
 the 72-card trial ([`research/trial-run.md`](../../research/trial-run.md)).
 
 ## The problem

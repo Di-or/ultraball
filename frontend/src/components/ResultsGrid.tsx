@@ -16,6 +16,8 @@ interface ResultsGridProps {
   error: string | null;
   /** Whether any card fits the filters, from the text and the panel together. */
   anyCardFitsFilters: boolean;
+  /** Whether any card carries all the picked functional tags, whatever the other filters. */
+  anyCardHasTags: boolean;
   /** The text couldn't be read, so the results are cards with it in their name. */
   parseFailed: boolean;
   onSelectCard: (card: SearchResult) => void;
@@ -28,6 +30,7 @@ export function ResultsGrid({
   loading,
   error,
   anyCardFitsFilters,
+  anyCardHasTags,
   parseFailed,
   onSelectCard,
   onAddToDeck,
@@ -46,10 +49,15 @@ export function ResultsGrid({
 
   if (results.length === 0) {
     const missing = parseFailed ? "has what you typed in its name" : "does what you typed";
+    const reason = !anyCardHasTags
+      ? "No card has all of these effects."
+      : anyCardFitsFilters
+        ? `Some cards fit these filters, but none ${missing}.`
+        : "No card fits these filters.";
     return (
       <div>
         {notice}
-        <p>{anyCardFitsFilters ? `Some cards fit these filters, but none ${missing}.` : "No card fits these filters."}</p>
+        <p>{reason}</p>
       </div>
     );
   }

@@ -124,6 +124,15 @@ fieldset {
   font-size: 0.9rem;
 }
 
+/* A row of its own, like the keyword box. */
+.advanced-filters {
+  flex-basis: 100%;
+}
+
+.tag-family {
+  margin-top: 0.75rem;
+}
+
 .filter-panel section {
   margin-bottom: 1.25rem;
 }
