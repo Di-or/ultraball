@@ -1,10 +1,20 @@
 from datetime import date
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.catalog.ingest import run_ingest
+from app.clients.catalog_client import SetSnapshot
 from tests.factories import make_card as _card
 from tests.factories import make_enrichment as _enrichment
+from tests.factories import (
+    make_tcgdex_basic_energy,
+    make_tcgdex_pokemon,
+    make_tcgdex_special_energy,
+    make_tcgdex_trainer,
+)
+from tests.stubs import StubCatalogClient
 
 
 async def test_card_detail_returns_the_full_printed_record(
@@ -193,3 +203,89 @@ async def test_card_detail_404s_when_addressed_by_dedupe_key(
     response = await client.get("/cards/charizard")
 
     assert response.status_code == 404
+
+
+async def _detail_of_ingested(client: AsyncClient, session: AsyncSession, raw: dict[str, object]) -> dict:
+    """The card detail of a printing that went through the real ingest, which writes the stored text."""
+    await run_ingest(session, StubCatalogClient({"me01": SetSnapshot("me01", date(2025, 9, 26), [raw])}), "me01")
+    response = await client.get(f"/cards/{raw['id']}")
+    assert response.status_code == 200
+    return response.json()
+
+
+@pytest.mark.parametrize("trainer_type", ["Supporter", "Item", "Stadium", "Tool"])
+async def test_card_detail_returns_a_trainers_effect(
+    client: AsyncClient, db_session: AsyncSession, trainer_type: str
+) -> None:
+    raw = make_tcgdex_trainer(trainerType=trainer_type, effect="Draw 3 cards.")
+
+    assert (await _detail_of_ingested(client, db_session, raw))["effect"] == "Draw 3 cards."
+
+
+async def test_card_detail_returns_every_paragraph_of_a_special_energys_effect(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    raw = make_tcgdex_special_energy(
+        effect="Discard it at the end of your turn.\n\nIt provides {C} Energy.\n\nIt provides {C}{C} Energy instead."
+    )
+
+    assert (await _detail_of_ingested(client, db_session, raw))["effect"] == (
+        "Discard it at the end of your turn.\n\n"
+        "It provides Colorless Energy.\n\n"
+        "It provides Colorless Colorless Energy instead."
+    )
+
+
+async def test_card_detail_effect_leaves_out_the_trainers_ability(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    effect = (
+        "Play this card as if it were a 60-HP Basic Colorless Pokémon.\n\n"
+        "At any time during your turn, you may discard this card from play."
+    )
+    ability = {"type": "Ability", "name": "Domed Armor", "effect": "This Pokémon takes 30 less damage from attacks."}
+    raw = make_tcgdex_trainer(name="Antique Dome Fossil", abilities=[ability], effect=effect)
+
+    detail = await _detail_of_ingested(client, db_session, raw)
+
+    assert detail["abilities"] == [ability]
+    assert detail["effect"] == effect
+
+
+async def test_card_detail_effect_leaves_out_the_tools_attack(client: AsyncClient, db_session: AsyncSession) -> None:
+    effect = "The Pokémon this card is attached to can use the attack on this card."
+    attack = {
+        "cost": ["Colorless", "Colorless", "Colorless"],
+        "name": "Blindside",
+        "effect": "This attack does 100 damage to 1 of your opponent's Pokémon that has any damage counters on it.",
+    }
+    raw = make_tcgdex_trainer(
+        name="Technical Machine: Blindside", trainerType="Tool", attacks=[attack], effect=effect
+    )
+
+    detail = await _detail_of_ingested(client, db_session, raw)
+
+    assert detail["attacks"] == [attack]
+    assert detail["effect"] == effect
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        pytest.param(
+            make_tcgdex_pokemon(
+                abilities=[{"type": "Ability", "name": "Overgrow", "effect": "Attach a {G} Energy."}],
+                attacks=[
+                    {"cost": ["Grass"], "name": "Leech Seed", "damage": 20, "effect": "Heal 20 damage."},
+                    {"cost": ["Grass", "Colorless"], "name": "Vine Whip", "damage": "40+"},
+                ],
+            ),
+            id="Pokemon",
+        ),
+        pytest.param(make_tcgdex_basic_energy(id="me01-900"), id="Basic Energy"),
+    ],
+)
+async def test_card_detail_effect_is_null_for_a_card_without_one(
+    client: AsyncClient, db_session: AsyncSession, raw: dict[str, object]
+) -> None:
+    assert (await _detail_of_ingested(client, db_session, raw))["effect"] is None

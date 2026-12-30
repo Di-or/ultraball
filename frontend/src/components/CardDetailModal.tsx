@@ -139,6 +139,15 @@ export function CardDetailModal({
               </section>
             )}
 
+            {detail.effect && (
+              <section>
+                <h3>Effect</h3>
+                {detail.effect.split(/\n+/).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </section>
+            )}
+
             {detail.tags.length > 0 && (
               <section>
                 <h3>Tags</h3>

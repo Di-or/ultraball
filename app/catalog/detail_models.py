@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+from app.catalog.identity import effect_of_stored_card
 from app.catalog.images import entity_image_url, image_url, printing_image_url
 from app.catalog.models import Card
 from app.search.models import Matched
@@ -45,7 +46,8 @@ class CardDetail(BaseModel):
     """The card-detail view (docs/archive/mvp-spec.md §12.4) for the representative printing.
 
     `printings` is the whole entity in representative order, the representative first. `image`
-    falls back to the next printing with art when the representative has none.
+    falls back to the next printing with art when the representative has none. `effect` is a
+    Trainer's or Special Energy's own text, beside any Ability or attack it has.
 
     Deliberately excludes `normalized_description` — internal-only, would
     contradict the printed text shown beside it (CONTEXT.md: Normalized
@@ -69,6 +71,7 @@ class CardDetail(BaseModel):
     energy_type: str | None
     attacks: list[dict]
     abilities: list[dict]
+    effect: str | None
     attack_costs: list[int]
     image: str | None
     is_standard_legal: bool
@@ -103,6 +106,12 @@ class CardDetail(BaseModel):
             energy_type=card.energy_type,
             attacks=card.attacks,
             abilities=card.abilities,
+            effect=effect_of_stored_card(
+                name=card.name,
+                abilities=card.abilities,
+                attacks=card.attacks,
+                canonical_card_text=card.canonical_card_text,
+            ),
             attack_costs=card.attack_costs,
             image=entity_image_url(printings, "high"),
             is_standard_legal=card.is_standard_legal,

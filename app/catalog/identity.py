@@ -78,6 +78,15 @@ def assemble_attack_and_ability_text(abilities: list[dict], attacks: list[dict])
     return _join_parts(parts)
 
 
+def effect_of_stored_card(
+    *, name: str, abilities: list[dict], attacks: list[dict], canonical_card_text: str
+) -> str | None:
+    """A Trainer's or Special Energy's own effect, or None for a card without one. `cards` keeps it
+    only at the end of the canonical card text, after the name and any Ability and attack lines."""
+    rules_text = canonical_card_text.removeprefix(name).strip()
+    return rules_text.removeprefix(assemble_attack_and_ability_text(abilities, attacks)).strip() or None
+
+
 def _join_parts(parts: list[str]) -> str:
     return "\n".join(part.strip() for part in parts if part.strip())
 

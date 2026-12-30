@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from app.catalog.identity import assemble_attack_and_ability_text, spell_out_energy_symbols
+from app.catalog.identity import effect_of_stored_card, spell_out_energy_symbols
 
 # Ends each field (the name, an effect, ...). Never part of a word, so typed text can't contain it.
 FIELD_END = "\n"
@@ -42,8 +42,8 @@ def build_keyword_text(*, name: str, abilities: list[dict], attacks: list[dict],
 def keyword_text_of_stored_card(
     *, name: str, abilities: list[dict], attacks: list[dict], canonical_card_text: str
 ) -> str:
-    """The same text for a card stored before the column was. `cards` keeps a Trainer's or Special
-    Energy's effect only at the end of the canonical card text, after any Ability and attack lines."""
-    rules_text = canonical_card_text.removeprefix(name).strip()
-    effect = rules_text.removeprefix(assemble_attack_and_ability_text(abilities, attacks))
+    """The same text for a card stored before the column was."""
+    effect = effect_of_stored_card(
+        name=name, abilities=abilities, attacks=attacks, canonical_card_text=canonical_card_text
+    )
     return build_keyword_text(name=name, abilities=abilities, attacks=attacks, effect=effect)

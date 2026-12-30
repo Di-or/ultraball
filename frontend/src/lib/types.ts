@@ -148,6 +148,7 @@ export interface CardDetail {
   energy_type: string | null;
   attacks: Attack[];
   abilities: Ability[];
+  effect: string | null; // a Trainer's or Special Energy's own text
   attack_costs: number[];
   image: string | null;
   is_standard_legal: boolean;

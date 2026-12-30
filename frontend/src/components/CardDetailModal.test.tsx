@@ -25,6 +25,7 @@ const CHARIZARD: CardDetail = {
   energy_type: null,
   attacks: [{ name: "Fire Spin", cost: ["Fire", "Fire", "Colorless", "Colorless"], damage: 120, effect: "Discard 2 Energy." }],
   abilities: [],
+  effect: null,
   attack_costs: [4],
   image: "https://assets.tcgdex.net/en/swsh/swsh4/1/high.webp",
   is_standard_legal: false,
@@ -58,6 +59,37 @@ describe("CardDetailModal", () => {
     expect(screen.getAllByText("acceleration").length).toBeGreaterThan(0);
     expect(screen.getByText(/VIV 25/)).toBeInTheDocument();
     expect(screen.getByText(/SSH 1/)).toBeInTheDocument();
+  });
+
+  it("shows a Trainer's effect after its Ability and attack, one paragraph per line", async () => {
+    const trainer: CardDetail = {
+      ...CHARIZARD,
+      name: "Antique Dome Fossil",
+      category: "Trainer",
+      abilities: [{ name: "Domed Armor", effect: "This Pokémon takes 30 less damage." }],
+      effect: "Play this card as if it were a Pokémon.\n\nYou may discard this card from play.",
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(detailResponse(trainer));
+
+    render(<CardDetailModal printingId="swsh4-1" onClose={vi.fn()} onAddToDeck={vi.fn()} />);
+
+    const effect = (await screen.findByRole("heading", { name: "Effect" })).closest("section")!;
+    const paragraphs = within(effect).getAllByText(/./, { selector: "p" });
+    expect(paragraphs.map((paragraph) => paragraph.textContent)).toEqual([
+      "Play this card as if it were a Pokémon.",
+      "You may discard this card from play.",
+    ]);
+    const headings = screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+    expect(headings).toEqual(["Abilities", "Attacks", "Effect", "Tags", "Printings"]);
+  });
+
+  it("shows no effect section for a card without one", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(detailResponse(CHARIZARD));
+
+    render(<CardDetailModal printingId="swsh4-1" onClose={vi.fn()} onAddToDeck={vi.fn()} />);
+
+    await screen.findByRole("heading", { name: "Attacks" });
+    expect(screen.queryByRole("heading", { name: "Effect" })).not.toBeInTheDocument();
   });
 
   it("shows the card's art from the URL the API gives, wherever it is hosted", async () => {
