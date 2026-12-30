@@ -92,6 +92,15 @@ export async function getEnergyBasics(): Promise<EnergyBasicsResponse> {
   return (await response.json()) as EnergyBasicsResponse;
 }
 
+/** Every rarity a search can find, spelled as `facets.rarity` takes it. */
+export async function getRarities(signal?: AbortSignal): Promise<string[]> {
+  const response = await fetch("/rarities", { signal });
+  if (!response.ok) {
+    throw new Error(`rarities failed: ${response.status} ${await response.text()}`);
+  }
+  return (await response.json()) as string[];
+}
+
 export async function getSets(signal?: AbortSignal): Promise<SetSummary[]> {
   const response = await fetch("/sets", { signal });
   if (!response.ok) {

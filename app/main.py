@@ -22,6 +22,7 @@ from app.catalog.queries import (
     get_cards_by_ids,
     get_printings,
     get_printings_by_entity,
+    get_rarities,
     get_set_list,
     get_sets,
 )
@@ -39,6 +40,7 @@ from app.search.judged import run_judged_search
 from app.search.models import Matched, ResultGroup, SearchRequest, SearchResponse, SearchResult
 from app.search.queries import (
     any_card_fits,
+    get_matching_printings,
     get_matched_attacks,
     run_rrf_search,
     run_search,
@@ -164,7 +166,13 @@ def create_app(
             )
             page = [(card, None) for card in cards]
 
-        # A tile shows its entity's art, as card detail does (issue #144).
+        # The routes above rank card entities, by their representative; a result shows the printing
+        # that matched. Picked here, so a cached judged list follows the filters too (issue #182).
+        shown = await get_matching_printings(
+            session, [card.dedupe_key for card, _ in page], gate.filters, request.facets
+        )
+        page = [(shown[card.dedupe_key], matched) for card, matched in page]
+
         printings = await get_printings_by_entity(session, {card.dedupe_key for card, _ in page})
         matched_attacks = await get_matched_attacks(session, [card.id for card, _ in page], gate.filters)
         results = [
@@ -258,6 +266,10 @@ def create_app(
     @app.get("/sets")
     async def sets_endpoint(session: AsyncSession = Depends(get_session)) -> list[SetSummary]:
         return await get_sets(session)
+
+    @app.get("/rarities")
+    async def rarities_endpoint(session: AsyncSession = Depends(get_session)) -> list[str]:
+        return await get_rarities(session)
 
     return app
 

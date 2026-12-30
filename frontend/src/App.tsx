@@ -6,7 +6,7 @@ import { Pagination } from "./components/Pagination";
 import { ResultsGrid } from "./components/ResultsGrid";
 import { SearchBox } from "./components/SearchBox";
 import { SearchLabels } from "./components/SearchLabels";
-import { getSets, search } from "./lib/api";
+import { getRarities, getSets, search } from "./lib/api";
 import type { Category, SearchResponse, SearchResult, SetSummary } from "./lib/types";
 import { deckStateReducer, initialDeckState } from "./state/deckState";
 import { initialSearchState, isPanelSet, searchStateReducer, visibleLabels } from "./state/searchState";
@@ -17,12 +17,16 @@ export function App() {
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sets, setSets] = useState<SetSummary[]>([]);
+  const [rarities, setRarities] = useState<string[]>([]);
   const [selectedCard, setSelectedCard] = useState<SearchResult | null>(null);
 
   useEffect(() => {
     getSets()
       .then(setSets)
       .catch(() => setSets([]));
+    getRarities()
+      .then(setRarities)
+      .catch(() => setRarities([]));
   }, []);
 
   useEffect(() => {
@@ -59,7 +63,7 @@ export function App() {
         set_code: card.set_code,
         local_id: card.local_id,
         energy_type: null,
-        // The representative's art, or a same-text printing's: the backend's entity art (#144).
+        // This printing's art, or a same-text printing's when it has none (#144).
         image: card.image,
       },
     });
@@ -103,6 +107,7 @@ export function App() {
               filters={state.filters}
               facets={state.facets}
               sets={sets}
+              rarities={rarities}
               onFilterChange={(patch) => dispatch({ type: "filter-changed", patch })}
               onFacetChange={(patch) => dispatch({ type: "facet-changed", patch })}
               onSearch={() => dispatch({ type: "search-submitted" })}
