@@ -4,7 +4,6 @@ import {
   HP_STEP,
   POKEMON_TYPES,
   REGULATION_MARKS,
-  RARITIES,
   RETREAT_MAX,
   RETREAT_MIN,
   RETREAT_STEP,
@@ -22,6 +21,7 @@ interface FilterPanelProps {
   filters: Filters;
   facets: Facets;
   sets?: SetSummary[];
+  rarities?: string[];
   onFilterChange: (patch: Partial<Filters>) => void;
   onFacetChange: (patch: Partial<Facets>) => void;
   onSearch: () => void;
@@ -40,7 +40,15 @@ const CATEGORY_PILLS = [
 
 // Type and the ex / Mega / ACE SPEC group take one value at a time, though the filters hold lists:
 // the text can state several ("fire or water").
-export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFacetChange, onSearch }: FilterPanelProps) {
+export function FilterPanel({
+  filters,
+  facets,
+  sets = [],
+  rarities = [],
+  onFilterChange,
+  onFacetChange,
+  onSearch,
+}: FilterPanelProps) {
   const aceSpecActive = (filters.sub_category ?? []).includes("ace-spec");
 
   return (
@@ -242,7 +250,7 @@ export function FilterPanel({ filters, facets, sets = [], onFilterChange, onFace
       <section>
         <h3>Rarity</h3>
         <div className="chip-group" role="group" aria-label="Rarity">
-          {RARITIES.map((rarity) => {
+          {rarities.map((rarity) => {
             const active = (facets.rarity ?? []).includes(rarity);
             return (
               <Chip

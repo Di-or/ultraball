@@ -1,4 +1,4 @@
-// UI-side option lists. The backend leaves `types`/`regulation_mark`/`rarity` as free-form
+// UI-side option lists. The backend leaves `types`/`regulation_mark` as free-form
 // strings (app/search/models.py), so these are presentation constants, not a contract.
 
 export const POKEMON_TYPES = [
@@ -42,17 +42,6 @@ export const ATTACK_COST_STEP = 1;
 export const ATTACK_DAMAGE_MIN = 0;
 export const ATTACK_DAMAGE_MAX = 350;
 export const ATTACK_DAMAGE_STEP = 10;
-
-export const RARITIES = [
-  "Common",
-  "Uncommon",
-  "Rare",
-  "Double Rare",
-  "Ultra Rare",
-  "Illustration Rare",
-  "Special Illustration Rare",
-  "Hyper Rare",
-] as const;
 
 // The longest `facets.keyword` the backend accepts (app/search/models.py).
 export const KEYWORD_MAX_LENGTH = 100;

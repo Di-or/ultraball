@@ -11,6 +11,7 @@ export default defineConfig({
       "/decks": "http://localhost:8000",
       "/energy": "http://localhost:8000",
       "/sets": "http://localhost:8000",
+      "/rarities": "http://localhost:8000",
     },
   },
   test: {

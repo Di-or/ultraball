@@ -70,7 +70,8 @@ def _attack_predicate(rep: type[Card], limits: Sequence[AttackFilter]) -> Column
 
 def _build_predicates(rep: type[Card], filters: Sequence[Filters], facets: Facets) -> list[ColumnElement]:
     """The candidate pool (CONTEXT.md: Candidate pool): a card has to match every one of `filters`
-    (the text's and the panel's) and the facets."""
+    (the text's and the panel's) and the facets. `rep` answers for the card's text; the filters
+    about a printing can be met by any printing of the card."""
     predicates: list[ColumnElement] = [
         # Basic Energy (in the tray) and textless printings (no card entity) never reach search.
         corpus_clause(rep),
@@ -81,12 +82,26 @@ def _build_predicates(rep: type[Card], filters: Sequence[Filters], facets: Facet
     if limits := _attack_limits(filters):
         predicates.append(_attack_predicate(rep, limits))
 
-    if facets.regulation_mark:
-        predicates.append(rep.regulation_mark.in_(facets.regulation_mark))
-    if facets.rarity:
-        predicates.append(rep.rarity.in_(facets.rarity))
+    if printing_predicates := _printing_predicates(filters, facets):
+        predicates.append(rep.dedupe_key.in_(select(Card.dedupe_key).where(*printing_predicates)))
     predicates += _has_words(rep.keyword_text, _typed_words(facets))
 
+    return predicates
+
+
+def _printing_predicates(filters: Sequence[Filters], facets: Facets) -> list[ColumnElement]:
+    """Everything `filters` and `facets` ask of a printing (a `Card` row), for one printing to match
+    in full. Empty when they ask nothing of it."""
+    predicates: list[ColumnElement] = []
+    for each in filters:
+        if each.format == "standard":
+            predicates.append(Card.is_standard_legal.is_(True))
+        if each.set_id is not None:
+            predicates.append(Card.set_id == each.set_id)
+    if facets.regulation_mark:
+        predicates.append(Card.regulation_mark.in_(facets.regulation_mark))
+    if facets.rarity:
+        predicates.append(Card.rarity.in_(facets.rarity))
     return predicates
 
 
@@ -112,12 +127,10 @@ def _keyword_order(rep: type[Card], words: list[str]) -> ColumnElement:
 
 
 def _filter_predicates(rep: type[Card], filters: Filters) -> list[ColumnElement]:
-    """All but the attack limits. Fields conjoin (AND); a multi-valued field disjoins (OR/overlap)
-    within itself."""
+    """The filters on the card's text, except the attack limits. Fields conjoin (AND); a
+    multi-valued field disjoins (OR/overlap) within itself."""
     predicates: list[ColumnElement] = []
 
-    if filters.format == "standard":
-        predicates.append(rep.is_standard_legal.is_(True))
     if filters.category is not None:
         predicates.append(rep.category == filters.category)
     if filters.stage is not None:
@@ -126,8 +139,6 @@ def _filter_predicates(rep: type[Card], filters: Filters) -> list[ColumnElement]
         predicates.append(rep.trainer_type == filters.trainer_type)
     if filters.energy_type is not None:
         predicates.append(rep.energy_type == filters.energy_type)
-    if filters.set_id is not None:
-        predicates.append(rep.set_id == filters.set_id)
     if filters.types:
         predicates.append(rep.types.op("&&")(filters.types))
     if filters.sub_category:
@@ -233,6 +244,21 @@ async def get_candidates(session: AsyncSession, filters: Sequence[Filters], face
         .order_by(rep.name, rep.dedupe_key)
     )
     return [Candidate(row.dedupe_key, row.canonical_card_text, frozenset(row.tags or ())) for row in rows]
+
+
+async def get_shown_printings(
+    session: AsyncSession, dedupe_keys: Collection[str], filters: Sequence[Filters], facets: Facets
+) -> dict[str, Card]:
+    """The printing a result shows for each of these card entities in the candidate pool, by
+    dedupe_key: the best one that matches every filter about a printing. With no such filter, that
+    is the representative."""
+    matching = (
+        select(Card)
+        .distinct(Card.dedupe_key)
+        .where(Card.dedupe_key.in_(dedupe_keys), *_printing_predicates(filters, facets))
+        .order_by(Card.dedupe_key, *representative_order(Card))
+    )
+    return {card.dedupe_key: card for card in await session.scalars(matching)}
 
 
 async def get_representatives(session: AsyncSession, dedupe_keys: Collection[str]) -> dict[str, Card]:

@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.catalog.images import entity_image_url
+from app.catalog.images import printing_image_url
 from app.catalog.models import Card
 
 _MAX_LIMIT = 100
@@ -112,7 +112,8 @@ type ResultGroup = Literal["exact", "partly"]
 
 
 class SearchResult(BaseModel):
-    """One representative printing in the gated set (CONTEXT.md: Representative printing)."""
+    """One card entity in the candidate pool, as its best printing that matches the filters
+    (CONTEXT.md: Representative printing)."""
 
     model_config = {"from_attributes": True}
 
@@ -129,7 +130,7 @@ class SearchResult(BaseModel):
     set_code: str
     local_id: str
     is_standard_legal: bool
-    image: str | None  # the entity's art at `low` size
+    image: str | None  # this printing's art at `low` size, or another printing's when it has none
     matched: Matched | None = None
     group: ResultGroup | None = None  # null when no judge ranked the results
     matched_attacks: list[MatchedAttack] = Field(default_factory=list)  # empty with no attack limit set
@@ -144,7 +145,7 @@ class SearchResult(BaseModel):
         group: ResultGroup | None = None,
         matched_attacks: Sequence[MatchedAttack] = (),
     ) -> "SearchResult":
-        """`printings` is the card's whole entity in representative order, for its art."""
+        """`printings` is the card's whole entity in representative order, for the art of a printing with none."""
         return cls(
             printing_id=card.id,
             name=card.name,
@@ -159,7 +160,7 @@ class SearchResult(BaseModel):
             set_code=card.set_code,
             local_id=card.local_id,
             is_standard_legal=card.is_standard_legal,
-            image=entity_image_url(printings, "low"),
+            image=printing_image_url(card, printings, "low"),
             matched=matched,
             group=group,
             matched_attacks=list(matched_attacks),

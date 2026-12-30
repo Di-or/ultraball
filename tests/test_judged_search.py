@@ -472,6 +472,33 @@ async def test_the_next_page_and_a_repeat_come_from_the_same_list_without_judgin
     assert repeat["results"] == first["results"]
 
 
+async def test_a_cached_judged_search_shows_the_printing_that_matches_now(
+    db_session: AsyncSession, open_search
+) -> None:
+    await _seed(
+        db_session,
+        _card("near", 0.9, regulation_mark="I", rarity="Double rare"),
+        [
+            make_card(
+                id="sv1-gold", dedupe_key="near", name="near", rarity="Hyper rare", canonical_card_text="unused",
+                image="https://assets.tcgdex.net/en/sv/sv1/gold",
+            )
+        ],
+    )
+    judge = StubJudgeClient({"near": 0.95})
+
+    async with open_search(judge) as search:
+        plain = await search()
+        rounds = len(judge.rounds)
+        gold = await search(facets={"rarity": ["Hyper rare"]})
+
+    assert len(judge.rounds) == rounds  # the same card is left, so the list came from the cache
+    assert [result["printing_id"] for result in plain["results"]] == ["sv1-near"]
+    [result] = gold["results"]
+    assert (result["printing_id"], result["group"]) == ("sv1-gold", "exact")
+    assert result["image"] == "https://assets.tcgdex.net/en/sv/sv1/gold/low.webp"
+
+
 @pytest.mark.parametrize("change", ["query", "facets", "tags", "card text", "effect vectors"])
 async def test_a_search_is_judged_again_when_anything_behind_it_changes(
     db_session: AsyncSession, open_search, change: str

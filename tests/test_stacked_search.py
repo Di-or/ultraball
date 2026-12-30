@@ -139,11 +139,14 @@ async def test_one_attack_has_to_match_the_label_s_limits_and_the_panel_s_togeth
     assert result["matched_attacks"] == [{"name": "Bargain", "cost": 1, "damage": "200"}]
 
 
-@pytest.mark.parametrize(
+_every_ranking_without_a_judge = pytest.mark.parametrize(
     ("concept", "tags"),
     [("", []), ("", ["draw"]), ("draw a card", []), ("draw a card", ["draw"])],
     ids=["faceted", "tag-match", "semantic", "rrf"],
 )
+
+
+@_every_ranking_without_a_judge
 async def test_every_ranking_without_a_judge_applies_both(
     db_session: AsyncSession, open_search, concept: str, tags: list[str]
 ) -> None:
@@ -157,6 +160,33 @@ async def test_every_ranking_without_a_judge_applies_both(
         body = await search(filters={"hp": {"lte": 200}, "stage": "Stage 2"})
 
     assert _names(body) == {"fire 200", "fire and water 200"}
+
+
+@_every_ranking_without_a_judge
+async def test_one_printing_has_to_match_the_label_s_set_and_the_panel_s_rarity(
+    db_session: AsyncSession, open_search, concept: str, tags: list[str]
+) -> None:
+    def printing(set_id: str, card: str, rarity: str, mark: str = "H"):
+        return make_card(
+            id=f"{set_id}-{card}", dedupe_key=card, name=card, set_id=set_id, rarity=rarity, regulation_mark=mark
+        )
+
+    db_session.add_all(
+        [
+            printing("sv10", "fits", "Double rare", mark="I"),  # the representative
+            printing("sv06", "fits", "Special illustration rare"),
+            printing("sv06", "split", "Common"),
+            printing("sv08", "split", "Special illustration rare"),
+            *(make_enrichment(dedupe_key=card, tags=["draw"], vector=[0.0] * 1024) for card in ("fits", "split")),
+        ]
+    )
+    await db_session.commit()
+
+    parsed = ParseResult(filters={"set_id": "sv06"}, concept=concept, concept_rewritten=concept, tags=tags)
+    async with open_search(parsed) as search:
+        body = await search(facets={"rarity": ["Special illustration rare"]})
+
+    assert ([result["printing_id"] for result in body["results"]], body["total"]) == (["sv06-fits"], 1)
 
 
 async def test_the_answer_gives_only_the_filters_the_text_stated(db_session: AsyncSession, open_search) -> None:

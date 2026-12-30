@@ -77,4 +77,4 @@ npm install
 npm run dev
 ```
 
-Vite serves on `http://localhost:5173` and proxies `/search`, `/cards`, `/decks`, `/energy` to the FastAPI backend on `:8000` (`docker compose up` in another terminal). `npm run typecheck` and `npm test` (Vitest) run the frontend's own checks.
+Vite serves on `http://localhost:5173` and proxies `/search`, `/cards`, `/decks`, `/energy`, `/sets`, `/rarities` to the FastAPI backend on `:8000` (`docker compose up` in another terminal). `npm run typecheck` and `npm test` (Vitest) run the frontend's own checks.

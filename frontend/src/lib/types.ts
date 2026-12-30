@@ -84,7 +84,7 @@ export interface SearchResult {
   set_code: string;
   local_id: string;
   is_standard_legal: boolean;
-  image: string | null; // the entity's art, low size
+  image: string | null; // this printing's art, or another printing's when it has none; low size
   matched: Matched | null;
   group: ResultGroup | null; // null when no judge ranked the results
   matched_attacks: MatchedAttack[]; // empty when neither the text nor the panel limits attacks

@@ -16,7 +16,7 @@ interface CardDetailModalProps {
   deckCounts?: Record<string, number>;
 }
 
-// "Add this version" (issue #122): search adds an entity's representative printing; this adds
+// "Add this version" (issue #122): search adds the printing its result shows; this adds
 // the exact printing chosen, so its rarity/version reaches the deck line and the PTCGL export.
 function deckCardFor(detail: CardDetail, printing: Printing): DeckCardInput {
   return {
@@ -69,6 +69,10 @@ export function CardDetailModal({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
+  // The detail is the whole card's, but it opens on the printing the result showed (issue #182).
+  const openedPrinting = detail?.printings.find((printing) => printing.printing_id === printingId);
+  const art = openedPrinting?.image ?? detail?.image;
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
@@ -88,8 +92,8 @@ export function CardDetailModal({
         {detail && (
           <>
             <div className="modal-header">
-              {detail.image ? (
-                <img src={detail.image} alt={detail.name} className="modal-image" />
+              {art ? (
+                <img src={art} alt={detail.name} className="modal-image" />
               ) : (
                 <div className="modal-image">
                   <CardPlaceholder name={detail.name} />

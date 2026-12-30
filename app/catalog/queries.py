@@ -3,6 +3,7 @@ from collections.abc import Collection
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.catalog.corpus import corpus_clause
 from app.catalog.energy import basic_energy_clause
 from app.catalog.models import Card
 from app.catalog.representative import representative_order
@@ -104,6 +105,17 @@ async def get_sets(session: AsyncSession) -> list[SetSummary]:
         SetSummary(id=row.set_id, code=row.set_code, name=row.set_name, release_date=row.release_date)
         for row in await session.execute(stmt)
     ]
+
+
+async def get_rarities(session: AsyncSession) -> list[str]:
+    """Every rarity a search can find, as stored, the most common first (feeds the Filter panel)."""
+    stmt = (
+        select(Card.rarity)
+        .where(corpus_clause(Card), Card.rarity.is_not(None))
+        .group_by(Card.rarity)
+        .order_by(func.count().desc(), Card.rarity)
+    )
+    return list(await session.scalars(stmt))
 
 
 async def get_set_list(session: AsyncSession) -> tuple[CatalogSet, ...]:

@@ -24,6 +24,9 @@ function stubFetch(searchResponses: SearchResponse[], options: { cardDetail?: un
     if (url === "/sets") {
       return Promise.resolve(jsonResponse([]));
     }
+    if (url === "/rarities") {
+      return Promise.resolve(jsonResponse(["Common", "Special illustration rare"]));
+    }
     if (url === "/energy/basics") {
       return Promise.resolve(jsonResponse({ palette: [] }));
     }
@@ -546,6 +549,26 @@ describe("App", () => {
 
     const deck = screen.getByRole("complementary", { name: "Deck" });
     expect(mainColumn.contains(deck)).toBe(false);
+  });
+
+  it("offers the catalog's rarities and searches for one as it is stored", async () => {
+    const fetchMock = stubFetch([]);
+    render(<App />);
+    await screen.findByText(NOTHING);
+
+    const rarities = screen.getByRole("group", { name: "Rarity" });
+    expect((await within(rarities).findAllByRole("button")).map((chip) => chip.textContent)).toEqual([
+      "Common",
+      "Special illustration rare",
+    ]);
+    fireEvent.click(within(rarities).getByRole("button", { name: "Special illustration rare" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await screen.findByText(NOTHING);
+
+    const searches = fetchMock.mock.calls.filter(([url]) => url === "/search");
+    expect(JSON.parse(searches[searches.length - 1][1]!.body as string).facets).toEqual({
+      rarity: ["Special illustration rare"],
+    });
   });
 
   it("adds a search result to the deck as a tile showing the result's art", async () => {
