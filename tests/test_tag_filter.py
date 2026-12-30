@@ -113,3 +113,11 @@ def test_the_filter_panel_offers_every_functional_tag_once() -> None:
     source = (Path(__file__).parents[1] / "frontend/src/lib/functionalTags.ts").read_text(encoding="utf-8")
 
     assert sorted(re.findall(r'\btag: "([^"]+)"', source)) == sorted(TAG_DEFINITIONS)
+
+
+async def test_an_empty_catalog_is_not_blamed_on_tags_nobody_picked(
+    db_session: AsyncSession, client: AsyncClient
+) -> None:
+    body = await _search(client, [])
+
+    assert (body["any_card_fits_filters"], body["any_card_has_tags"]) == (False, True)

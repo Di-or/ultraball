@@ -196,7 +196,11 @@ def create_app(
             text_filters=gate.text_filters,
             parse_failed=gate.parse_failed,
             any_card_fits_filters=fits_filters,
-            any_card_has_tags=fits_filters or await any_card_has_tags(session, request.facets.tags or []),
+            any_card_has_tags=(
+                fits_filters
+                or not request.facets.tags
+                or await any_card_has_tags(session, request.facets.tags)
+            ),
         )
 
     @app.get("/cards/{printing_id}")
