@@ -23,7 +23,7 @@ const CHARIZARD: SearchResult = {
   matched_attacks: [],
 };
 
-function renderGrid(results: SearchResult[], { anyCardFitsFilters = true, parseFailed = false } = {}) {
+function renderGrid(results: SearchResult[], { anyCardFitsFilters = true, anyCardHasTags = true, parseFailed = false } = {}) {
   render(
     <ResultsGrid
       results={results}
@@ -31,6 +31,7 @@ function renderGrid(results: SearchResult[], { anyCardFitsFilters = true, parseF
       loading={false}
       error={null}
       anyCardFitsFilters={anyCardFitsFilters}
+      anyCardHasTags={anyCardHasTags}
       parseFailed={parseFailed}
       onSelectCard={() => {}}
       onAddToDeck={() => {}}
@@ -42,6 +43,10 @@ describe("ResultsGrid", () => {
   it("says which kind of nothing was found", () => {
     renderGrid([], { anyCardFitsFilters: false });
     expect(screen.getByText("No card fits these filters.")).toBeInTheDocument();
+    cleanup();
+
+    renderGrid([], { anyCardFitsFilters: false, anyCardHasTags: false });
+    expect(screen.getByText("No card has all of these effects.")).toBeInTheDocument();
     cleanup();
 
     renderGrid([]);

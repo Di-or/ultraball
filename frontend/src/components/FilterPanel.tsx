@@ -11,7 +11,9 @@ import {
   STAGES,
   TRAINER_TYPES,
 } from "../lib/constants";
+import { toggle } from "../lib/toggle";
 import type { Facets, Filters, SetSummary } from "../lib/types";
+import { AdvancedFilters } from "./AdvancedFilters";
 import { AttackBox } from "./AttackBox";
 import { Chip } from "./Chip";
 import { KeywordBox } from "./KeywordBox";
@@ -25,12 +27,6 @@ interface FilterPanelProps {
   onFilterChange: (patch: Partial<Filters>) => void;
   onFacetChange: (patch: Partial<Facets>) => void;
   onSearch: () => void;
-}
-
-/** For the regulation mark and rarity, which take several values. */
-function toggle<T>(list: T[] | null | undefined, value: T): T[] {
-  const current = list ?? [];
-  return current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
 }
 
 const CATEGORY_PILLS = [
@@ -54,6 +50,7 @@ export function FilterPanel({
   return (
     <section className="filter-panel" aria-label="Filters">
       <KeywordBox value={facets.keyword} onChange={(keyword) => onFacetChange({ keyword })} onSearch={onSearch} />
+      <AdvancedFilters picked={facets.tags ?? []} onChange={(tags) => onFacetChange({ tags })} />
 
       <label className="format-toggle">
         <input

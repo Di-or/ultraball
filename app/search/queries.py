@@ -13,6 +13,7 @@ from app.catalog.representative import representative_order
 from app.enrichment import status
 from app.enrichment.models import CardEnrichment
 from app.enrichment.queries import has_version_stamp
+from app.enrichment.taxonomy import KIND_TAGS
 from app.search.models import AttackFilter, Facets, Filters, IntRange, MatchedAttack
 
 # Tag-match pool cap (CONTEXT.md: Tag-match path / Candidate pool).
@@ -85,8 +86,24 @@ def _build_predicates(rep: type[Card], filters: Sequence[Filters], facets: Facet
     if printing_predicates := _printing_predicates(filters, facets):
         predicates.append(rep.dedupe_key.in_(select(Card.dedupe_key).where(*printing_predicates)))
     predicates += _has_words(rep.keyword_text, _typed_words(facets))
+    if facets.tags:
+        predicates.append(_carries_tags(rep, facets.tags))
 
     return predicates
+
+
+def _carries_tags(rep: type[Card], tags: Sequence[str]) -> ColumnElement:
+    """The card carries every one of `tags`. One that takes any card counts for each kind of card."""
+    # Its own alias: some callers already join `card_enrichment`.
+    enrichment = aliased(CardEnrichment)
+    answers = ([tag, *(any_card for any_card, kinds in KIND_TAGS.items() if tag in kinds)] for tag in tags)
+    return exists(
+        select(1).where(
+            enrichment.dedupe_key == rep.dedupe_key,
+            enrichment.status.in_(_TAG_MATCHABLE_STATUSES),
+            *(enrichment.tags.op("&&")(answer) for answer in answers),
+        )
+    )
 
 
 def _printing_predicates(filters: Sequence[Filters], facets: Facets) -> list[ColumnElement]:
@@ -189,6 +206,11 @@ async def any_card_fits(session: AsyncSession, filters: Sequence[Filters], facet
     """Whether the candidate pool holds any card at all."""
     rep = aliased(Card, _representative_printings())
     return bool(await session.scalar(select(exists(select(1).where(*_build_predicates(rep, filters, facets))))))
+
+
+async def any_card_has_tags(session: AsyncSession, tags: Sequence[str]) -> bool:
+    """Whether any searchable card carries all of `tags`, Standard-legal or not."""
+    return await any_card_fits(session, [Filters(format=None)], Facets(tags=list(tags)))
 
 
 async def get_matched_attacks(

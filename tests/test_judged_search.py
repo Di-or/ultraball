@@ -299,6 +299,27 @@ async def test_the_next_round_moves_away_from_the_misses(db_session: AsyncSessio
     assert set(judge.rounds[1]) == _names("plain", range(30))
 
 
+@pytest.mark.parametrize("tags", [(), ("draw",)], ids=["no tag in the text", "tag in the text"])
+async def test_only_cards_with_the_picked_tags_are_read(
+    db_session: AsyncSession, open_search, tags: tuple[str, ...]
+) -> None:
+    await _seed(
+        db_session,
+        _card("exact", 0.5, tags=("gust", "draw")),
+        _card("partly", 0.5, tags=("gust",)),
+        _card("hidden", 0.5, tags=("gust",)),
+        _card("untagged", 0.9),
+        _card("othertag", 0.9, tags=("draw",)),
+    )
+    judge = StubJudgeClient({"exact": 0.95, "partly": 0.5, "untagged": 0.95, "othertag": 0.95})
+
+    async with open_search(judge, tags=tags) as search:
+        body = await search(facets={"tags": ["gust"]})
+
+    assert {name for names in judge.rounds for name in names} == {"exact", "partly", "hidden"}
+    assert (_groups(body), body["total"]) == ({"exact": "exact", "partly": "partly"}, 2)
+
+
 async def test_only_cards_inside_the_filters_are_read(db_session: AsyncSession, open_search) -> None:
     await _seed(
         db_session,

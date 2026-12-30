@@ -8,6 +8,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from testcontainers.community.postgres import PostgresContainer
 
+from app.catalog.keyword_text import build_keyword_text
 from app.catalog.set_models import CatalogSet
 from app.clients.parse_client import ParseClient, ParseResult
 from app.config import Settings
@@ -55,6 +56,10 @@ def _names(body: dict) -> set[str]:
 
 def _pokemon(name: str, **fields: object):
     return make_card(id=f"sv1-{name}", dedupe_key=name, name=name, **fields)
+
+
+def _keyword_text(name: str) -> str:
+    return build_keyword_text(name=name, abilities=[], attacks=[], effect=None)
 
 
 def _trainer(name: str, trainer_type: str, **fields: object):
@@ -250,3 +255,30 @@ async def test_no_results_says_whether_any_card_fits_the_filters(db_session: Asy
     assert clash["any_card_fits_filters"] is False
     assert no_such_name["any_card_fits_filters"] is True
     assert found["any_card_fits_filters"] is True
+
+
+@_every_ranking_without_a_judge
+async def test_every_ranking_without_a_judge_keeps_only_cards_with_the_picked_tags(
+    db_session: AsyncSession, open_search, concept: str, tags: list[str]
+) -> None:
+    cards = {
+        "fits": (["draw", "gust"], {}),
+        "lacks a picked tag": (["draw"], {}),
+        "other type": (["draw", "gust"], {"types": ["Water"]}),
+        "other panel filter": (["draw", "gust"], {"hp": 300}),
+        "other keyword": (["draw", "gust"], {"keyword_text": _keyword_text("Net")}),
+    }
+    for name, (carried, fields) in cards.items():
+        db_session.add_all(
+            [
+                _pokemon(name, **{"types": ["Fire"], "hp": 100, "keyword_text": _keyword_text("Ball"), **fields}),
+                make_enrichment(dedupe_key=name, tags=carried, vector=[0.0] * 1024),
+            ]
+        )
+    await db_session.commit()
+
+    parsed = ParseResult(filters={"types": ["Fire"]}, concept=concept, concept_rewritten=concept, tags=tags)
+    async with open_search(parsed) as search:
+        body = await search(filters={"hp": {"lte": 200}}, facets={"tags": ["draw", "gust"], "keyword": "ball"})
+
+    assert (_names(body), body["total"]) == ({"fits"}, 1)
