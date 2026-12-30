@@ -61,7 +61,7 @@ describe("CardDetailModal", () => {
     expect(screen.getByText(/SSH 1/)).toBeInTheDocument();
   });
 
-  it("shows a Trainer's effect after its Ability and attack, one paragraph per line", async () => {
+  it("shows a card's effect after its Abilities and attacks, one paragraph per line", async () => {
     const trainer: CardDetail = {
       ...CHARIZARD,
       name: "Antique Dome Fossil",

@@ -47,7 +47,8 @@ class CardDetail(BaseModel):
 
     `printings` is the whole entity in representative order, the representative first. `image`
     falls back to the next printing with art when the representative has none. `effect` is a
-    Trainer's or Special Energy's own text, beside any Ability or attack it has.
+    Trainer's or Special Energy's own text, beside any Ability or attack it has, with energy
+    symbols spelled out (they aren't in `attacks` and `abilities`).
 
     Deliberately excludes `normalized_description` — internal-only, would
     contradict the printed text shown beside it (CONTEXT.md: Normalized
