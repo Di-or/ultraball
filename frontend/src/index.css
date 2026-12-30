@@ -205,7 +205,8 @@ fieldset {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* As many per row as fit at 190px or wider (issue #183). */
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 0.75rem;
 }
 
@@ -311,7 +312,7 @@ fieldset {
   background: #fff;
   border-radius: 12px;
   padding: 1.5rem;
-  max-width: 480px;
+  max-width: 640px;
   width: 100%;
 }
 
@@ -328,18 +329,32 @@ fieldset {
 
 .modal-header {
   display: flex;
+  align-items: flex-start;
   gap: 1rem;
   margin-bottom: 1rem;
 }
 
+@media (max-width: 600px) {
+  .modal-header {
+    flex-direction: column;
+  }
+}
+
 .modal-image {
-  width: 100px;
+  width: 245px;
+  max-width: 100%;
   border-radius: 8px;
   flex-shrink: 0;
 }
 
 .modal-image .card-placeholder {
   margin-bottom: 0;
+}
+
+/* The shape of the image files (245×337), so a placeholder is the same size as the art. */
+.results-grid .card-placeholder,
+.modal-image .card-placeholder {
+  aspect-ratio: 245 / 337;
 }
 
 .modal-dialog section {
