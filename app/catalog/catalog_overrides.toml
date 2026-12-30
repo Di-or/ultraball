@@ -24,3 +24,149 @@ effect = """\
 You can use this card only if you discard 2 other cards from your hand.
 
 Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."""
+
+# TCGdex has these evolved Pokémon ex as `stage: "Basic"` with no `evolveFrom`, so the Stage
+# filter misses them. The values are the ones printed on the cards. TCGdex supplies a stage, so
+# every ingest reports these ten `stage` overrides as "differs" until TCGdex corrects it (then
+# "same"): keep them until then.
+["30th-021"]  # Greninja ex
+stage = "Stage2"
+evolveFrom = "Frogadier"
+
+["30th-070"]  # Espeon ex
+stage = "Stage1"
+evolveFrom = "Eevee"
+
+["30th-071"]  # Sylveon ex
+stage = "Stage1"
+evolveFrom = "Eevee"
+
+["30th-090"]  # Gengar ex
+stage = "Stage2"
+evolveFrom = "Haunter"
+
+["30th-092"]  # Umbreon ex
+stage = "Stage1"
+evolveFrom = "Eevee"
+
+["30th-109"]  # Salamence ex
+stage = "Stage2"
+evolveFrom = "Shelgon"
+
+["30th-148"]  # Greninja ex
+stage = "Stage2"
+evolveFrom = "Frogadier"
+
+["30th-153"]  # Sylveon ex
+stage = "Stage1"
+evolveFrom = "Eevee"
+
+["30th-154"]  # Gengar ex
+stage = "Stage2"
+evolveFrom = "Haunter"
+
+["30th-156"]  # Salamence ex
+stage = "Stage2"
+evolveFrom = "Shelgon"
+
+# TCGdex has the right stage for these evolved Pokémon but no `evolveFrom`. The values come from
+# other printings of the same Pokémon, or from the card image where the catalog has no other
+# printing (007, 079, 080, 105, 111, 123).
+["30th-002"]  # Alolan Exeggutor
+evolveFrom = "Exeggcute"
+
+["30th-007"]  # Cherrim
+evolveFrom = "Cherubi"
+
+["30th-008"]  # Vivillon
+evolveFrom = "Spewpa"
+
+["30th-010"]  # Ninetales
+evolveFrom = "Vulpix"
+
+["30th-059"]  # Toxtricity
+evolveFrom = "Toxel"
+
+["30th-060"]  # Toxtricity
+evolveFrom = "Toxel"
+
+["30th-068"]  # Azumarill
+evolveFrom = "Marill"
+
+["30th-069"]  # Espeon
+evolveFrom = "Eevee"
+
+["30th-075"]  # Chandelure
+evolveFrom = "Lampent"
+
+["30th-079"]  # Cosmoem
+evolveFrom = "Cosmog"
+
+["30th-080"]  # Lunala
+evolveFrom = "Cosmoem"
+
+["30th-083"]  # Lucario
+evolveFrom = "Riolu"
+
+["30th-084"]  # Seismitoad
+evolveFrom = "Palpitoad"
+
+["30th-085"]  # Lycanroc
+evolveFrom = "Rockruff"
+
+["30th-088"]  # Nidorina
+evolveFrom = "Nidoran♀"
+
+["30th-091"]  # Umbreon
+evolveFrom = "Eevee"
+
+["30th-096"]  # Zoroark
+evolveFrom = "Zorua"
+
+["30th-098"]  # Zweilous
+evolveFrom = "Deino"
+
+["30th-099"]  # Hydreigon
+evolveFrom = "Zweilous"
+
+["30th-104"]  # Ferrothorn
+evolveFrom = "Ferroseed"
+
+["30th-105"]  # Solgaleo
+evolveFrom = "Cosmoem"
+
+["30th-108"]  # Gholdengo
+evolveFrom = "Gimmighoul"
+
+["30th-111"]  # Hakamo-o
+evolveFrom = "Jangmo-o"
+
+["30th-112"]  # Kommo-o
+evolveFrom = "Hakamo-o"
+
+["30th-123"]  # Hisuian Zoroark
+evolveFrom = "Hisuian Zorua"
+
+["30th-125"]  # Maushold
+evolveFrom = "Tandemaus"
+
+["30th-129"]  # Alolan Exeggutor
+evolveFrom = "Exeggcute"
+
+["30th-134"]  # Toxtricity
+evolveFrom = "Toxel"
+
+["30th-137"]  # Chandelure
+evolveFrom = "Lampent"
+
+["30th-138"]  # Lycanroc
+evolveFrom = "Rockruff"
+
+["30th-142"]  # Gholdengo
+evolveFrom = "Gimmighoul"
+
+["30th-143"]  # Kommo-o
+evolveFrom = "Hakamo-o"
+
+["30th-146"]  # Maushold
+evolveFrom = "Tandemaus"
