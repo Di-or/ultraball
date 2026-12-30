@@ -12,9 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.catalog.ingest import run_ingest
 from app.catalog.models import Card, RawCard
-from app.catalog.overrides import OverrideCheck
+from app.catalog.overrides import OverrideCheck, load_catalog_overrides
 from app.clients.catalog_client import SetSnapshot
-from tests.factories import make_tcgdex_trainer
+from tests.factories import make_tcgdex_pokemon, make_tcgdex_trainer
 from tests.stubs import StubCatalogClient
 from tests.tcgdex_fixtures import fixture_snapshot, load_printing
 
@@ -143,3 +143,44 @@ async def test_the_seeded_overrides_give_30th_ultra_ball_the_ultra_ball_entity(d
     sv01 = await _card(db_session, "sv01-196")
     assert thirtieth.dedupe_key == sv01.dedupe_key
     assert report == []
+
+
+async def test_the_seeded_overrides_correct_the_stage_of_a_30th_evolved_ex(db_session: AsyncSession) -> None:
+    greninja = make_tcgdex_pokemon(id="30th-021", name="Greninja ex", stage="Basic")
+    catalog_client = StubCatalogClient({"30th": replace(_thirtieth(), cards=[greninja])})
+
+    await run_ingest(db_session, catalog_client, "30th", overrides={})
+    uncorrected = await _card(db_session, "30th-021")
+    assert (uncorrected.stage, uncorrected.evolve_from) == ("Basic", None)
+    uncorrected_key = uncorrected.dedupe_key
+
+    report = await run_ingest(db_session, catalog_client, "30th")
+
+    corrected = await _card(db_session, "30th-021")
+    assert (corrected.stage, corrected.evolve_from) == ("Stage 2", "Frogadier")
+    assert corrected.dedupe_key == uncorrected_key
+    assert report == [
+        OverrideCheck(
+            printing_id="30th-021", field="stage", status="differs", override_value="Stage2", tcgdex_value="Basic"
+        )
+    ]
+
+
+async def test_the_seeded_overrides_fill_in_what_a_30th_pokemon_evolves_from(db_session: AsyncSession) -> None:
+    nidorina = make_tcgdex_pokemon(id="30th-088", name="Nidorina", stage="Stage1")
+    catalog_client = StubCatalogClient({"30th": replace(_thirtieth(), cards=[nidorina])})
+
+    report = await run_ingest(db_session, catalog_client, "30th")
+
+    card = await _card(db_session, "30th-088")
+    assert (card.stage, card.evolve_from) == ("Stage 1", "Nidoran♀")
+    assert report == []
+
+
+def test_seeded_stage_overrides_use_tcgdex_spelling_and_say_what_the_pokemon_evolves_from() -> None:
+    stage_overrides = {id_: fields for id_, fields in load_catalog_overrides().items() if "stage" in fields}
+
+    assert stage_overrides
+    for printing_id, fields in stage_overrides.items():
+        assert fields["stage"] in ("Stage1", "Stage2"), printing_id
+        assert fields.get("evolveFrom"), printing_id
