@@ -4,6 +4,8 @@ import httpx
 
 # httpx closes an idle connection after 5s, sooner than a player types the next search.
 _KEEP_IDLE_SECONDS = 120.0
+# The two caps are httpx's defaults, which it drops once any limit is given.
+_LIMITS = httpx.Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=_KEEP_IDLE_SECONDS)
 
 # How a call fails when the other side closes a connection just as it is reused. httpx notices one
 # closed earlier by itself. Timeouts are left out: trying those again would double the wait.
@@ -25,9 +27,7 @@ class OpenHttpClient:
         """The service's answer; raises on an error status. A dropped connection is tried
         once more, in what is left of the timeout."""
         if self._client is None:
-            self._client = httpx.AsyncClient(
-                timeout=self._timeout_seconds, limits=httpx.Limits(keepalive_expiry=_KEEP_IDLE_SECONDS)
-            )
+            self._client = httpx.AsyncClient(timeout=self._timeout_seconds, limits=_LIMITS)
         client = self._client
         started = time.monotonic()
         try:
