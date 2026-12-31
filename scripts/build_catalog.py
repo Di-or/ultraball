@@ -49,6 +49,7 @@ async def main(printing_ids: list[str] | None, poll_seconds: float) -> None:
 
     _say(f"Database: {make_url(settings.database_url).render_as_string(hide_password=True)}")
     engine = make_engine(settings.database_url)
+    embedding_client = HostedEmbeddingClient(settings.voyage_api_key)
     try:
         await create_schema(engine)
         async with make_session_factory(engine)() as session:
@@ -56,12 +57,13 @@ async def main(printing_ids: list[str] | None, poll_seconds: float) -> None:
                 session,
                 HostedCatalogClient(),
                 HostedEnrichmentClient(settings.anthropic_api_key, settings.anthropic_workspace_id),
-                HostedEmbeddingClient(settings.voyage_api_key),
+                embedding_client,
                 printing_ids=printing_ids,
                 poll_interval_seconds=poll_seconds,
                 say=_say,
             )
     finally:
+        await embedding_client.aclose()
         await engine.dispose()
     _say("Done.")
 

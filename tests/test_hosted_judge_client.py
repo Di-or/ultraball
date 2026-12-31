@@ -3,7 +3,6 @@ import json
 import httpx
 import pytest
 
-from app.clients import judge_client
 from app.clients.judge_client import HostedJudgeClient, JudgeRequest
 from app.enrichment.taxonomy import TAG_DEFINITIONS
 
@@ -35,7 +34,7 @@ def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
     def mocked_async_client(**kwargs: object) -> httpx.AsyncClient:
         return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
 
-    monkeypatch.setattr(judge_client.httpx, "AsyncClient", mocked_async_client)
+    monkeypatch.setattr(httpx, "AsyncClient", mocked_async_client)
     return requests
 
 

@@ -4,7 +4,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.clients import embedding_client
 from app.clients.embedding_client import HostedEmbeddingClient
 
 
@@ -28,7 +27,7 @@ def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
     def mocked_async_client(**kwargs: Any) -> httpx.AsyncClient:
         return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
 
-    monkeypatch.setattr(embedding_client.httpx, "AsyncClient", mocked_async_client)
+    monkeypatch.setattr(httpx, "AsyncClient", mocked_async_client)
     return requests
 
 

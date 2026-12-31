@@ -369,7 +369,8 @@ async def _post_claude(
 async def _measure(
     config: Config, query: str, run: int, sets: tuple[CatalogSet, ...], auth, *, warmup: bool = False
 ) -> Call:
-    # A fresh client per call, as HostedParseClient does, so connection setup is included.
+    # A fresh client per call, so connection setup is included. The app keeps its connection open
+    # and asks for Fast mode (#185), so its parses are quicker than these.
     post = _post_claude if config.is_claude else _post_openai
     for attempt in range(_MAX_RATE_LIMIT_RETRIES + 1):
         started = time.perf_counter()

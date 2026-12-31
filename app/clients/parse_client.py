@@ -1,19 +1,23 @@
 import json
+import logging
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-import httpx
-
 from app.catalog.card_types import CARD_TYPES
 from app.catalog.set_models import CatalogSet, render_set_lines
+from app.clients.open_http_client import OpenHttpClient
 from app.enrichment.taxonomy import FUNCTIONAL_TAGS, render_tag_glossary, render_two_tag_rules
+
+logger = logging.getLogger(__name__)
 
 _OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
 _PARSE_MODEL = "gpt-6-luna"
 # Sent explicitly: gpt-6-luna defaults to `medium`. `low` was the most accurate configuration the
 # parse eval measured (#94); `none` was faster but got hard queries wrong on every run.
 _PARSE_REASONING_EFFORT = "low"
+# Fast mode: about 0.8s quicker per parse, at twice the price (#185). "default" turns it off.
+_PARSE_SERVICE_TIER = "fast"
 # A slow hosted call must fail fast enough for the caller to still degrade gracefully
 # (CONTEXT.md / mvp-spec §9.5). Raised from the spec's ~3-4s cutoff to 6s because GPT-6 Luna
 # at low effort finishes only 90-93% of calls within 4s, but 98-100% within 6s (#94).
@@ -202,6 +206,9 @@ class ParseClient(ABC):
     async def parse(self, query: str, sets: Sequence[CatalogSet]) -> ParseResult:
         """Parses `query`, resolving a named set against `sets` (the catalog's set list)."""
 
+    async def aclose(self) -> None:
+        """Closes any open connections. The app calls it when it stops."""
+
 
 def _drop_nulls(obj: dict) -> dict:
     """Strips strict-JSON-mode's required-but-unset `null`s back to "absent", at every level."""
@@ -217,32 +224,38 @@ class HostedParseClient(ParseClient):
 
     def __init__(self, api_key: str) -> None:
         self._api_key = api_key
+        self._http = OpenHttpClient(timeout_seconds=_TIMEOUT_SECONDS)
+
+    async def aclose(self) -> None:
+        await self._http.aclose()
 
     async def parse(self, query: str, sets: Sequence[CatalogSet]) -> ParseResult:
-        async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
-            response = await client.post(
-                _OPENAI_CHAT_URL,
-                headers={"Authorization": f"Bearer {self._api_key}"},
-                json={
-                    "model": _PARSE_MODEL,
-                    "reasoning_effort": _PARSE_REASONING_EFFORT,
-                    "messages": [
-                        {"role": "system", "content": build_system_prompt(sets)},
-                        {"role": "user", "content": query},
-                    ],
-                    "response_format": {
-                        "type": "json_schema",
-                        "json_schema": {
-                            "name": "parse_object",
-                            "strict": True,
-                            "schema": build_parse_json_schema(sets),
-                        },
+        response = await self._http.post(
+            _OPENAI_CHAT_URL,
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={
+                "model": _PARSE_MODEL,
+                "reasoning_effort": _PARSE_REASONING_EFFORT,
+                "service_tier": _PARSE_SERVICE_TIER,
+                "messages": [
+                    {"role": "system", "content": build_system_prompt(sets)},
+                    {"role": "user", "content": query},
+                ],
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "parse_object",
+                        "strict": True,
+                        "schema": build_parse_json_schema(sets),
                     },
                 },
-            )
-            response.raise_for_status()
+            },
+        )
 
         payload = response.json()
+        served_tier = payload.get("service_tier")
+        if served_tier == "default" and _PARSE_SERVICE_TIER != "default":
+            logger.warning("parse: asked for the %r service tier, served at %r", _PARSE_SERVICE_TIER, served_tier)
         parsed = json.loads(payload["choices"][0]["message"]["content"])
 
         return ParseResult(

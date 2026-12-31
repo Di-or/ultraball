@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
-import httpx
+from app.clients.open_http_client import OpenHttpClient
 
 EMBEDDING_DIM = 1024
 _VOYAGE_API_URL = "https://api.voyageai.com/v1/embeddings"
@@ -12,6 +12,7 @@ MAX_DOCUMENTS_PER_REQUEST = 1000
 _VOYAGE_MAX_TOKENS_PER_REQUEST = {_VOYAGE_DOCUMENT_MODEL: 120_000, _VOYAGE_QUERY_MODEL: 320_000}
 # Covers what Voyage may add to each text: the `input_type` instruction and special tokens.
 _VOYAGE_TOKENS_ADDED_PER_TEXT = 16
+_TIMEOUT_SECONDS = 5.0
 
 
 class EmbeddingClient(ABC):
@@ -27,6 +28,9 @@ class EmbeddingClient(ABC):
 
     @abstractmethod
     async def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
+
+    async def aclose(self) -> None:
+        """Closes any open connections. The app calls it when it stops."""
 
 
 class HostedEmbeddingClient(EmbeddingClient):
@@ -44,6 +48,10 @@ class HostedEmbeddingClient(EmbeddingClient):
 
     def __init__(self, api_key: str) -> None:
         self._api_key = api_key
+        self._http = OpenHttpClient(timeout_seconds=_TIMEOUT_SECONDS)
+
+    async def aclose(self) -> None:
+        await self._http.aclose()
 
     async def embed_query(self, text: str) -> list[float]:
         [vector] = await self._embed([text], model=_VOYAGE_QUERY_MODEL, input_type="query")
@@ -55,15 +63,13 @@ class HostedEmbeddingClient(EmbeddingClient):
     async def _embed(self, texts: list[str], *, model: str, input_type: str) -> list[list[float]]:
         """Embeds `texts` in order, split into requests Voyage will accept."""
         vectors: list[list[float]] = []
-        async with httpx.AsyncClient() as client:
-            for chunk in _chunks_within_limits(texts, max_tokens=_VOYAGE_MAX_TOKENS_PER_REQUEST[model]):
-                response = await client.post(
-                    _VOYAGE_API_URL,
-                    headers={"Authorization": f"Bearer {self._api_key}"},
-                    json={"input": chunk, "model": model, "input_type": input_type, "output_dimension": EMBEDDING_DIM},
-                )
-                response.raise_for_status()
-                vectors.extend(item["embedding"] for item in response.json()["data"])
+        for chunk in _chunks_within_limits(texts, max_tokens=_VOYAGE_MAX_TOKENS_PER_REQUEST[model]):
+            response = await self._http.post(
+                _VOYAGE_API_URL,
+                headers={"Authorization": f"Bearer {self._api_key}"},
+                json={"input": chunk, "model": model, "input_type": input_type, "output_dimension": EMBEDDING_DIM},
+            )
+            vectors.extend(item["embedding"] for item in response.json()["data"])
 
         return vectors
 
