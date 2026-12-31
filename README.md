@@ -22,7 +22,9 @@ It connects to Postgres on `localhost:5432` (the port `docker compose` publishes
 
 ## Hosted models
 
-Copy `.env.example` to `.env` and fill in the keys. Search uses three: `OPENAI_API_KEY` (parses the query), `VOYAGE_API_KEY` (embeds it) and `GEMINI_API_KEY` (the search judge, which reads cards and sorts them into Exact and Partly). Judging takes about 9,000 Gemini tokens a search; the result is stored, so paging or repeating a search costs nothing. Without `GEMINI_API_KEY`, or when Gemini fails, concept search still works on the fallback ranking (tags and meaning), without the two groups. `ANTHROPIC_API_KEY` is only for building the catalog.
+Copy `.env.example` to `.env` and fill in the keys. Search uses three: `OPENAI_API_KEY` (parses the query, on OpenAI's Fast mode), `VOYAGE_API_KEY` (embeds it) and `GEMINI_API_KEY` (the search judge, which reads cards and sorts them into Exact and Partly). Judging takes about 9,000 Gemini tokens a search; the result is stored, so paging or repeating a search costs nothing. Without `GEMINI_API_KEY`, or when Gemini fails, concept search still works on the fallback ranking (tags and meaning), without the two groups. `ANTHROPIC_API_KEY` is only for building the catalog.
+
+Fast mode answers a parse in about 1.1s instead of 2s, at exactly twice the [Standard price](https://developers.openai.com/api/docs/pricing): by estimate, 1,000 new searches cost about $0.24 instead of $0.12 when the prompt is cached, and up to $1.20 instead of $0.60 when it isn't. A repeated search uses the stored parse and costs nothing. OpenAI may still serve a request at Standard speed and price, which the app logs as a warning. To turn Fast mode off, set `_PARSE_SERVICE_TIER` in `app/clients/parse_client.py` to `"default"`.
 
 ## Building the catalog
 

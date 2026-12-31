@@ -3,9 +3,9 @@ import json
 import httpx
 import pytest
 
-from app.clients import judge_client
 from app.clients.judge_client import HostedJudgeClient, JudgeRequest
 from app.enrichment.taxonomy import TAG_DEFINITIONS
+from tests.mock_http import answer_http_with
 
 _REQUEST = JudgeRequest(
     query="heal my active", meaning="Heal damage from your Active Pokémon.", tags=("switch", "draw")
@@ -30,12 +30,7 @@ def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
         asked = json.loads(request.content)["questions"]
         return httpx.Response(200, json={"answers": {q: {"probabilities": _ANSWERS[q]} for q in asked}})
 
-    real_async_client = httpx.AsyncClient
-
-    def mocked_async_client(**kwargs: object) -> httpx.AsyncClient:
-        return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
-
-    monkeypatch.setattr(judge_client.httpx, "AsyncClient", mocked_async_client)
+    answer_http_with(monkeypatch, handler)
     return requests
 
 

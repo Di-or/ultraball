@@ -2,9 +2,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-import httpx
-
 from app.catalog.effects import trim_card_text
+from app.clients.open_http_client import OpenHttpClient
 from app.enrichment.taxonomy import TAG_DEFINITIONS
 
 _GEMINI_DECISIONS_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
@@ -59,25 +58,30 @@ class JudgeClient(ABC):
         `card_texts` are canonical card texts. One call is one round of judging.
         """
 
+    async def aclose(self) -> None:
+        """Closes any open connections. The app calls it when it stops."""
+
 
 class HostedJudgeClient(JudgeClient):
     """Calls Gemini Decision 2, two cards per question, in one request."""
 
     def __init__(self, api_key: str) -> None:
         self._api_key = api_key
+        self._http = OpenHttpClient(timeout_seconds=_TIMEOUT_SECONDS)
+
+    async def aclose(self) -> None:
+        await self._http.aclose()
 
     async def score(self, request: JudgeRequest, card_texts: Sequence[str]) -> list[float]:
-        async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
-            response = await client.post(
-                _GEMINI_DECISIONS_URL,
-                headers={"x-goog-api-key": self._api_key},
-                json={
-                    "model": JUDGE_MODEL,
-                    "input": render_shared_input(request),
-                    "questions": _pair_questions(card_texts),
-                },
-            )
-            response.raise_for_status()
+        response = await self._http.post(
+            _GEMINI_DECISIONS_URL,
+            headers={"x-goog-api-key": self._api_key},
+            json={
+                "model": JUDGE_MODEL,
+                "input": render_shared_input(request),
+                "questions": _pair_questions(card_texts),
+            },
+        )
 
         answers = response.json()["answers"]
         scores = []

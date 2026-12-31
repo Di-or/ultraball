@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.catalog.effects import trim_card_text
 from app.catalog.models import Card
 from app.clients import judge_client
+from app.clients.open_http_client import OpenHttpClient
 from app.config import Settings
 from app.main import create_app
 from app.search.judged import MAX_WEAK_ROUNDS, SHOWN_FROM, WEAK_BELOW_SHARE, run_judged_search
@@ -51,8 +52,21 @@ class Usage:
 _usage: ContextVar[Usage] = ContextVar("usage")
 
 
+class _CountingHttpClient(OpenHttpClient):
+    """Also adds up the tokens each search's requests used."""
+
+    async def post(self, url, *, headers, json):
+        response = await super().post(url, headers=headers, json=json)
+        _usage.get().tokens += response.json().get("usage", {}).get("total_tokens", 0)
+        return response
+
+
 class _RecordingJudgeClient(judge_client.HostedJudgeClient):
     """The app's own judge, also counting what each search used."""
+
+    def __init__(self, api_key: str) -> None:
+        super().__init__(api_key)
+        self._http = _CountingHttpClient(timeout_seconds=judge_client._TIMEOUT_SECONDS)
 
     async def score(self, request, card_texts):
         started = time.perf_counter()
@@ -61,11 +75,6 @@ class _RecordingJudgeClient(judge_client.HostedJudgeClient):
         usage.seconds += time.perf_counter() - started
         usage.cards += len(card_texts)
         return scores
-
-
-async def _count_tokens(response: httpx.Response) -> None:
-    await response.aread()
-    _usage.get().tokens += response.json().get("usage", {}).get("total_tokens", 0)
 
 
 @dataclass
@@ -206,10 +215,6 @@ async def main(folder: Path) -> None:
     final_run = {row["id"]: row["rounds"] for row in _rows(folder / "routes" / "full-final.jsonl")}
     digits = [search for search, row in stored.items() if re.search(r"\d", row["query"])]
 
-    real_client = httpx.AsyncClient
-    judge_client.httpx = type("CountingHttpx", (), {  # only the judge's own requests are counted
-        "AsyncClient": staticmethod(lambda **kwargs: real_client(event_hooks={"response": [_count_tokens]}, **kwargs))
-    })
     settings = Settings()
     judge = _RecordingJudgeClient(api_key=settings.gemini_api_key or "")
     app = create_app(settings, judge_client=judge)

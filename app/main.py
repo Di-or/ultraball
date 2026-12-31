@@ -72,6 +72,8 @@ def create_app(
         async with session_factory() as session:
             app.state.set_list = await get_set_list(session)
         yield
+        for hosted_client in (parse_client, embedding_client, judge_client):
+            await hosted_client.aclose()
         await engine.dispose()
 
     app = FastAPI(title="Ultraball", lifespan=lifespan)

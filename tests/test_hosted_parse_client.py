@@ -5,9 +5,9 @@ import pytest
 
 from app.catalog.card_types import CARD_TYPES
 from app.catalog.set_models import CatalogSet
-from app.clients import parse_client
 from app.clients.parse_client import HostedParseClient, build_parse_json_schema, build_system_prompt
 from app.enrichment.taxonomy import TAG_DEFINITIONS, TAG_EXAMPLES, render_tag_glossary, render_two_tag_rules
+from tests.mock_http import answer_http_with
 
 _PARSE_OBJECT = {
     "filters": {
@@ -39,12 +39,7 @@ def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
         completion = {"choices": [{"message": {"content": json.dumps(_PARSE_OBJECT)}}]}
         return httpx.Response(200, json=completion)
 
-    real_async_client = httpx.AsyncClient
-
-    def mocked_async_client(**kwargs: object) -> httpx.AsyncClient:
-        return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
-
-    monkeypatch.setattr(parse_client.httpx, "AsyncClient", mocked_async_client)
+    answer_http_with(monkeypatch, handler)
     return requests
 
 
@@ -61,6 +56,27 @@ async def test_hosted_parse_request_is_strict_gpt_6_luna_at_low_effort_without_t
     assert body["reasoning_effort"] == "low"
     assert body["response_format"]["type"] == "json_schema"
     assert body["response_format"]["json_schema"]["strict"] is True
+
+
+async def test_hosted_parse_request_asks_for_fast_mode(sent_requests: list[httpx.Request]) -> None:
+    await HostedParseClient(api_key="test-key").parse("energy accel", ())
+
+    assert json.loads(sent_requests[-1].content)["service_tier"] == "fast"
+
+
+@pytest.mark.parametrize(("served_tier", "warnings"), [("default", 1), ("fast", 0)])
+async def test_a_parse_served_at_standard_speed_is_logged_and_still_used(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, served_tier: str, warnings: int
+) -> None:
+    # OpenAI can serve a Fast mode request at Standard speed, and says so in the answer.
+    completion = {"service_tier": served_tier, "choices": [{"message": {"content": json.dumps(_PARSE_OBJECT)}}]}
+    answer_http_with(monkeypatch, lambda request: httpx.Response(200, json=completion))
+
+    result = await HostedParseClient(api_key="test-key").parse("energy accel", ())
+
+    assert result.concept == "energy accel"
+    logged = [record for record in caplog.records if record.name == "app.clients.parse_client"]
+    assert [record.levelname for record in logged] == ["WARNING"] * warnings
 
 
 async def test_hosted_parse_drops_unset_bounds_from_the_ranges_and_from_inside_the_attack_box(

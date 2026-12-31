@@ -1,11 +1,10 @@
 import json
-from typing import Any
 
 import httpx
 import pytest
 
-from app.clients import embedding_client
 from app.clients.embedding_client import HostedEmbeddingClient
+from tests.mock_http import answer_http_with
 
 
 @pytest.fixture
@@ -23,12 +22,7 @@ def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
         data = [{"embedding": [float(text.split()[1])], "index": i} for i, text in enumerate(texts)]
         return httpx.Response(200, json={"data": data})
 
-    real_async_client = httpx.AsyncClient
-
-    def mocked_async_client(**kwargs: Any) -> httpx.AsyncClient:
-        return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
-
-    monkeypatch.setattr(embedding_client.httpx, "AsyncClient", mocked_async_client)
+    answer_http_with(monkeypatch, handler)
     return requests
 
 
