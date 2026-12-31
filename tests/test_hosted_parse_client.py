@@ -1,5 +1,4 @@
 import json
-from collections.abc import Callable
 
 import httpx
 import pytest
@@ -8,6 +7,7 @@ from app.catalog.card_types import CARD_TYPES
 from app.catalog.set_models import CatalogSet
 from app.clients.parse_client import HostedParseClient, build_parse_json_schema, build_system_prompt
 from app.enrichment.taxonomy import TAG_DEFINITIONS, TAG_EXAMPLES, render_tag_glossary, render_two_tag_rules
+from tests.mock_http import answer_http_with
 
 _PARSE_OBJECT = {
     "filters": {
@@ -29,15 +29,6 @@ _PARSE_OBJECT = {
 }
 
 
-def _answer_with(monkeypatch: pytest.MonkeyPatch, handler: Callable[[httpx.Request], httpx.Response]) -> None:
-    real_async_client = httpx.AsyncClient
-
-    def mocked_async_client(**kwargs: object) -> httpx.AsyncClient:
-        return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
-
-    monkeypatch.setattr(httpx, "AsyncClient", mocked_async_client)
-
-
 @pytest.fixture
 def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
     """Answers the hosted parse call with a canned completion, recording what was sent."""
@@ -48,7 +39,7 @@ def sent_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
         completion = {"choices": [{"message": {"content": json.dumps(_PARSE_OBJECT)}}]}
         return httpx.Response(200, json=completion)
 
-    _answer_with(monkeypatch, handler)
+    answer_http_with(monkeypatch, handler)
     return requests
 
 
@@ -79,7 +70,7 @@ async def test_a_parse_served_at_standard_speed_is_logged_and_still_used(
 ) -> None:
     # OpenAI can serve a Fast mode request at Standard speed, and says so in the answer.
     completion = {"service_tier": served_tier, "choices": [{"message": {"content": json.dumps(_PARSE_OBJECT)}}]}
-    _answer_with(monkeypatch, lambda request: httpx.Response(200, json=completion))
+    answer_http_with(monkeypatch, lambda request: httpx.Response(200, json=completion))
 
     result = await HostedParseClient(api_key="test-key").parse("energy accel", ())
 

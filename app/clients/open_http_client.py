@@ -1,3 +1,5 @@
+import time
+
 import httpx
 
 # httpx closes an idle connection after 5s, sooner than a player types the next search.
@@ -20,16 +22,21 @@ class OpenHttpClient:
         self._client: httpx.AsyncClient | None = None
 
     async def post(self, url: str, *, headers: dict[str, str], json: dict) -> httpx.Response:
-        """The service's answer; raises on an error status. A dropped connection is tried once more."""
+        """The service's answer; raises on an error status. A dropped connection is tried
+        once more, in what is left of the timeout."""
         if self._client is None:
             self._client = httpx.AsyncClient(
                 timeout=self._timeout_seconds, limits=httpx.Limits(keepalive_expiry=_KEEP_IDLE_SECONDS)
             )
         client = self._client
+        started = time.monotonic()
         try:
             response = await client.post(url, headers=headers, json=json)
         except _DROPPED:
-            response = await client.post(url, headers=headers, json=json)
+            seconds_left = self._timeout_seconds - (time.monotonic() - started)
+            if seconds_left <= 0:
+                raise
+            response = await client.post(url, headers=headers, json=json, timeout=seconds_left)
         response.raise_for_status()
         return response
 
